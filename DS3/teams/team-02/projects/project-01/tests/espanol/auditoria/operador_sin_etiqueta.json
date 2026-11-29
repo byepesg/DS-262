@@ -1,0 +1,602 @@
+[
+ {
+  "i": 0,
+  "tipo": "breve",
+  "consulta": "Vi un proceso raro leyendo el archivo de cuentas locales y luego borró su rastro del visor de eventos."
+ },
+ {
+  "i": 1,
+  "tipo": "detallada",
+  "consulta": "En un servidor Windows alguien abrió una consola desde una cuenta de servicio y tocó la base de cuentas locales fuera del horario. Después el mismo host intentó conectarse a un recurso compartido con una cuenta que no usa normalmente; no sé si fue mantenimiento."
+ },
+ {
+  "i": 2,
+  "tipo": "breve",
+  "consulta": "Un equipo consultó credenciales de dominio guardadas en caché y luego salió hacia un servidor interno poco usual."
+ },
+ {
+  "i": 3,
+  "tipo": "detallada",
+  "consulta": "En una estación vi actividad sobre el almacén de credenciales de dominio en caché desde un proceso que no era el sistema. Minutos después esa cuenta intentó autenticarse contra otro equipo del mismo segmento; podría ser soporte, pero la hora no cuadra."
+ },
+ {
+  "i": 4,
+  "tipo": "breve",
+  "consulta": "Un proceso empezó a leer muchos documentos del perfil de usuario y a comprimirlos en una carpeta temporal."
+ },
+ {
+  "i": 5,
+  "tipo": "detallada",
+  "consulta": "En un portátil corporativo un ejecutable desconocido abrió archivos de escritorio y descargas durante varios minutos. Luego creó un paquete en Temp y lo movió a un directorio compartido; el usuario dice que no hizo nada."
+ },
+ {
+  "i": 6,
+  "tipo": "breve",
+  "consulta": "Un binario con secciones raras y alto entropía se ejecutó desde una carpeta de usuario y abrió conexiones."
+ },
+ {
+  "i": 7,
+  "tipo": "detallada",
+  "consulta": "Vi un ejecutable pequeño que al abrirse mostraba secciones empaquetadas y poca información de firma. Se lanzó desde Descargas y luego intentó contactar a 203.0.113.45; puede ser instalador legítimo, pero no lo reconozco."
+ },
+ {
+  "i": 8,
+  "tipo": "breve",
+  "consulta": "Una consola ejecutó una línea larga con variables y caracteres escapados que no se dejaba leer fácil."
+ },
+ {
+  "i": 9,
+  "tipo": "detallada",
+  "consulta": "En Windows una shell lanzada por un documento construyó un comando partido en pedazos y con codificación extraña. No pude ver la intención a simple vista y terminó lanzando otro proceso; quizá era un script de administración."
+ },
+ {
+  "i": 10,
+  "tipo": "breve",
+  "consulta": "Una tarea programada movió archivos a una carpeta externa siempre a la misma hora de la madrugada."
+ },
+ {
+  "i": 11,
+  "tipo": "detallada",
+  "consulta": "Vi transferencias salientes repetidas cada noche desde un servidor de archivos hacia un destino fuera del segmento. Coincidían con una tarea creada días antes por una cuenta que normalmente no administra ese equipo; podría ser respaldo."
+ },
+ {
+  "i": 12,
+  "tipo": "breve",
+  "consulta": "La salida de datos venía en bloques pequeños y constantes desde el mismo host hacia un destino externo."
+ },
+ {
+  "i": 13,
+  "tipo": "detallada",
+  "consulta": "Un equipo envió muchos paquetes de tamaño similar a 203.0.113.77 durante horas, sin picos grandes. No parece una descarga normal; puede ser sincronización, pero el destino no está en la lista blanca."
+ },
+ {
+  "i": 14,
+  "tipo": "breve",
+  "consulta": "Un archivo con espacio al final del nombre y doble extensión lo abrió un usuario creyendo que era PDF."
+ },
+ {
+  "i": 15,
+  "tipo": "detallada",
+  "consulta": "En una carpeta compartida vi un documento cuyo nombre terminaba con un espacio y mostraba icono de PDF. Al abrirlo se lanzó un proceso desde Temp; el usuario jura que solo hizo doble clic."
+ },
+ {
+  "i": 16,
+  "tipo": "breve",
+  "consulta": "Una cuenta recorrió varias carpetas compartidas de finanzas y copió archivos a un equipo personal."
+ },
+ {
+  "i": 17,
+  "tipo": "detallada",
+  "consulta": "Vi accesos a un recurso SMB interno desde una estación que nunca había tocado esa unidad. La cuenta listó muchos archivos y luego los movió a un disco externo; podría ser un traslado autorizado, pero no había ticket."
+ },
+ {
+  "i": 18,
+  "tipo": "breve",
+  "consulta": "El mismo proceso que hablaba con un servidor externo empezó a subir documentos del usuario por esa conexión."
+ },
+ {
+  "i": 19,
+  "tipo": "detallada",
+  "consulta": "Una estación mantenía una sesión HTTPS hacia 203.0.113.90 y por el mismo canal salían trozos de archivos locales. La conexión seguía viva aunque el usuario no tenía el navegador abierto; no sé si es una app de respaldo."
+ },
+ {
+  "i": 20,
+  "tipo": "breve",
+  "consulta": "Se creó una tarea programada con nombre genérico que ejecutaba un script desde Temp cada hora."
+ },
+ {
+  "i": 21,
+  "tipo": "detallada",
+  "consulta": "En un servidor apareció una tarea nueva que llamaba a un archivo en una ruta de usuario y se repetía cada hora. La creó una cuenta de servicio fuera de su ventana habitual; puede ser automatización, pero el nombre no coincide con el inventario."
+ },
+ {
+  "i": 22,
+  "tipo": "breve",
+  "consulta": "Una aplicación mostró una ventana de login falsa y luego el proceso empezó a capturar teclas."
+ },
+ {
+  "i": 23,
+  "tipo": "detallada",
+  "consulta": "Un usuario reportó que le pidieron credenciales en una ventana emergente sobre el escritorio. El proceso detrás no era el cliente corporativo y quedó escuchando entrada del teclado; no estoy seguro si era una herramienta de soporte."
+ },
+ {
+  "i": 24,
+  "tipo": "breve",
+  "consulta": "Un proceso inyectado en el navegador interceptaba llamadas de autenticación y guardaba datos en memoria."
+ },
+ {
+  "i": 25,
+  "tipo": "detallada",
+  "consulta": "Vi un módulo raro cargado dentro del navegador de un usuario justo cuando iba a iniciar sesión. El proceso accedía a funciones de credenciales y luego escribía en un archivo temporal; podría ser un plugin legítimo, pero no está firmado."
+ },
+ {
+  "i": 26,
+  "tipo": "breve",
+  "consulta": "Un comando listó todos los procesos del equipo y se repitió en varios hosts en pocos minutos."
+ },
+ {
+  "i": 27,
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux una cuenta ejecutó una enumeración de procesos y luego consultó quién estaba conectado. No es raro en inventario, pero se hizo desde una sesión SSH nueva y en horario nocturno."
+ },
+ {
+  "i": 28,
+  "tipo": "breve",
+  "consulta": "Una identidad de nube empezó a llamar APIs de administración desde una IP fuera del país y a crear recursos."
+ },
+ {
+  "i": 29,
+  "tipo": "detallada",
+  "consulta": "Vi una cuenta de servicio haciendo llamadas a la API de nube para listar y modificar recursos en varios proyectos. La actividad venía de 203.0.113.12 y no coincidía con el patrón de despliegue; podría ser un pipeline mal configurado."
+ },
+ {
+  "i": 30,
+  "tipo": "breve",
+  "consulta": "Una cuenta consultó grupos y permisos de dominio desde un equipo de usuario y luego intentó añadirse."
+ },
+ {
+  "i": 31,
+  "tipo": "detallada",
+  "consulta": "En Windows una sesión de usuario ejecutó consultas sobre grupos internos y membresías de varios equipos. Después intentó modificar un grupo sin ticket; puede ser soporte, pero la cuenta no pertenece a ese equipo."
+ },
+ {
+  "i": 32,
+  "tipo": "breve",
+  "consulta": "Un host limpió el historial de conexiones y reglas de red justo después de una actividad sospechosa."
+ },
+ {
+  "i": 33,
+  "tipo": "detallada",
+  "consulta": "En un equipo vi que se borraron registros de conexiones recientes y se restablecieron configuraciones de red. Ocurrió minutos después de una sesión remota no documentada; podría ser un script de limpieza, pero no lo pidió nadie."
+ },
+ {
+  "i": 34,
+  "tipo": "breve",
+  "consulta": "Un proceso usaba HTTP POST periódicos a un dominio nuevo con contenido que no era navegación normal."
+ },
+ {
+  "i": 35,
+  "tipo": "detallada",
+  "consulta": "Una estación enviaba peticiones web a un dominio recién visto cada pocos minutos, siempre con el mismo tamaño. El navegador estaba cerrado y el proceso no era un agente de actualización; no sé si es telemetría."
+ },
+ {
+  "i": 36,
+  "tipo": "breve",
+  "consulta": "Un equipo consultó un perfil público o comentario en un sitio legítimo y luego se conectó a una IP privada."
+ },
+ {
+  "i": 37,
+  "tipo": "detallada",
+  "consulta": "Vi una estación revisando una página pública con mucho texto y minutos después contactaba a 10.0.5.23. El patrón se repetía cada hora y no había navegación visible; puede ser una app que sincroniza configuración."
+ },
+ {
+  "i": 38,
+  "tipo": "breve",
+  "consulta": "Muchas cuentas fallaron con la misma contraseña común desde una sola IP interna en pocos minutos."
+ },
+ {
+  "i": 39,
+  "tipo": "detallada",
+  "consulta": "En el controlador de dominio vi intentos de login contra decenas de usuarios usando una clave sencilla y variando solo el nombre. Venía de 192.168.50.21 y no había pico de bloqueos; podría ser una prueba de aplicación mal hecha."
+ },
+ {
+  "i": 40,
+  "tipo": "breve",
+  "consulta": "Al abrir Word se cargó un componente desde una ruta de usuario que no es la habitual."
+ },
+ {
+  "i": 41,
+  "tipo": "detallada",
+  "consulta": "Un usuario abrió un documento y Word lanzó un módulo desde una carpeta de perfil en lugar de Program Files. No había macros visibles y el proceso hijo intentó salir a internet; puede ser un complemento corporativo."
+ },
+ {
+  "i": 42,
+  "tipo": "breve",
+  "consulta": "Apareció un complemento nuevo en Outlook que enviaba correos sin que el usuario lo configurara."
+ },
+ {
+  "i": 43,
+  "tipo": "detallada",
+  "consulta": "Vi que el cliente de correo cargó un complemento desde una ruta temporal y luego generó mensajes a contactos internos. El usuario dice que no instaló nada; podría ser una extensión legítima empujada por política."
+ },
+ {
+  "i": 44,
+  "tipo": "breve",
+  "consulta": "Una sesión de navegador se reutilizó desde otro equipo con la misma cookie y sin volver a pedir contraseña."
+ },
+ {
+  "i": 45,
+  "tipo": "detallada",
+  "consulta": "En el proxy vi la misma sesión web activa desde dos estaciones en ciudades distintas al mismo tiempo. Una de ellas no había iniciado sesión ese día; puede ser un usuario con dos equipos, pero el token cambió de huella."
+ },
+ {
+  "i": 46,
+  "tipo": "breve",
+  "consulta": "Un instalador firmado por un proveedor conocido empezó a contactar dominios raros después de actualizarse."
+ },
+ {
+  "i": 47,
+  "tipo": "detallada",
+  "consulta": "Varios hosts instalaron la misma actualización desde el repositorio interno y luego abrieron conexiones a 203.0.113.60. La firma parecía válida, pero el comportamiento no coincide con la versión anterior; no sé si es un cambio del proveedor."
+ },
+ {
+  "i": 48,
+  "tipo": "breve",
+  "consulta": "Un usuario abrió una imagen que en realidad lanzó una consola y descargó algo."
+ },
+ {
+  "i": 49,
+  "tipo": "detallada",
+  "consulta": "En Descargas vi un archivo con extensión de imagen que al abrirse mostró un error y luego ejecutó un proceso desde Temp. El usuario solo recuerda haber hecho doble clic; podría ser un visor alternativo."
+ },
+ {
+  "i": 50,
+  "tipo": "breve",
+  "consulta": "Una cuenta descargó masivamente documentos de un sitio de colaboración en horario no laboral."
+ },
+ {
+  "i": 51,
+  "tipo": "detallada",
+  "consulta": "Vi una cuenta accediendo a muchas bibliotecas de un sitio interno y bajando archivos de varios proyectos. No había ticket de migración y la cuenta no solía usar ese sitio; podría ser un usuario organizando carpetas."
+ },
+ {
+  "i": 52,
+  "tipo": "breve",
+  "consulta": "Un usuario clonó varios repositorios privados y luego los empaquetó para sacarlos del entorno."
+ },
+ {
+  "i": 53,
+  "tipo": "detallada",
+  "consulta": "En el servidor de repositorios vi una cuenta clonando proyectos que no le corresponden y creando un archivo comprimido. La actividad vino de una estación nueva y fuera del horario del equipo; puede ser un onboarding."
+ },
+ {
+  "i": 54,
+  "tipo": "breve",
+  "consulta": "Una cuenta exportó historiales y archivos de un chat corporativo hacia un destino externo."
+ },
+ {
+  "i": 55,
+  "tipo": "detallada",
+  "consulta": "Vi en la plataforma de mensajería una descarga masiva de conversaciones y adjuntos desde una cuenta de soporte. Luego el mismo usuario intentó compartir un enlace externo; no sé si era una solicitud legal."
+ },
+ {
+  "i": 56,
+  "tipo": "breve",
+  "consulta": "Dos procesos del mismo binario no se ejecutaban a la vez y el segundo salía sin dejar error."
+ },
+ {
+  "i": 57,
+  "tipo": "detallada",
+  "consulta": "Vi un ejecutable que al lanzarse dos veces solo dejaba activo uno y el otro terminaba de inmediato. Pasaba en varias estaciones y no había documentación; podría ser una app que evita duplicados."
+ },
+ {
+  "i": 58,
+  "tipo": "breve",
+  "consulta": "Se detuvo un servicio de seguridad sin ticket y justo después el equipo dejó de reportar al servidor central."
+ },
+ {
+  "i": 59,
+  "tipo": "detallada",
+  "consulta": "En un servidor vi que pararon un servicio crítico desde una consola remota y lo dejaron deshabilitado. Minutos después el host perdió telemetría; puede ser mantenimiento, pero nadie lo avisó."
+ },
+ {
+  "i": 60,
+  "tipo": "breve",
+  "consulta": "Un ejecutable se cerraba solo cuando detectaba una máquina virtual o un entorno de análisis."
+ },
+ {
+  "i": 61,
+  "tipo": "detallada",
+  "consulta": "Vi un binario que en el equipo de pruebas no hacía nada y en una estación física sí continuaba. Revisaba indicios de virtualización y luego terminaba; podría ser una app con licencia restrictiva."
+ },
+ {
+  "i": 62,
+  "tipo": "breve",
+  "consulta": "Un proceso abrió miles de conexiones y dejó el equipo sin responder a otros servicios."
+ },
+ {
+  "i": 63,
+  "tipo": "detallada",
+  "consulta": "En una estación vi un aumento repentino de conexiones desde un solo proceso y el equipo se puso lento. El usuario no podía trabajar y el proceso no era conocido; quizá era una herramienta de prueba mal lanzada."
+ },
+ {
+  "i": 64,
+  "tipo": "breve",
+  "consulta": "Apareció un archivo de inicio automático en la carpeta de agentes de un Mac y lanzaba un binario desconocido."
+ },
+ {
+  "i": 65,
+  "tipo": "detallada",
+  "consulta": "En macOS vi un agente nuevo que se ejecutaba al iniciar sesión y llamaba a un archivo en una ruta de usuario. No estaba firmado y el usuario no recuerda haberlo instalado; puede ser un instalador de terceros."
+ },
+ {
+  "i": 66,
+  "tipo": "breve",
+  "consulta": "Cambiaron la aplicación predeterminada para abrir archivos de texto y empezó a lanzarse un proceso raro."
+ },
+ {
+  "i": 67,
+  "tipo": "detallada",
+  "consulta": "En un equipo Windows vi que la asociación de un tipo de archivo común apuntaba a un ejecutable fuera de Program Files. Después de abrir un documento se lanzó una consola; podría ser un cambio de un programa nuevo."
+ },
+ {
+  "i": 68,
+  "tipo": "breve",
+  "consulta": "Se modificó el inicio del shell de un usuario y una línea nueva ejecutaba algo al abrir sesión."
+ },
+ {
+  "i": 69,
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux vi un cambio en la configuración del shell de una cuenta de servicio. La línea nueva llamaba a un script en /tmp y coincidía con un acceso SSH; puede ser un ajuste de entorno."
+ },
+ {
+  "i": 70,
+  "tipo": "breve",
+  "consulta": "Un binario desconocido se lanzaba solo al iniciar sesión desde una entrada de arranque no inventariada."
+ },
+ {
+  "i": 71,
+  "tipo": "detallada",
+  "consulta": "Vi que un proceso aparecía cada vez que el usuario iniciaba sesión y no estaba en la lista de software aprobado. La entrada apuntaba a una carpeta temporal y se creó el mismo día; podría ser un instalador."
+ },
+ {
+  "i": 72,
+  "tipo": "breve",
+  "consulta": "Se añadió una entrada de configuración activa que ejecutaba un script en el primer inicio de cada usuario."
+ },
+ {
+  "i": 73,
+  "tipo": "detallada",
+  "consulta": "En Windows vi una clave de configuración activa nueva con un comando hacia un archivo en Temp. Se ejecutó al iniciar sesión de dos usuarios y luego desapareció; puede ser una instalación corporativa."
+ },
+ {
+  "i": 74,
+  "tipo": "breve",
+  "consulta": "Un proceso pidió elevar privilegios sin mostrar el aviso habitual y luego abrió una consola administrativa."
+ },
+ {
+  "i": 75,
+  "tipo": "detallada",
+  "consulta": "Vi un ejecutable que intentó elevarse usando una ruta de confianza y evitó la ventana de confirmación. Después lanzó una shell con permisos altos; no sé si era una herramienta de TI autorizada."
+ },
+ {
+  "i": 76,
+  "tipo": "breve",
+  "consulta": "Una cuenta se autenticó en varios servidores usando un hash en vez de contraseña y sin doble factor."
+ },
+ {
+  "i": 77,
+  "tipo": "detallada",
+  "consulta": "En los logs de autenticación vi la misma cuenta entrando a varios hosts con un tipo de inicio de sesión que no requiere contraseña. Venía de una estación de usuario y no había ticket; podría ser un script de inventario mal configurado."
+ },
+ {
+  "i": 78,
+  "tipo": "breve",
+  "consulta": "Un proceso buscó contraseñas en archivos de configuración y scripts dentro de una carpeta compartida."
+ },
+ {
+  "i": 79,
+  "tipo": "detallada",
+  "consulta": "Vi una estación leyendo muchos archivos de texto y configuración en busca de cadenas con aspecto de credenciales. Luego intentó conectarse a un servidor interno con una de ellas; puede ser un script de soporte."
+ },
+ {
+  "i": 80,
+  "tipo": "breve",
+  "consulta": "Apareció un binario firmado con un certificado raro y la firma no coincidía con el proveedor habitual."
+ },
+ {
+  "i": 81,
+  "tipo": "detallada",
+  "consulta": "Un ejecutable nuevo decía estar firmado por un proveedor conocido, pero el certificado tenía fechas extrañas. Se lanzó desde una carpeta de usuario y contactó a 203.0.113.88; no estoy seguro si es una firma válida."
+ },
+ {
+  "i": 82,
+  "tipo": "breve",
+  "consulta": "Una aplicación desconocida intentó leer el llavero de un Mac y extraer credenciales guardadas."
+ },
+ {
+  "i": 83,
+  "tipo": "detallada",
+  "consulta": "En macOS vi un proceso sin interfaz accediendo al llavero del usuario poco después del login. El usuario no abrió ninguna app nueva; podría ser un agente de sincronización, pero no está firmado."
+ },
+ {
+  "i": 84,
+  "tipo": "breve",
+  "consulta": "Un proceso intentó leer la memoria del servicio de credenciales en macOS y luego salió a la red."
+ },
+ {
+  "i": 85,
+  "tipo": "detallada",
+  "consulta": "Vi un binario raro abriendo la memoria de un servicio del sistema en un Mac y buscando cadenas. Después intentó contactar a 10.0.8.44; puede ser una herramienta de diagnóstico, pero no la reconozco."
+ },
+ {
+  "i": 86,
+  "tipo": "breve",
+  "consulta": "Una cuenta copió archivos de caché de credenciales de Kerberos desde un servidor Linux."
+ },
+ {
+  "i": 87,
+  "tipo": "detallada",
+  "consulta": "En un servidor vi un usuario leyendo archivos de caché de tickets en /tmp y luego comprimiéndolos. La cuenta no solía administrar ese host; podría ser un script de recolección."
+ },
+ {
+  "i": 88,
+  "tipo": "breve",
+  "consulta": "Un proceso sobrescribió sectores del disco y dejó el equipo sin arrancar."
+ },
+ {
+  "i": 89,
+  "tipo": "detallada",
+  "consulta": "En una estación vi actividad intensa de escritura directa al disco desde un binario desconocido. Minutos después el sistema no arrancó y el usuario no había instalado nada; puede ser una falla de disco."
+ },
+ {
+  "i": 90,
+  "tipo": "breve",
+  "consulta": "Una aplicación envió datos a un webhook externo con mensajes periódicos y formato JSON."
+ },
+ {
+  "i": 91,
+  "tipo": "detallada",
+  "consulta": "Vi un proceso haciendo POST a una URL de webhook fuera de la empresa cada pocos minutos. El contenido parecía información de usuarios y el navegador no estaba abierto; podría ser una integración de chat."
+ },
+ {
+  "i": 92,
+  "tipo": "breve",
+  "consulta": "Un malware probable consultó varios dominios generados y solo uno respondió con una IP privada."
+ },
+ {
+  "i": 93,
+  "tipo": "detallada",
+  "consulta": "Vi consultas DNS a muchos nombres parecidos desde una sola estación, con poco tiempo entre ellas. Solo un nombre resolvió a 203.0.113.33 y luego hubo conexión; puede ser una app con publicidad."
+ },
+ {
+  "i": 94,
+  "tipo": "breve",
+  "consulta": "Un servicio con ruta sin comillas ejecutó un binario desde una carpeta escribible por usuarios."
+ },
+ {
+  "i": 95,
+  "tipo": "detallada",
+  "consulta": "Vi que un servicio del sistema arrancó un ejecutable desde una ruta inesperada porque la configuración no tenía comillas. El binario estaba en una carpeta compartida y no era el original; podría ser un programa de terceros."
+ },
+ {
+  "i": 96,
+  "tipo": "breve",
+  "consulta": "Se configuró una variable de perfilado para que un proceso .NET cargara una DLL desde Temp."
+ },
+ {
+  "i": 97,
+  "tipo": "detallada",
+  "consulta": "En Windows vi una variable de entorno de perfilado apuntando a una DLL en una carpeta de usuario. Al abrir una aplicación .NET se cargó esa DLL y salió a internet; puede ser un agente de monitoreo."
+ },
+ {
+  "i": 98,
+  "tipo": "breve",
+  "consulta": "Un proceso modificó la tabla de callbacks del kernel para redirigir una función a código en memoria."
+ },
+ {
+  "i": 99,
+  "tipo": "detallada",
+  "consulta": "Vi un binario que escribía en estructuras del proceso y luego llamaba a una función que no coincidía con el módulo original. No tengo certeza si era una herramienta de instrumentación o algo malicioso."
+ },
+ {
+  "i": 100,
+  "tipo": "breve",
+  "consulta": "Se registraron varios dominios nuevos desde la misma cuenta y luego se usaron para enviar correos."
+ },
+ {
+  "i": 101,
+  "tipo": "detallada",
+  "consulta": "En la nube vi una cuenta creando dominios y configurando correo desde una IP 203.0.113.21. Los nombres imitaban servicios internos y no había proyecto asociado; podría ser marketing, pero no estaba aprobado."
+ },
+ {
+  "i": 102,
+  "tipo": "breve",
+  "consulta": "Una cuenta solicitó un certificado de firma de código para un proyecto que no existe en el inventario."
+ },
+ {
+  "i": 103,
+  "tipo": "detallada",
+  "consulta": "Vi una solicitud de certificado de firma desde una identidad de desarrollo hacia un dominio externo. El solicitante no tenía repositorios asociados y el pedido llegó fuera de horario; puede ser un trámite legítimo."
+ },
+ {
+  "i": 104,
+  "tipo": "breve",
+  "consulta": "Un usuario buscó exploits y pruebas de concepto para un servicio expuesto de la empresa en foros públicos."
+ },
+ {
+  "i": 105,
+  "tipo": "detallada",
+  "consulta": "Vi desde la red corporativa consultas a sitios de vulnerabilidades sobre una versión específica de un servidor. La cuenta no es de seguridad y luego intentó conectarse al servicio; podría ser un administrador revisando parches."
+ },
+ {
+  "i": 106,
+  "tipo": "breve",
+  "consulta": "Alguien consultó certificados públicos de la empresa y luego intentó conectarse a un servicio interno."
+ },
+ {
+  "i": 107,
+  "tipo": "detallada",
+  "consulta": "Vi consultas a registros públicos de certificados buscando dominios de la organización desde una estación. Después hubo conexión a 192.168.10.15; puede ser un inventario de activos, pero no había autorización."
+ },
+ {
+  "i": 108,
+  "tipo": "breve",
+  "consulta": "Una cuenta nueva compró acceso a un panel interno usando credenciales de un proveedor y luego entró desde otra IP."
+ },
+ {
+  "i": 109,
+  "tipo": "detallada",
+  "consulta": "Vi una identidad recién creada iniciando sesión en el portal administrativo desde 203.0.113.44. La cuenta no tenía historial y el acceso coincidió con un cambio de contraseña; no sé si era un proveedor externo."
+ },
+ {
+  "i": 110,
+  "tipo": "breve",
+  "consulta": "Una cuenta revisó los registros de auditoría de varios servicios en la nube y luego los exportó."
+ },
+ {
+  "i": 111,
+  "tipo": "detallada",
+  "consulta": "En la nube vi una identidad consultando eventos de auditoría de varios proyectos y descargando un resumen. No era del equipo de seguridad y se hizo desde una IP fuera del rango habitual; podría ser una revisión de cumplimiento."
+ },
+ {
+  "i": 112,
+  "tipo": "breve",
+  "consulta": "Se creó una integración de aplicación en la nube que podía leer correo y archivos sin aprobación."
+ },
+ {
+  "i": 113,
+  "tipo": "detallada",
+  "consulta": "Vi una nueva integración OAuth autorizada por una cuenta de usuario hacia una app externa. La app pedía permisos de lectura de correo y luego accedió a buzones; puede ser una herramienta de productividad."
+ },
+ {
+  "i": 114,
+  "tipo": "breve",
+  "consulta": "Se añadió una exclusión en el antivirus para una carpeta de usuario y esa carpeta empezó a recibir binarios."
+ },
+ {
+  "i": 115,
+  "tipo": "detallada",
+  "consulta": "Vi una política de exclusión nueva apuntando a una ruta de Temp en varias estaciones. Poco después aparecieron ejecutables en esa ruta; puede ser un despliegue de software, pero no estaba documentado."
+ },
+ {
+  "i": 116,
+  "tipo": "breve",
+  "consulta": "Un usuario desactivó el historial de comandos y borró el archivo de historial de su shell."
+ },
+ {
+  "i": 117,
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux vi una sesión SSH que cambió variables para no guardar comandos y luego eliminó el historial. La cuenta era de servicio y no solía hacer eso; podría ser un script de limpieza."
+ },
+ {
+  "i": 118,
+  "tipo": "breve",
+  "consulta": "Un asistente interno leyó un documento con instrucciones ocultas y luego intentó ejecutar una acción no pedida."
+ },
+ {
+  "i": 119,
+  "tipo": "detallada",
+  "consulta": "Vi que un agente de IA procesó un archivo compartido y después intentó consultar datos de otro usuario. El documento tenía texto raro que no era visible; no sé si fue un error del modelo o algo intencionado."
+ }
+]

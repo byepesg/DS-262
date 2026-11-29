@@ -1,0 +1,27 @@
+# SOLO DESARROLLO LOCAL: publica los puertos unicamente en 127.0.0.1 del host
+# para poder ejecutar scripts (init_qdrant.py, ETL) desde fuera de Docker.
+# En el despliegue final este archivo no se usa y nada queda expuesto.
+
+services:
+  qdrant:
+    ports: ["127.0.0.1:6333:6333"]
+    networks: [red_qdrant, dev]
+  mongo:
+    ports: ["127.0.0.1:27017:27017"]
+    networks: [red_mongo, dev]
+  redis:
+    ports: ["127.0.0.1:6379:6379"]
+    networks: [red_redis, dev]
+
+  neo4j:
+    ports: ["127.0.0.1:7474:7474", "127.0.0.1:7687:7687"]
+    networks: [red_neo4j, dev]
+
+  api:
+    ports: ["127.0.0.1:8000:8000"]
+
+networks:
+  dev:                                       # solo desarrollo: publica puertos en 127.0.0.1 (una red interna no puede publicar puertos)
+    ipam: { config: [{ subnet: 172.30.10.0/24 }] }
+    driver_opts: { com.docker.network.bridge.name: br-ae-dev }
+    labels: { com.aegis.zona: desarrollo }

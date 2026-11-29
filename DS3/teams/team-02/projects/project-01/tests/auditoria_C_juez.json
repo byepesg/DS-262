@@ -1,0 +1,530 @@
+{
+ "b2ddd389-f676-4ac4-845a-e00781a48e5f": {
+  "consulta": "Using SettingSyncHost.exe as LOLBin",
+  "juez": {
+   "principal": [
+    "T1218"
+   ],
+   "alternativas": [],
+   "ambiguo": false,
+   "justificacion": "The rule detects the use of SettingSyncHost.exe (a signed Windows binary) to execute hijacked binaries or commands, fitting System Binary Proxy Execution."
+  }
+ },
+ "2b669496-d215-47d8-bd9a-f4a45bf07cda": {
+  "consulta": "Data Exfiltration to Unsanctioned Apps",
+  "juez": {
+   "principal": [
+    "T1567",
+    "T1048"
+   ],
+   "alternativas": [
+    "T1537",
+    "T1020"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects Microsoft Cloud App Security events indicating data exfiltration attempts using unsanctioned applications."
+  }
+ },
+ "407aecb1-e762-4acf-8c7b-d087bcff3bb6": {
+  "consulta": "Credential Manager Access By Uncommon Applications",
+  "juez": {
+   "principal": [
+    "T1555.004"
+   ],
+   "alternativas": [
+    "T1555"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects access to the Windows Credential Manager and Vault files via file access logs, which specifically maps to credentials from the Windows Credential Manager."
+  }
+ },
+ "52ff7941-8211-46f9-84f8-9903efb7077d": {
+  "consulta": "HackTool - PPID Spoofing SelectMyParent Tool Execution",
+  "juez": {
+   "principal": [
+    "T1134.004"
+   ],
+   "alternativas": [
+    "T1134"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule explicitly detects the execution of the SelectMyParent tool and command line arguments associated with parent process ID spoofing."
+  }
+ },
+ "d59d7842-9a21-4bc6-ba98-64bfe0091355": {
+  "consulta": "Powershell DNSExfiltration",
+  "juez": {
+   "principal": [
+    "T1048.003"
+   ],
+   "alternativas": [
+    "T1071.004",
+    "T1048"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the use of the DNSExfiltrator PowerShell script, which transfers files over a DNS covert channel, mapping to exfiltration over an unencrypted non-C2 protocol (DNS)."
+  }
+ },
+ "66a4d409-451b-4151-94f4-a55d559c49b0": {
+  "consulta": "PowerShell Deleted Mounted Share",
+  "juez": {
+   "principal": [
+    "T1070.005"
+   ],
+   "alternativas": [
+    "T1070",
+    "T1059.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the removal of mounted/SMB shares via PowerShell to clean up traces, mapping directly to Network Share Connection Removal."
+  }
+ },
+ "1ea13e8c-03ea-409b-877d-ce5c3d2c1cb3": {
+  "consulta": "ADFS Database Named Pipe Connection By Uncommon Tool",
+  "juez": {
+   "principal": [
+    "T1003"
+   ],
+   "alternativas": [
+    "T1005",
+    "T1552"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects access to the AD FS configuration database via named pipes by uncommon tools, which is associated with extracting sensitive credential material like SAML signing keys."
+  }
+ },
+ "02f7c9c1-1ae8-4c6a-8add-04693807f92f": {
+  "consulta": "Potential Access Token Abuse",
+  "juez": {
+   "principal": [
+    "T1134.001"
+   ],
+   "alternativas": [
+    "T1134"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule explicitly detects potential token impersonation and theft using APIs like DuplicateToken and ImpersonateLoggedOnUser."
+  }
+ },
+ "b4e6b016-a2ac-4759-ad85-8000b300d61e": {
+  "consulta": "OpenCanary - TFTP Request",
+  "juez": {
+   "principal": [
+    "T1578"
+   ],
+   "alternativas": [],
+   "ambiguo": true,
+   "justificacion": "The rule detects an OpenCanary honeypot trip event for TFTP requests, which does not directly map to a standard malicious adversary technique since it monitors a defensive honeypot."
+  }
+ },
+ "4cbd4f12-2e22-43e3-882f-bff3247ffb78": {
+  "consulta": "PowerShell Get Clipboard",
+  "juez": {
+   "principal": [
+    "T1115"
+   ],
+   "alternativas": [
+    "T1059.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the execution of the 'Get-Clipboard' PowerShell cmdlet, which is used to capture clipboard contents."
+  }
+ },
+ "35ba1d85-724d-42a3-889f-2e2362bcaf23": {
+  "consulta": "AD Privileged Users or Groups Reconnaissance",
+  "juez": {
+   "principal": [
+    "T1069.002",
+    "T1087.002"
+   ],
+   "alternativas": [
+    "T1069",
+    "T1087"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects reconnaissance of Active Directory privileged users or groups using event ID 4661 and specific domain SIDs or admin keywords."
+  }
+ },
+ "9ace0707-b560-49b8-b6ca-5148b42f39fb": {
+  "consulta": "Potential Persistence Via Logon Scripts - Registry",
+  "juez": {
+   "principal": [
+    "T1037.001"
+   ],
+   "alternativas": [
+    "T1112"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the creation of the UserInitMprLogonScript registry value, which is explicitly used to establish persistence via logon scripts."
+  }
+ },
+ "e0813366-0407-449a-9869-a2db1119dc41": {
+  "consulta": "Suspicious Printer Driver Empty Manufacturer",
+  "juez": {
+   "principal": [
+    "T1547.012"
+   ],
+   "alternativas": [
+    "T1112"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects suspicious registry modifications related to Windows printer driver installations under Control\\Print\\Environments\\Windows x64\\Drivers, which maps to Print Processors / Printer Drivers autostart execution."
+  }
+ },
+ "77564cc2-7382-438b-a7f6-395c2ae53b9a": {
+  "consulta": "Remote Thread Created In KeePass.EXE",
+  "juez": {
+   "principal": [
+    "T1003",
+    "T1555.005"
+   ],
+   "alternativas": [
+    "T1055"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects remote thread creation in KeePass.exe, which is indicative of credential dumping from a password manager process."
+  }
+ },
+ "89ca78fd-b37c-4310-b3d3-81a023f83936": {
+  "consulta": "Schtasks Creation Or Modification With SYSTEM Privileges",
+  "juez": {
+   "principal": [
+    "T1053.005"
+   ],
+   "alternativas": [
+    "T1543.003"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the creation or modification of scheduled tasks using schtasks.exe with SYSTEM privileges."
+  }
+ },
+ "4a2a2c3e-209f-4d01-b513-4155a540b469": {
+  "consulta": "Suspicious MsiExec Embedding Parent",
+  "juez": {
+   "principal": [
+    "T1218.007"
+   ],
+   "alternativas": [
+    "T1218",
+    "T1059.003",
+    "T1059.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects command line executions where msiexec.exe is spawning shells like cmd or powershell with the -Embedding parameter, which maps to msiexec proxy execution under System Binary Proxy Execution."
+  }
+ },
+ "ddb26b76-4447-4807-871f-1b035b2bfa5d": {
+  "consulta": "Persistence Via Sudoers Files",
+  "juez": {
+   "principal": [
+    "T1548.003"
+   ],
+   "alternativas": [],
+   "ambiguo": false,
+   "justificacion": "The rule detects the creation or modification of sudoers files to execute commands with elevated privileges, which maps directly to Sudo and Sudo Caching."
+  }
+ },
+ "c90362e0-2df3-4e61-94fe-b37615814cb1": {
+  "consulta": "Potential Persistence Via Netsh Helper DLL - Registry",
+  "juez": {
+   "principal": [
+    "T1546.007"
+   ],
+   "alternativas": [
+    "T1112"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects modifications to the Netsh registry key to add a new DLL value, which maps directly to Netsh Helper DLL persistence under Event Triggered Execution."
+  }
+ },
+ "6d44fb93-e7d2-475c-9d3d-54c9c1e33427": {
+  "consulta": "BITS Transfer Job With Uncommon Or Suspicious Remote TLD",
+  "juez": {
+   "principal": [
+    "T1197"
+   ],
+   "alternativas": [],
+   "ambiguo": false,
+   "justificacion": "The rule explicitly detects the abuse of BITS transfer jobs via the Windows BITS client event logs."
+  }
+ },
+ "78bc5783-81d9-4d73-ac97-59f6db4f72a8": {
+  "consulta": "Relevant Anti-Virus Signature Keywords In Application Log",
+  "juez": {
+   "principal": [
+    "T1518.001"
+   ],
+   "alternativas": [],
+   "ambiguo": false,
+   "justificacion": "The rule detects antivirus and security software detection events indicating the presence of security tools or malicious artifacts in application logs."
+  }
+ },
+ "b04934b2-0a68-4845-8a19-bdfed3a68a7a": {
+  "consulta": "App Assigned To Azure RBAC/Microsoft Entra Role",
+  "juez": {
+   "principal": [
+    "T1098.003"
+   ],
+   "alternativas": [
+    "T1098"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects when an application is assigned privileged roles in Azure AD or Azure RBAC, which maps directly to modifying cloud roles for accounts or principals."
+  }
+ },
+ "53b1b378-9b06-4992-b972-dde6e423d2b4": {
+  "consulta": "Credentials In Files",
+  "juez": {
+   "principal": [
+    "T1552.001"
+   ],
+   "alternativas": [
+    "T1003",
+    "T1552"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects commands using grep to search for 'password' or executing laZagne, which directly maps to searching for credentials stored in files."
+  }
+ },
+ "4fe17521-aef3-4e6a-9d6b-4a7c8de155a8": {
+  "consulta": "OpenCanary - GIT Clone Request",
+  "juez": {
+   "principal": [
+    "T1210"
+   ],
+   "alternativas": [
+    "T1190"
+   ],
+   "ambiguo": true,
+   "justificacion": "The rule detects an interaction with an OpenCanary honeypot git service, which indicates potential exploitation attempts against a service."
+  }
+ },
+ "ccb5742c-c248-4982-8c5c-5571b9275ad3": {
+  "consulta": "Recon Command Output Piped To Findstr.EXE",
+  "juez": {
+   "principal": [
+    "T1082"
+   ],
+   "alternativas": [
+    "T1016",
+    "T1033",
+    "T1057"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the execution of reconnaissance commands such as systeminfo and tasklist piped to findstr to extract specific information."
+  }
+ },
+ "e31033fc-33f0-4020-9a16-faf9b31cbf08": {
+  "consulta": "PUA - Netcat Suspicious Execution",
+  "juez": {
+   "principal": [
+    "T1095"
+   ],
+   "alternativas": [
+    "T1219",
+    "T1059.004",
+    "T1571"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the execution of Netcat with specific flags associated with listening or command execution, which adversaries use for non-application layer protocol communication."
+  }
+ },
+ "1c67a717-32ba-409b-a45d-0fb704a73a81": {
+  "consulta": "System Network Connections Discovery Via Net.EXE",
+  "juez": {
+   "principal": [
+    "T1049"
+   ],
+   "alternativas": [],
+   "ambiguo": false,
+   "justificacion": "The rule detects the execution of net.exe or net1.exe with arguments like 'use' or 'sessions', which is used to discover network connections."
+  }
+ },
+ "021310d9-30a6-480a-84b7-eaa69aeb92bb": {
+  "consulta": "First Time Seen Remote Named Pipe - Zeek",
+  "juez": {
+   "principal": [
+    "T1021.002"
+   ],
+   "alternativas": [
+    "T1570"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects first-time seen remote named pipes accessed over IPC$ to help identify lateral movement and remote execution."
+  }
+ },
+ "c5ac6a1e-9407-45f5-a0ce-ca9a0806a287": {
+  "consulta": "Replace Desktop Wallpaper by Powershell",
+  "juez": {
+   "principal": [
+    "T1491"
+   ],
+   "alternativas": [
+    "T1491.001",
+    "T1059.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects PowerShell script blocks modifying the desktop wallpaper, which directly aligns with internal defacement."
+  }
+ },
+ "07330162-dba1-4746-8121-a9647d49d297": {
+  "consulta": "AWS Config Disabling Channel/Recorder",
+  "juez": {
+   "principal": [],
+   "alternativas": [
+    "T1489",
+    "T1070"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects AWS Config service being disabled by stopping the configuration recorder or deleting the delivery channel, which maps to impairing defenses in cloud environments."
+  }
+ },
+ "e9c8808f-4cfb-4ba9-97d4-e5f3beaa244d": {
+  "consulta": "Windows Defender Exclusion Registry Key - Write Access Requested",
+  "juez": {
+   "principal": [
+    "T1564.012"
+   ],
+   "alternativas": [
+    "T1112"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects write access requests to Windows Defender exclusion registry keys, which directly maps to File/Path Exclusions used to hide artifacts or bypass security defenses."
+  }
+ },
+ "b5b78988-486d-4a80-b991-930eff3ff8bf": {
+  "consulta": "PowerShell Profile Modification",
+  "juez": {
+   "principal": [
+    "T1546.013"
+   ],
+   "alternativas": [
+    "T1547.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects creation or modification of PowerShell profiles, which directly maps to PowerShell Profile (T1546.013) as a persistence mechanism."
+  }
+ },
+ "a46c93b7-55ed-4d27-a41b-c259456c4746": {
+  "consulta": "Linux Crypto Mining Pool Connections",
+  "juez": {
+   "principal": [
+    "T1496"
+   ],
+   "alternativas": [
+    "T1071.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects outbound network connections to known Monero cryptocurrency mining pools, which is characteristic of Resource Hijacking (crypto mining)."
+  }
+ },
+ "9494bff8-959f-4440-bbce-fb87a208d517": {
+  "consulta": "Changes to Device Registration Policy",
+  "juez": {
+   "principal": [
+    "T1098.005"
+   ],
+   "alternativas": [
+    "T1098",
+    "T1484"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects modifications to the device registration policy, which aligns with device registration modifications under account/tenant manipulation."
+  }
+ },
+ "5a2b21ee-6aaa-4234-ac9d-59a59edf90a1": {
+  "consulta": "Persistence Via New SIP Provider",
+  "juez": {
+   "principal": [
+    "T1547.005"
+   ],
+   "alternativas": [
+    "T1112"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the registration of a new Cryptographic Subject Interface Package (SIP) provider via the registry, which maps to Security Support Provider / SIP Provider persistence under T1547.005."
+  }
+ },
+ "2d367498-5112-4ae5-a06a-96e7bc33a211": {
+  "consulta": "Suspicious Binary Writes Via AnyDesk",
+  "juez": {
+   "principal": [
+    "T1105"
+   ],
+   "alternativas": [
+    "T1219.002"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects AnyDesk dropping binary executables or libraries onto disk, which represents an ingress tool transfer via a remote access utility."
+  }
+ },
+ "65236ec7-ace0-4f0c-82fd-737b04fd4dcb": {
+  "consulta": "EVTX Created In Uncommon Location",
+  "juez": {
+   "principal": [
+    "T1005"
+   ],
+   "alternativas": [
+    "T1564.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects the creation of .evtx files in uncommon locations, which often indicates staging or copying event logs to collect data for analysis or exfiltration."
+  }
+ },
+ "6a53d871-682d-40b6-83e0-b7c1a6c4e3a5": {
+  "consulta": "PetitPotam Suspicious Kerberos TGT Request",
+  "juez": {
+   "principal": [
+    "T1558"
+   ],
+   "alternativas": [
+    "T1187",
+    "T1649"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects Kerberos TGT requests using certificate thumbprints associated with machine accounts, indicative of certificate-based authentication and ticket forging techniques."
+  }
+ },
+ "d65f37da-a26a-48f8-8159-3dde96680ad2": {
+  "consulta": "Process Execution Error In JVM Based Application",
+  "juez": {
+   "principal": [
+    "T1059",
+    "T1203"
+   ],
+   "alternativas": [
+    "T1505",
+    "T1190"
+   ],
+   "ambiguo": true,
+   "justificacion": "The rule detects JVM process execution errors such as ProcessBuilder exceptions which are generic indicators that could relate to exploitation, command interpretation, or server software components."
+  }
+ },
+ "63647769-326d-4dde-a419-b925cc0caf42": {
+  "consulta": "Enable Microsoft Dynamic Data Exchange",
+  "juez": {
+   "principal": [
+    "T1137"
+   ],
+   "alternativas": [
+    "T1112",
+    "T1566.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects registry modifications enabling the Dynamic Data Exchange (DDE) protocol in Microsoft Office applications, which is related to Office Application Startup or execution via DDE."
+  }
+ },
+ "7d416556-6502-45b2-9bad-9d2f05f38997": {
+  "consulta": "Powershell Sensitive File Discovery",
+  "juez": {
+   "principal": [
+    "T1083"
+   ],
+   "alternativas": [
+    "T1059.001"
+   ],
+   "ambiguo": false,
+   "justificacion": "The rule detects PowerShell script block execution searching for sensitive files using commands like get-childitem with recursion."
+  }
+ }
+}

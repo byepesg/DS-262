@@ -1,15 +1,20 @@
-# Archivos compilados de Java (proyecto anterior)
-*.class
-out/
-
-# Python
-.venv/
+secrets/
+grafo/secrets/
+.env
 __pycache__/
-*.pyc
 .pytest_cache/
+.venv/
+data/
+grafo/data/
 
-# Archivos auxiliares de LaTeX
-*.aux
+# --- añadidos para publicar ---
+*.npy
+*.safetensors
+*.bin
+*.pt
+.coverage
 *.log
-*.out
-*.synctex.gz
+node_modules/
+docs/capturas/*.tmp
+*.pkl
+*.npz

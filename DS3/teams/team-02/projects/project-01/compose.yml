@@ -1,0 +1,209 @@
+# AEGIS - API + bases de datos (Qdrant, MongoDB, Redis, Neo4j). El grafo lo carga graph-loader (script de Esteban).
+# REDES (ver docs/REDES_DOCKER.md): una red INTERNA por base de datos (red_qdrant, red_mongo, red_redis, red_neo4j) con la API como unico puente, de modo que una base
+# comprometida NO puede hablar con las otras. Solo la API sale a internet (red egreso). red_wazuh (interna) une la API con el indexer de Wazuh. Ninguna base es alcanzable desde fuera.
+# Para desarrollo local usa:  docker compose -f compose.yml -f compose.dev.yml up -d
+
+name: aegis
+
+x-seguridad: &seguridad
+  security_opt: ["no-new-privileges:true"]
+  restart: unless-stopped
+
+services:
+  qdrant:
+    <<: *seguridad
+    networks: [red_qdrant]
+    image: qdrant/qdrant:v1.20.2
+    # La API key se lee del secret (Qdrant no soporta _FILE de forma nativa).
+    entrypoint: ["/bin/sh", "-c", "export QDRANT__SERVICE__JWT_RBAC=true QDRANT__SERVICE__API_KEY=$$(cat /run/secrets/qdrant_api_key); exec ./entrypoint.sh"]
+    secrets: [qdrant_api_key]
+    volumes:
+      - qdrant_storage:/qdrant/storage
+      - qdrant_snapshots:/qdrant/snapshots
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    mem_limit: 1g
+    cpus: 1.5
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c ':> /dev/tcp/127.0.0.1/6333'"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  mongo:
+    <<: *seguridad
+    networks: [red_mongo]
+    image: mongo:8.0.38
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD_FILE: /run/secrets/mongo_root_password
+      MONGO_INITDB_DATABASE: aegis
+    secrets: [mongo_root_password, mongo_app_password]
+    volumes:
+      - mongo_data:/data/db
+      - ./mongo/init:/docker-entrypoint-initdb.d:ro
+      - ./mongo/schema.js:/schema/schema.js:ro
+    # el entrypoint de la imagen baja privilegios con gosu: necesita CHOWN, SETUID y SETGID.
+    # DAC_READ_SEARCH (solo lectura, sin escritura): su "find" recorre /data/db, y sin esta capacidad root no puede
+    # entrar a journal/ ni diagnostic.data/ (propiedad de mongodb, modo 700) -> "Permission denied" y bucle de
+    # reinicio en cuanto el volumen ya tiene datos (2026-11-26).
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_READ_SEARCH]
+    mem_limit: 1g
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "mongosh --quiet --eval 'db.adminCommand({ping:1}).ok' | grep -q 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    <<: *seguridad
+    networks: [red_redis]
+    image: redis:8.6.8
+    entrypoint: ["/bin/sh", "-c", "exec redis-server /usr/local/etc/redis/redis.conf --requirepass \"$$(cat /run/secrets/redis_password)\""]
+    secrets: [redis_password]
+    volumes:
+      - ./redis/redis.conf:/usr/local/etc/redis/redis.conf:ro
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    mem_limit: 384m
+    cpus: 0.5
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$$(cat /run/secrets/redis_password)\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  neo4j:
+    <<: *seguridad
+    networks: [red_neo4j]
+    image: neo4j:5-community
+    # La contrasena se lee del secret (se arma NEO4J_AUTH al arrancar; no queda en variables de entorno del compose).
+    entrypoint: ["/bin/bash", "-c", "export NEO4J_AUTH=neo4j/$$(cat /run/secrets/neo4j_password); exec /startup/docker-entrypoint.sh neo4j"]
+    secrets: [neo4j_password]
+    environment:
+      NEO4J_server_memory_pagecache_size: 256m
+      NEO4J_server_memory_heap_max__size: 512m
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    cap_drop: [ALL]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    mem_limit: 1g
+    cpus: 1.0
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 40s
+
+  # Carga unica del grafo (script de Esteban, grafo/scripts/load_attack.py). Idempotente (MERGE). Uso:
+  #   docker compose --profile tools run --rm graph-loader
+  graph-loader:
+    build: { context: ./grafo/scripts, dockerfile: Dockerfile }
+    networks: [red_neo4j]                                  # solo ve a Neo4j: no alcanza Mongo, Qdrant ni Redis
+    security_opt: ["no-new-privileges:true"]
+    secrets: [neo4j_password]
+    environment:
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USER: neo4j
+      NEO4J_PASSWORD_FILE: /run/secrets/neo4j_password
+      ATTACK_STIX_PATH: /data/enterprise-attack-20.1.json
+    volumes:
+      - ./data/raw:/data:ro
+    depends_on:
+      neo4j: { condition: service_healthy }
+    profiles: [tools]
+
+  api:
+    build: { context: ., dockerfile: docker/Dockerfile }
+    image: aegis-api:0.1
+    restart: unless-stopped
+    security_opt: ["no-new-privileges:true"]
+    # La API es el unico puente entre las redes: una interna por base, la de Wazuh (solo lectura del indexer) y egreso (unica salida a internet: Modal y el LLM).
+    networks: [red_qdrant, red_mongo, red_redis, red_neo4j, red_wazuh, egreso]
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      REDIS_URL: redis://redis:6379/0
+      MONGO_URL: mongodb://mongo:27017
+      NEO4J_URI: bolt://neo4j:7687
+    secrets:
+      - { source: qdrant_api_key, target: /app/secrets/qdrant_api_key.txt }
+      - { source: redis_password, target: /app/secrets/redis_password.txt }
+      - { source: mongo_app_password, target: /app/secrets/mongo_app_password.txt }
+      - { source: neo4j_password, target: /app/secrets/neo4j_password.txt }
+      - { source: qdrant_jwt_tecnicas_ro, target: /app/secrets/qdrant_jwt_tecnicas_ro.txt }
+      - { source: qdrant_jwt_incidentes_rw, target: /app/secrets/qdrant_jwt_incidentes_rw.txt }
+      - { source: modal_token_id, target: /app/secrets/modal_token_id.txt }
+      - { source: modal_token_secret, target: /app/secrets/modal_token_secret.txt }
+    depends_on:
+      qdrant: { condition: service_healthy }
+      mongo: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    mem_limit: 512m
+    cpus: 1.0
+
+networks:
+  # Cada red interna: sin ruta a internet ni al host. Subredes fijas (172.30.x) elegidas para no chocar con docker0 (172.17), los puentes 172.18-20 ni la LAN.
+  red_qdrant: &interna
+    internal: true
+    ipam: { config: [{ subnet: 172.30.1.0/24 }] }
+    driver_opts: { com.docker.network.bridge.name: br-ae-qdrant }
+    labels: { com.aegis.zona: datos }
+  red_mongo:
+    <<: *interna
+    ipam: { config: [{ subnet: 172.30.2.0/24 }] }
+    driver_opts: { com.docker.network.bridge.name: br-ae-mongo }
+  red_redis:
+    <<: *interna
+    ipam: { config: [{ subnet: 172.30.3.0/24 }] }
+    driver_opts: { com.docker.network.bridge.name: br-ae-redis }
+  red_neo4j:
+    <<: *interna
+    ipam: { config: [{ subnet: 172.30.4.0/24 }] }
+    driver_opts: { com.docker.network.bridge.name: br-ae-neo4j }
+  # Puente con el Wazuh de Docker: el compose de Wazuh (integraciones/wazuh-docker) mete aqui su indexer. Nombre fijo para poder referirlo desde el otro proyecto.
+  red_wazuh:
+    <<: *interna
+    name: aegis_wazuh
+    ipam: { config: [{ subnet: 172.30.5.0/24 }] }
+    driver_opts: { com.docker.network.bridge.name: br-ae-wazuh }
+    labels: { com.aegis.zona: integracion }
+  egreso:                                                  # unica con salida a internet; solo la API la usa
+    ipam: { config: [{ subnet: 172.30.9.0/24 }] }
+    driver_opts: { com.docker.network.bridge.name: br-ae-egreso }
+    labels: { com.aegis.zona: salida }
+
+volumes:
+  qdrant_storage:
+  qdrant_snapshots:
+  mongo_data:
+  neo4j_data:
+  neo4j_logs:
+
+secrets:
+  qdrant_api_key:
+    file: ./secrets/qdrant_api_key.txt
+  mongo_root_password:
+    file: ./secrets/mongo_root_password.txt
+  mongo_app_password:
+    file: ./secrets/mongo_app_password.txt
+  redis_password:
+    file: ./secrets/redis_password.txt
+  neo4j_password:
+    file: ./secrets/neo4j_password.txt
+  qdrant_jwt_tecnicas_ro:
+    file: ./secrets/qdrant_jwt_tecnicas_ro.txt
+  qdrant_jwt_incidentes_rw:
+    file: ./secrets/qdrant_jwt_incidentes_rw.txt
+  modal_token_id:
+    file: ./secrets/modal_token_id.txt
+  modal_token_secret:
+    file: ./secrets/modal_token_secret.txt
