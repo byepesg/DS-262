@@ -79,9 +79,12 @@ El documento técnico está en [`docs/main.pdf`](docs/main.pdf) (fuente en
 ├── bench/                         benchmark de Dijkstra
 │   ├── dijkstra_naive.py          alternativa ingenua (O(V^2)), solo para comparar
 │   └── benchmark_dijkstra.py
-└── results/                       salida del benchmark usada en el documento
-    ├── benchmark_dijkstra.csv
-    └── benchmark_dijkstra.txt
+├── results/                       salida del benchmark usada en el documento
+│   ├── benchmark_dijkstra.csv
+│   └── benchmark_dijkstra.txt
+└── aegis-neo4j/                   copia de contexto (ver su propio README):
+                                   Neo4j + carga de ATT&CK, de Bases de
+                                   Datos, NO evaluado en esta materia
 ```
 
 ## Cómo instalar y ejecutar
@@ -164,9 +167,12 @@ Salida completa en [`results/benchmark_dijkstra.txt`](results/benchmark_dijkstra
   `LinkedQueue`, `MinHeap`, `Graph` con `bfs`, `dfs`, `dijkstra` y
   `camino_mas_corto`.
 - **Pendiente (este módulo):** la función que construye un `Graph` a
-  partir del resultado real de una consulta Cypher sobre Neo4j (ver el
-  repositorio de Bases de Datos del equipo), y su integración con el
-  resto de la API de AEGIS.
+  partir del resultado real de una consulta Cypher sobre Neo4j. La base
+  de Neo4j en sí (carga de ATT&CK, constraints, consultas) es de la
+  asignatura de Bases de Datos, no de esta; está incluida como contexto
+  en [`aegis-neo4j/`](aegis-neo4j/) (copia de
+  [emoritax/aegis](https://github.com/emoritax/aegis)), y su integración
+  con el resto de la API de AEGIS.
 - **Pendiente (equipo):** incorporar a este repositorio el código, las
   pruebas y el análisis de complejidad de la base vectorial / modelo
   (Miguel Ángel) y del heap de fusión / frontend (Johan), hoy solo

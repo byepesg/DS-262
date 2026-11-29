@@ -14,10 +14,13 @@ dijkstra y reconstrucción de camino), con 27 pruebas automatizadas
 (Sección~\ref{sec:pruebas}) y un benchmark que compara Dijkstra con heap
 contra una alternativa ingenua (Sección~\ref{sec:resultados}). Pendiente:
 la función que construye un \texttt{Graph} a partir del resultado real de
-una consulta Cypher sobre la base de datos de Neo4j del mismo proyecto
-(ver el repositorio de Bases de Datos del equipo, carpeta
-\texttt{scripts/load\_attack.py} y la consulta de ejemplo documentada en
-\texttt{docs/CONTRATO\_IDS.md} de ese repositorio), y la integración de
+una consulta Cypher sobre la base de datos de Neo4j del mismo proyecto.
+La base de Neo4j en sí (carga de MITRE ATT\&CK, constraints, consultas de
+ejemplo) corresponde a la asignatura de Bases de Datos, no a esta; se
+incluye como referencia en \texttt{aegis-neo4j/} (copia de
+\url{https://github.com/emoritax/aegis}, ver
+\texttt{aegis-neo4j/scripts/load\_attack.py} y
+\texttt{aegis-neo4j/docs/CONTRATO\_IDS.md}), junto con la integración de
 este módulo dentro de la API de AEGIS.
 
 \textbf{Aporte de Miguel Ángel Rodríguez (base vectorial y modelo).} Según
@@ -46,8 +49,8 @@ mencionada arriba; (ii)~integrar el heap de fusión con la salida de
 \texttt{dijkstra}/\texttt{bfs} de este módulo; (iii)~la API que orqueste
 Qdrant, Neo4j, este módulo y el modelo de lenguaje; y (iv)~la relación
 \texttt{EXPLOITS} (grupo/software~$\to$~CVE), que ni ATT\&CK ni este
-módulo resuelven todavía (queda documentada como pendiente también en el
-repositorio de Bases de Datos del equipo).
+módulo resuelven todavía (queda documentada como pendiente también en
+\texttt{aegis-neo4j/docs/CONTRATO\_IDS.md}).
 
 \textbf{Avance estimado.} La parte de estructuras de datos que corresponde
 a esta materia y a este integrante (el grafo y sus estructuras auxiliares)
