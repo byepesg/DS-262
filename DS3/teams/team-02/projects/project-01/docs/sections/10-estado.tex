@@ -1,5 +1,13 @@
-\section{Estado de la implementación}
+\section{Estado actual y trabajo pendiente}
 \label{sec:estado}
+
+\textbf{Porcentaje completado.} El equipo estima terminado alrededor del
+75\,\% del proyecto: el núcleo algorítmico (las once estructuras), el
+grafo de amenazas, la agrupación de incidentes, el filtro de intención y
+la consola web están completos y probados. El 25\,\% restante es,
+principalmente, conectar datos reales de CVE/Sigma/D3FEND y el despliegue
+en producción del buscador semántico --no desarrollo algorítmico nuevo,
+sino integración y carga de datos.
 
 \textbf{Implementado y verificado.} Las once estructuras de
 \texttt{aegis.ds} (Sección~\ref{sec:estructuras}): 72 pruebas, 100\,\% de
@@ -47,4 +55,24 @@ cientos de eventos si su patrón de acceso se parece al de un ataque
 lento; las IP compartidas (NAT, VPN corporativa) unen o fragmentan
 incidentes según cómo se configure la ventana de agrupación --documentado
 con honestidad en \texttt{docs/DISENO\_CORRELACION.md}, sin una solución
-cerrada todavía.
+cerrada todavía. El LRU propio pierde contra una lista ingenua bajo carga
+muy sesgada (Sección~\ref{sec:resultados}): si en producción el tráfico
+real resulta muy concentrado en pocas claves, convendría reevaluar esa
+estructura para el caché de consultas.
+
+\textbf{Actividades para la entrega final.}
+\begin{enumerate}
+  \item Cargar CVE/CWE reales y conectar el AVL a datos reales; construir
+    la relación \texttt{EXPLOITS} (grupo/software~$\to$~CVE), pendiente
+    desde el contrato de IDs del grafo.
+  \item Desplegar el modelo de embeddings afinado en Modal y poblar la
+    colección \texttt{aegis\_tecnicas} de Qdrant, para que el buscador
+    semántico responda en el ambiente de demostración.
+  \item Incorporar estrategias de detección de ATT\&CK (Sigma/D3FEND)
+    para responder ``¿cómo detecto esta técnica?''.
+  \item Medir el filtro de intención, la memoria de incidentes y la
+    atribución sobre datos del laboratorio con Wazuh real (Atomic Red
+    Team), no solo sintéticos.
+  \item Preparar la demostración final: escenario reproducible de punta a
+    punta con \texttt{scripts/generar\_demo.py}.
+\end{enumerate}
