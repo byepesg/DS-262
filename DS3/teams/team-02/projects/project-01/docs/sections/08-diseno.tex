@@ -1,0 +1,78 @@
+\section{Diseño de la solución}
+\label{sec:diseno}
+
+La Fig.~\ref{fig:arquitectura} muestra el flujo completo y dónde entra
+cada estructura propia. Un hallazgo de Wazuh llega por webhook o se lee
+del indexer; \texttt{incidentes.py} lo agrupa con \emph{Union-Find} en un
+incidente existente o uno nuevo y recalcula su riesgo. Cuando el analista
+pide el análisis o hace una consulta, el texto pasa primero por el
+\emph{filtro de intención} (sin estructuras propias, es un clasificador
+ligero) y luego, si corresponde, al \emph{buscador} (Qdrant) y al
+\emph{grafo} (Neo4j, o su réplica local con \texttt{aegis.ds.Graph} si
+Neo4j no responde). Los resultados de ambas fuentes se combinan con el
+\emph{heap} de fusión, que se queda con los $k$ más relevantes. Las
+entidades (técnicas, grupos, CVEs) se buscan por id con la \emph{tabla
+hash}; las respuestas recientes se sirven del \emph{caché LRU} antes de
+repetir el trabajo; el \emph{trie} resuelve el autocompletado de la
+consola; y el \emph{AVL} (sin datos reales todavía, Sección~\ref{sec:alcance})
+resolvería consultas de CVE por rango de riesgo.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+    font=\scriptsize,
+    box/.style={draw, rounded corners=2pt, align=center, inner sep=3pt, minimum height=0.5cm},
+    ds/.style={box, fill=gray!15, very thick},
+    arr/.style={-{Stealth[length=4pt]}}]
+  \node[box] (wazuh) {Wazuh 5.0\\ (indexer / webhook)};
+  \node[ds, below=0.35cm of wazuh] (uf) {Union-Find\\ agrupar en incidentes};
+  \node[box, below=0.4cm of uf] (consulta) {Consulta / análisis};
+  \node[box, below left=0.5cm and -0.6cm of consulta] (qdrant) {Qdrant\\ (buscador)};
+  \node[box, below right=0.5cm and -0.6cm of consulta] (neo4j) {Neo4j / grafo local\\ (BFS, DFS, Dijkstra)};
+  \node[ds, below=0.9cm of consulta] (heap) {Heap\\ fusión top-$k$};
+  \node[ds, left=0.3cm of heap] (hash) {Tabla hash\\ id $\to$ entidad};
+  \node[ds, right=0.3cm of heap] (lru) {LRU\\ caché de respuestas};
+  \node[box, below=0.4cm of heap] (llm) {Redacción (LLM)};
+  \draw[arr] (wazuh) -- (uf);
+  \draw[arr] (uf) -- (consulta);
+  \draw[arr] (consulta) -- (qdrant);
+  \draw[arr] (consulta) -- (neo4j);
+  \draw[arr] (qdrant) -- (heap);
+  \draw[arr] (neo4j) -- (heap);
+  \draw[arr] (hash) -- (heap);
+  \draw[arr] (heap) -- (lru);
+  \draw[arr] (lru) -- (llm);
+\end{tikzpicture}
+\caption{Flujo de AEGIS. Sombreado: estructuras de datos propias
+(\texttt{aegis.ds}) reportadas en este documento. El \emph{trie} (consola,
+autocompletar) y el AVL (CVE por rango, sin datos aún) no están en el
+flujo principal y se omiten del diagrama por espacio.}
+\label{fig:arquitectura}
+\end{figure}
+
+\textbf{Por qué un \texttt{BinaryHeap} único.} En vez de una clase para
+mínimo, otra para máximo, otra para cola de prioridad estable y otra para
+\texttt{top\_k}, AEGIS usa un solo \texttt{BinaryHeap} que recibe un
+comparador \texttt{before(a, b)} al construirse. \texttt{PriorityQueue}
+lo envuelve desempatando por orden de llegada (resultado determinista);
+\texttt{top\_k} lo usa acotado a tamaño $k$, con la raíz siempre siendo el
+peor de los $k$ guardados, lo que permite una sola pasada sobre un
+iterador en $O(n \log k)$ de tiempo y $O(k)$ de memoria --exactamente lo
+que necesita fusionar dos fuentes (Qdrant, Neo4j) sin guardar todos los
+resultados.
+
+\textbf{Por qué el grafo tiene una réplica local.} \texttt{app/grafo.py}
+consulta Neo4j; si la base no responde, \texttt{app/grafo\_local.py}
+construye el mismo grafo en memoria desde el mismo STIX de ATT\&CK con
+\texttt{aegis.ds.Graph}. Los dos deben devolver la misma forma de
+respuesta (verificado técnica por técnica en
+\texttt{scripts/comparar\_grafos.py}); así ningún otro componente del
+sistema necesita saber cuál fuente respondió.
+
+\textbf{Flujo de incidentes.} Cada hallazgo nuevo se compara contra los
+últimos vistos por agente, usuario e IP dentro de una ventana de tiempo;
+si coincide con alguno, se unen con \texttt{UnionFind.union}; al final,
+\texttt{uf.conjuntos()} entrega las componentes ya formadas, cada una un
+incidente. El riesgo se recalcula con saturación y decaimiento sobre la
+severidad acumulada de la componente (detalle y validación empírica en
+\texttt{docs/RESULTADOS.md}, \S1).

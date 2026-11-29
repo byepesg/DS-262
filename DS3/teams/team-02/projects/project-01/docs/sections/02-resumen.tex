@@ -1,0 +1,31 @@
+\begin{abstract}
+Wazuh 5.0 detecta hallazgos uno a la vez; no arma incidentes ni explica
+qué significan juntos. AEGIS agrupa los hallazgos de un mismo atacante en
+incidentes con riesgo acumulado, identifica la técnica de MITRE ATT\&CK
+que mejor describe cada uno y explica qué hacer, citando siempre de dónde
+sale cada dato. El sistema combina una base vectorial (Qdrant) que
+encuentra la técnica más parecida por significado con una base de grafos
+(Neo4j) que trae su contexto relacional (grupos que la usan,
+mitigaciones), un patrón conocido como \emph{GraphRAG}~\cite{graphrag}.
+Esta primera entrega documenta las \textbf{once estructuras de datos
+propias} del módulo \texttt{aegis.ds} (sin \texttt{collections},
+\texttt{heapq} ni librerías de grafos) que resuelven las operaciones
+centrales del sistema: agrupar hallazgos con \emph{Union-Find}, priorizar
+y fusionar resultados con un \emph{heap} binario, indexar por id con una
+tabla hash propia, cachear respuestas recientes con un LRU, consultar
+CVEs por rango de riesgo con un AVL, autocompletar con un \emph{trie}, y
+recorrer el grafo de amenazas con BFS, DFS y Dijkstra sobre una lista de
+adyacencia, cola y pila propias. El estado actual ya es sustancialmente
+funcional: 72 pruebas con 100\,\% de cobertura de línea sobre
+\texttt{aegis.ds} y 183 pruebas sobre el resto del sistema pasan, y cada
+estructura se midió contra una alternativa ingenua y contra la referencia
+de la biblioteca estándar de Python (donde se pierde contra C, y se dice
+con franqueza). Pendiente para la siguiente entrega: cargar CVE/Sigma/D3FEND
+reales (hoy el AVL se probó solo con datos sintéticos) y conectar el
+buscador vectorial en producción.
+\end{abstract}
+
+\begin{IEEEkeywords}
+estructuras de datos, Union-Find, heap binario, tabla hash, LRU, AVL,
+trie, grafo, GraphRAG, MITRE ATT\&CK
+\end{IEEEkeywords}

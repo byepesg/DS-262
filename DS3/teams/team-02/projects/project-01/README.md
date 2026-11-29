@@ -1,8 +1,8 @@
 # AEGIS
 
-Asistente de triaje para un **SOC** (centro de operaciones de seguridad). Recibe los hallazgos de **Wazuh 5.0**, los agrupa en **incidentes con riesgo acumulado** (lo que Wazuh 5.0 no hace: sus reglas juzgan un evento a la vez), y ayuda a entenderlos con **MITRE ATT&CK**: qué técnica encaja, qué etapa del ataque es, qué hacer ahora y si ya pasó algo parecido antes. Trabajo de **Bases de datos** y **Estructuras de datos** (UNAL).
+Asistente de triaje para un **SOC** (centro de operaciones de seguridad). Recibe los hallazgos de **Wazuh 5.0**, los agrupa en **incidentes con riesgo acumulado** (lo que Wazuh 5.0 no hace: sus reglas juzgan un evento a la vez), y ayuda a entenderlos con **MITRE ATT&CK**: qué técnica encaja, qué etapa del ataque es, qué hacer ahora y si ya pasó algo parecido antes. Proyecto semestral del equipo 02, materia **Estructuras de Datos** (UNAL) — el equipo decidió hacerlo más ambicioso de lo habitual, por lo que usa bases de datos reales (Neo4j, Qdrant, MongoDB, Redis) como infraestructura, además de las estructuras propias que exige la materia.
 
-> Documento de entrada. Si vienes a estudiar el grafo (Neo4j), ve directo a [docs/PARA_ESTEBAN.md](docs/PARA_ESTEBAN.md). Índice de todo: [docs/INDICE.md](docs/INDICE.md). Cifras medidas y sus límites: [docs/RESULTADOS.md](docs/RESULTADOS.md).
+> **Documento técnico de la entrega:** [docs/main.pdf](docs/main.pdf) (fuente en `docs/main.tex` y `docs/sections/`, compilable con pdfLaTeX en Overleaf). Documento de entrada. Si vienes a estudiar el grafo (Neo4j), ve directo a [docs/PARA_ESTEBAN.md](docs/PARA_ESTEBAN.md). Índice de todo: [docs/INDICE.md](docs/INDICE.md). Cifras medidas y sus límites: [docs/RESULTADOS.md](docs/RESULTADOS.md).
 
 ## Qué hace
 - **Incidentes** (`app/incidentes.py`): une hallazgos por IP y por cuenta con Union-Find, calcula un riesgo explicable (0 a 100) y una cadena de etapas ATT&CK. Probado con datos sucios que mezclan ataques, trabajos legítimos y pentests autorizados.
@@ -22,7 +22,7 @@ Hechas desde cero, sin `collections`, `heapq` ni librerías de grafos: `DoublyLi
 |---|---|---|
 | **MongoDB** | Alertas, conversaciones, auditoría (solo inserción, TTL 90 días), casos cerrados, frecuencias de rasgos. Usuario de mínimo privilegio. | `mongo/schema.js`, `app/almacen.py` |
 | **Qdrant** | Dos colecciones **separadas** con tokens JWT por colección: `aegis_tecnicas` (catálogo público de MITRE, vectores densos) y `aegis_incidentes` (memoria de la organización, vectores dispersos). | `app/buscador.py`, `app/memoria.py` |
-| **Neo4j** | Grafo de ATT&CK: tácticas, técnicas, grupos, software, mitigaciones. Lo construye Esteban. | `grafo/` (su repo), `app/grafo.py` |
+| **Neo4j** | Grafo de ATT&CK: tácticas, técnicas, grupos, software, mitigaciones. Lo construye Esteban. | `grafo/`, `app/grafo.py` |
 | **Redis** | Caché de consultas, límite de peticiones. | `app/cache.py` |
 
 ## Cómo correrlo
@@ -31,7 +31,7 @@ Requisitos: Docker con Compose, Python 3.12, ~10 GB libres (sin los pesos del mo
 git clone <este repo> && cd aegis
 sh scripts/gen-secrets.sh                         # genera claves de Qdrant, Mongo, Redis y Neo4j en secrets/ (nunca se versionan)
 python -m venv .venv && .venv/bin/pip install -r requirements.txt pytest pytest-cov
-bash grafo/scripts/download_attack.sh             # (si tienes el repo del grafo) o: curl el STIX de ATT&CK 20.1 a data/raw/enterprise-attack-20.1.json
+bash grafo/scripts/download_attack.sh && cp grafo/data/raw/*.json data/raw/   # STIX de ATT&CK 20.1, se necesita en ambos lados
 docker compose -f compose.yml -f compose.dev.yml up -d qdrant mongo redis neo4j
 docker compose --profile tools run --rm graph-loader   # carga ATT&CK en Neo4j (15 tácticas, 706 técnicas, 178 grupos, 842 software, 44 mitigaciones)
 .venv/bin/python -m pytest tests -q               # 180 pruebas; no necesitan Modal ni Wazuh
@@ -53,4 +53,4 @@ Secretos solo en `secrets/` (ignorado por git). CSP estricta (`style-src 'self'`
 - No están: login con roles, TLS (Nginx), CI/CD, ni el contenedor de la API probado de punta a punta.
 
 ## Autoría
-Miguel: buscador vectorial, estructuras de datos, API, Mongo/Redis/Qdrant, consola, integración con Wazuh. Esteban: grafo en Neo4j. Diseño visual con Claude Design; el código se escribió con asistencia de Claude (Anthropic) y se revisó con pruebas y mediciones.
+Miguel: buscador vectorial, resto de las estructuras de datos, API, Mongo/Redis/Qdrant, integración con Wazuh. Johan: `aegis/ds/heap.py` y la consola web (`web/`, incluida Curru). Esteban: grafo en Neo4j (`grafo/`). Diseño visual con Claude Design; el código se escribió con asistencia de Claude (Anthropic) y se revisó con pruebas y mediciones.

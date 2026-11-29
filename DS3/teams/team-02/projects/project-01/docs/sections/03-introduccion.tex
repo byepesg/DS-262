@@ -1,0 +1,44 @@
+\section{Introducción y planteamiento del problema}
+\label{sec:introduccion}
+
+Un centro de operaciones de seguridad (SOC) que usa Wazuh 5.0 recibe
+\emph{findings}: hallazgos individuales, cada uno con una regla, una
+severidad y, si la regla lo declara, una técnica de MITRE ATT\&CK. Wazuh
+5.0 juzga cada hallazgo por separado; no decide que diez hallazgos de la
+misma IP en veinte minutos son, juntos, un solo incidente que merece
+atención inmediata, ni explica en qué etapa del ataque va ese incidente ni
+qué hacer con él. Esa correlación y esa explicación quedan en manos del
+analista, que con cientos de hallazgos diarios sufre fatiga de alertas y
+puede pasar por alto lo importante.
+
+AEGIS resuelve dos problemas distintos, cada uno con su propia dificultad
+computacional:
+
+\textbf{Agrupar hallazgos en incidentes.} Dado un flujo de hallazgos con
+agente, usuario e IP, hay que decidir cuáles pertenecen al mismo ataque.
+Esto es, en esencia, un problema de \emph{componentes conexas que se van
+formando sobre la marcha}: dos hallazgos quedan en el mismo incidente si
+comparten agente, usuario o IP (directamente o a través de un tercer
+hallazgo), dentro de una ventana de tiempo. Mantener esas componentes
+mientras llegan nuevos hallazgos, sin recalcular todo desde cero cada vez,
+es exactamente el problema que resuelve la estructura \emph{Union-Find}.
+
+\textbf{Encontrar y explicar la técnica.} Una vez agrupado el incidente,
+hay que decidir qué técnica de ATT\&CK describe cada hallazgo (cuando la
+regla de Wazuh no la trae), traer su contexto (qué grupos la usan, cómo se
+mitiga) y fusionar esa información con lo que ya se sabe del incidente
+--priorizando, de entre todo lo recuperado, lo más relevante--. Encontrar
+la técnica por significado es un problema de búsqueda vectorial (Qdrant);
+traer su contexto relacional es un problema de grafos (Neo4j, con
+BFS/DFS/Dijkstra); priorizar y fusionar resultados de ambas fuentes es un
+problema de colas de prioridad (heap binario). Este patrón --vectorial más
+grafo, antes de generar texto-- es lo que la literatura llama
+\emph{GraphRAG}~\cite{graphrag}.
+
+AEGIS es, por tanto, un problema genuinamente de estructuras de datos: no
+hay forma razonable de resolverlo sin una estructura de conjuntos
+disjuntos para agrupar, una cola de prioridad para fusionar y priorizar,
+una tabla hash para indexar por identificador, un caché con política de
+expulsión para no recalcular, un árbol ordenado para consultas por rango
+(severidad, riesgo) y un grafo recorrible para el contexto relacional. La
+Sección~\ref{sec:estructuras} detalla cada una.

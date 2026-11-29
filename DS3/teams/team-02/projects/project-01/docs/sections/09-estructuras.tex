@@ -1,0 +1,193 @@
+\section{Estructuras de datos seleccionadas}
+\label{sec:estructuras}
+
+Once estructuras, todas en \texttt{aegis/ds/}, ninguna importada de
+\texttt{collections}, \texttt{heapq} ni de una librería de grafos
+(``primitivas del lenguaje'' --\texttt{list}, \texttt{dict}, \texttt{set},
+\texttt{array}-- sí se permiten como almacenamiento interno). Cada una se
+probó contra una referencia independiente con entradas aleatorias de
+semilla fija, y se midió contra una alternativa ingenua y, cuando existe,
+contra la implementación en C de la biblioteca estándar de Python (para
+decir con franqueza dónde se pierde). 72 pruebas, 100\,\% de cobertura de
+línea en las 1\,047 líneas del paquete.
+
+\subsection{Union-Find (conjuntos disjuntos)}
+\textbf{Representa} la partición de hallazgos en incidentes: cada
+hallazgo es un elemento; dos quedan en el mismo conjunto si comparten
+agente, usuario o IP, directa o transitivamente. \textbf{Operaciones}:
+\texttt{union(a, b)} y \texttt{find(a)} con unión por tamaño y compresión
+de camino, $O(\alpha(n))$ amortizado --prácticamente $O(1)$--;
+\texttt{conjuntos()} enumera todas las componentes en $O(n)$.
+\textbf{Por qué}: agrupar incrementalmente sin recalcular todo es
+exactamente el problema que resuelve; la alternativa ingenua (recorrer
+todos los hallazgos existentes por cada nuevo hallazgo y verificar
+transitividad a mano) sería $\Theta(n^2)$ en el peor caso sobre todo el
+flujo. \textbf{Uso real}: \texttt{app/incidentes.py} construye un
+\texttt{UnionFind(range(len(alertas)))} y llama \texttt{uf.union(\ldots)}
+por cada par de hallazgos relacionados dentro de la ventana de tiempo.
+
+\subsection{Heap binario / cola de prioridad / top-\textit{k}}
+\textbf{Representa} tres necesidades con una sola clase
+(\texttt{BinaryHeap}) parametrizada por un comparador inyectado
+\texttt{before(a,b)}: extraer el mínimo o máximo, una cola de prioridad
+estable (desempate por orden de llegada), y quedarse con los $k$ mejores
+de un flujo. \textbf{Operaciones}: \texttt{insertar}/\texttt{extraer} en
+$O(\log n)$; \texttt{top\_k} en $O(n \log k)$ de tiempo y $O(k)$ de
+memoria, en una sola pasada sobre un iterador, rechazando \texttt{NaN}
+(rompería el orden total). \textbf{Por qué}: fusionar las candidatas de
+Qdrant y el contexto de Neo4j exige quedarse con los $k$ más relevantes
+sin materializar ni ordenar todo. \textbf{Medido} (\texttt{benchmarks/bench\_ds.py},
+tabla~\ref{tab:topk}): a $n=640\,000$, \texttt{top\_k} propio tarda
+241{,}6~ms contra 2\,478{,}0~ms de ordenar todo en Python (pendiente
+log-log 0{,}99 frente a 1{,}13: la ventaja crece con $n$). Contra C puro
+(\texttt{heapq.nlargest}, 10{,}7~ms) se pierde, y se dice con franqueza:
+el valor es el comportamiento asintótico correcto, no competir con C.
+
+\begin{table}[t]
+\caption{top-$k$ ($k$=10): propio vs.\ ordenar todo (Python)}
+\label{tab:topk}
+\centering\footnotesize
+\begin{tabular}{rrr}
+\toprule
+$n$ & \texttt{top\_k} propio & ordenar todo (Python) \\
+\midrule
+10\,000 & 3.9~ms & 23.0~ms \\
+160\,000 & 61.0~ms & 514.3~ms \\
+640\,000 & 241.6~ms & 2\,478.0~ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Tabla hash (encadenamiento separado)}
+\textbf{Representa} el índice id~$\to$~entidad (técnicas, grupos, CVEs).
+\textbf{Operaciones}: \texttt{get}/\texttt{put}/\texttt{delete} en
+$O(1+\alpha)$ esperado; capacidad potencia de dos, índice por máscara,
+mezcla de bits altos (\texttt{h ^ h>>16}), redimensiona al superar carga
+0{,}75. Distingue ``clave ausente'' de ``valor \texttt{None}'' con un
+centinela. \textbf{Probada con el peor caso}: un conjunto de claves que
+colisionan todas en la misma cubeta, para confirmar que sigue siendo
+correcta (solo más lenta). \textbf{Medido}: a $n=32\,000$, 0{,}56~\textmu s
+por búsqueda contra 450{,}6~\textmu s de una lista de pares (804$\times$
+más lenta); contra \texttt{dict} de C (0{,}08~\textmu s) se pierde $7$--$10\times$,
+de nuevo sin pretender competir con C.
+
+\subsection{Caché LRU (lista doble + tabla hash)}
+\textbf{Representa} las respuestas recientes del sistema, antes de
+repetir una consulta a Qdrant/Neo4j/LLM. \textbf{Operaciones}:
+\texttt{get}/\texttt{put} en $O(1)$, moviendo el nodo accedido al frente
+de una lista doblemente enlazada y usando la tabla hash para llegar a él
+sin recorrer. Soporta TTL opcional con reloj inyectable (se prueba sin
+dormir de verdad) y candado opcional para los hilos de FastAPI.
+\textbf{Resultado honesto, no solo favorable}: con carga uniforme (claves
+repartidas) el LRU propio gana claramente (tabla~\ref{tab:lru}); pero con
+carga muy sesgada (pocas claves calientes que una lista ingenua encuentra
+de inmediato al frente) \textbf{el LRU propio pierde}: 14{,}9~ms contra
+5{,}3~ms de la lista en el benchmark 2b. Su $O(1)$ solo vale la pena
+cuando las consultas están repartidas, no cuando unas pocas claves
+concentran casi todo el tráfico --una advertencia real sobre cuándo usarlo,
+no solo un número bonito.
+
+\begin{table}[t]
+\caption{LRU, carga uniforme: propio vs.\ lista ingenua}
+\label{tab:lru}
+\centering\footnotesize
+\begin{tabular}{rrr}
+\toprule
+capacidad & LRU propio & lista ingenua \\
+\midrule
+100 & 31.8~ms & 44.3~ms \\
+1\,600 & 37.1~ms & 997.7~ms \\
+6\,400 & 43.3~ms & 3\,623.7~ms \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Árbol AVL}
+\textbf{Representa} CVEs indexados por puntaje de riesgo, para consultas
+como ``entre 9.0 y 10''. \textbf{Operaciones}: inserción/búsqueda
+$O(\log n)$ garantizado (altura balanceada); \texttt{range(lo, hi)} en
+$O(\log n + k)$. Admite claves repetidas (muchos CVEs comparten puntaje):
+cada nodo guarda la lista de valores de su clave. Incluye
+\texttt{validate()} --verifica orden BST, alturas, balance y conteo--, y
+hay pruebas que corrompen el árbol a propósito para confirmar que
+\texttt{validate()} detecta cada tipo de falla (si siempre dijera
+``bien'', las demás pruebas no servirían). \textbf{Medido} (datos
+sintéticos, sin CVE real cargado todavía): a $n=160\,000$, una consulta
+de rango tarda 37{,}6~\textmu s contra 6\,202~\textmu s de un filtro
+lineal ($165\times$ más rápido).
+
+\subsection{Trie}
+\textbf{Representa} el índice de autocompletado de la consola.
+\textbf{Operaciones}: inserción y búsqueda por prefijo en $O(m)$, $m$ el
+largo del prefijo, independiente del número de nombres; normaliza
+minúsculas y tildes (``inyeccion'' encuentra ``Inyección''), devuelve en
+orden alfabético con parada temprana al llegar al límite pedido.
+\textbf{Medido} con los 1\,696 nombres reales de ATT\&CK~20.1 ampliados
+sintéticamente: a 80\,000 nombres, 30{,}6~\textmu s por consulta contra
+7\,981~\textmu s de recorrer todos los nombres ($261\times$ más rápido);
+la ventaja crece con $n$ porque el costo del trie no depende de $n$.
+
+\subsection{Grafo (lista de adyacencia) con BFS, DFS y Dijkstra}
+\textbf{Representa} el subgrafo de amenazas: técnicas, tácticas, grupos,
+software y mitigaciones conectados por \texttt{BELONGS\_TO},
+\texttt{USES}, \texttt{MITIGATED\_BY}, \texttt{SUBTECHNIQUE\_OF} --el
+mismo esquema de la base Neo4j (Sección~\ref{sec:diseno}).
+\textbf{Operaciones}: \texttt{bfs}/\texttt{dfs} en $O(V+E)$, sin
+recursión (una cadena de 100\,000 nodos no revienta la pila de
+Python, verificado con una prueba dedicada), usando una \emph{cola} y una
+\emph{pila} propias respectivamente; \texttt{dijkstra} en
+$O((V+E)\log V)$ sobre un \emph{heap} propio, con eliminación perezosa en
+vez de \texttt{decrease\_key}, y rechazo explícito de pesos negativos.
+\textbf{Medido sobre el grafo real de ATT\&CK~20.1} (1\,764 nodos,
+18\,379 aristas): BFS a 2 saltos desde \texttt{T1059.001} visita 834
+nodos en 0{,}9~ms; Dijkstra completo desde el mismo nodo alcanza 1\,761 de
+1\,764 en 16{,}6~ms. \textbf{Dijkstra con heap vs.\ $O(V^2)$}
+(tabla~\ref{tab:dijkstra}), en grafos aleatorios dispersos: a $V=4\,000$,
+$35\times$ más rápido, con las \textbf{mismas distancias} verificadas en
+cada tamaño (y contra Bellman--Ford como referencia independiente en las
+pruebas unitarias).
+
+\begin{table}[t]
+\caption{Dijkstra: heap propio vs.\ $O(V^2)$ (grafos con $E{=}5V$)}
+\label{tab:dijkstra}
+\centering\footnotesize
+\begin{tabular}{rrrr}
+\toprule
+$V$ & con heap & $O(V^2)$ & aceleración \\
+\midrule
+1\,000 & 7.6~ms & 83.8~ms & 11.0$\times$ \\
+2\,000 & 17.3~ms & 332.9~ms & 19.3$\times$ \\
+4\,000 & 40.5~ms & 1\,433.4~ms & 35.4$\times$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{\texttt{Vector} y similitud coseno}
+\textbf{Representa} un embedding sobre \texttt{array('d')} (doubles
+contiguos, no una lista de \texttt{float} de Python), inmutable, con su
+norma en caché. \textbf{Operaciones}: coseno en una pasada, $O(d)$;
+\texttt{top\_k\_cosine} reutiliza el \texttt{BinaryHeap}.
+\textbf{Medido} con los 706 vectores reales de 2\,560 dimensiones del
+buscador: \texttt{array} usa 14{,}6~MB contra 57{,}9~MB de listas de
+\texttt{float} ($4\times$ menos memoria), y el top-10 por coseno tarda
+95~ms contra 175~ms (ambos dan el mismo top-10, verificado). En
+producción, la búsqueda real la hace Qdrant con índice vectorial;
+\texttt{Vector} es el componente didáctico y el que usa la réplica local
+del buscador cuando Qdrant no está disponible.
+
+\subsection{Cola, pila y lista doblemente enlazada}
+Soporte de las estructuras anteriores, no estructuras ``decorativas'':
+\texttt{Queue} (lista enlazada, FIFO en $O(1)$ real) es la frontera de
+BFS y el pipeline de ingesta de \emph{findings}; \texttt{Stack} (sobre un
+arreglo dinámico propio, LIFO en $O(1)$ amortizado) es la frontera de DFS
+y el deshacer/volver del grafo en el frontend; la \texttt{DoublyLinkedList}
+es la base del LRU (mover un nodo al frente o quitarlo sin recorrer).
+Medidas contra las alternativas ingenuas respectivas: la cola propia
+tarda 55{,}8~ms a $n=80\,000$ contra 794{,}2~ms de \texttt{list.pop(0)}
+(que desplaza todo el arreglo en cada extracción, $14\times$ más lenta).
+
+\textbf{Resumen.} Ninguna estructura se incorporó para completar una
+cantidad: cada una resuelve una operación que, sin ella, sería lineal o
+peor en el camino crítico de una consulta real del sistema --y cada
+afirmación de costo de esta sección tiene una medición que la respalda,
+no solo el análisis asintótico.

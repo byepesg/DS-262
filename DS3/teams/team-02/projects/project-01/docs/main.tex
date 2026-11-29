@@ -1,0 +1,103 @@
+\documentclass[conference]{IEEEtran}
+
+% =========================================================
+% PLANTILLA LIGERA PARA OVERLEAF FREE
+% Compilador recomendado: pdfLaTeX
+% =========================================================
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usepackage{hyperref}
+
+\floatname{algorithm}{Algoritmo}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\definecolor{CodeBackground}{HTML}{F4F6F7}
+\definecolor{CodeKeyword}{HTML}{005F73}
+\definecolor{CodeComment}{HTML}{6C757D}
+\definecolor{CodeString}{HTML}{BB3E03}
+
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue}
+
+\lstdefinestyle{paperstyle}{
+    backgroundcolor=\color{CodeBackground},
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{CodeKeyword}\bfseries,
+    commentstyle=\color{CodeComment}\itshape,
+    stringstyle=\color{CodeString},
+    numbers=left, numberstyle=\tiny, numbersep=5pt,
+    frame=single, breaklines=true, showstringspaces=false, tabsize=4,
+    xleftmargin=1.4em, framexleftmargin=0pt
+}
+\lstset{style=paperstyle, language=Python,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1}
+
+% =========================================================
+% DATOS DEL ARTÍCULO
+% =========================================================
+
+\title{AEGIS: Estructuras de Datos Propias para un Asistente de Triage
+de Alertas de Seguridad con GraphRAG sobre Wazuh 5.0}
+
+\author{
+\IEEEauthorblockN{Johan Adrian Torres Robles, Esteban Mora Lopez, Miguel Angel Rodriguez Bohorquez}
+\IEEEauthorblockA{\textit{Universidad Nacional de Colombia}\\
+\textit{Sede Bogotá}\\
+Bogotá D.C., Colombia\\
+\{jotorresro, emoral, mrodriguezbo\}@unal.edu.co}
+}
+\begin{document}
+\maketitle
+
+\input{sections/02-resumen}
+\input{sections/03-introduccion}
+\input{sections/04-objetivos}
+\input{sections/05-alcance}
+\input{sections/06-requerimientos}
+\input{sections/07-relacionado}
+\input{sections/08-diseno}
+\input{sections/09-estructuras}
+\input{sections/10-estado}
+
+\section*{Agradecimientos}
+Los autores agradecen a la Universidad Nacional de Colombia y al equipo
+docente de la asignatura Estructuras de Datos.
+
+\begin{thebibliography}{00}
+\bibitem{cormen} T. H. Cormen, C. E. Leiserson, R. L. Rivest y C. Stein,
+\textit{Introduction to Algorithms}, 4th ed. Cambridge, MA, USA: MIT Press, 2022.
+\bibitem{goodrich} M. T. Goodrich, R. Tamassia y M. H. Goldwasser,
+\textit{Data Structures and Algorithms in Java}, 6th ed. Hoboken, NJ, USA: Wiley, 2014.
+\bibitem{attack} The MITRE Corporation, ``MITRE ATT\&CK,'' 2026.
+\url{https://attack.mitre.org}
+\bibitem{stix} OASIS Open, ``STIX Version 2.1,'' OASIS Standard, 2021.
+\url{https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html}
+\bibitem{graphrag} D. Edge \textit{et al.}, ``From Local to Global: A Graph RAG
+Approach to Query-Focused Summarization,'' \textit{arXiv:2404.16130}, 2024.
+\bibitem{tarjan} R. E. Tarjan, ``Efficiency of a Good But Not Linear Set
+Union Algorithm,'' \textit{Journal of the ACM}, vol.~22, no.~2, pp.~215--225, 1975.
+\bibitem{neo4j} Neo4j, Inc., ``Neo4j Documentation,'' 2026.
+\url{https://neo4j.com/docs/}
+\bibitem{wazuh} Wazuh, Inc., ``Transitioning from 4.x to 5.x,'' 2026.
+\url{https://documentation.wazuh.com/5.0-beta/transitioning-from-4x-to-5x/index.html}
+\end{thebibliography}
+\end{document}

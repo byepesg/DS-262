@@ -1,0 +1,43 @@
+\section{Alcance y limitaciones}
+\label{sec:alcance}
+
+\textbf{Incluido y funcional hoy:} agrupación de hallazgos en incidentes
+con riesgo acumulado (\texttt{app/incidentes.py}, Union-Find); análisis
+por hallazgo con cadena agrupada por etapa (\texttt{app/analisis.py});
+buscador de técnicas por significado sobre 706 técnicas de ATT\&CK~20.1
+(\texttt{app/buscador.py}, Qdrant); contexto relacional desde Neo4j con
+caída a un grafo local equivalente si la base no responde
+(\texttt{app/grafo.py}, \texttt{app/grafo\_local.py}); memoria de
+incidentes parecidos (\texttt{app/memoria.py}); filtro de intención sin
+LLM antes de gastar un embedding (\texttt{app/intencion.py}); consulta
+asistida por cuestionario para comportamientos sin alerta
+(\texttt{app/asistida.py}); integración con el indexer de Wazuh~5.0 por
+API o webhook firmado (\texttt{app/wazuh.py}); consola web sin frameworks
+ni CDN. Todo sobre MongoDB (documentos y auditoría), Redis (caché de
+consultas) y Qdrant (dos colecciones separadas).
+
+\textbf{Fuera de alcance, explícitamente:} autenticación con roles,
+TLS/Nginx y CI/CD (la propuesta original los contemplaba; se priorizó el
+núcleo algorítmico); CVE, CWE, reglas Sigma y D3FEND reales --el AVL de
+CVEs y la relación \texttt{EXPLOITS} existen en el diseño pero no tienen
+datos reales cargados todavía--; atribución certera a un grupo de
+ATT\&CK --el sistema dice ``consistente con'', nunca ``fue este grupo''
+(Sección~\ref{sec:estado})--; respuesta automática a incidentes --AEGIS
+recomienda, el analista decide--; y entrenamiento o ajuste fino de
+modelos de lenguaje dentro de este repositorio (el modelo de embeddings
+usado por el buscador se entrena aparte, en \texttt{colab/}, con
+infraestructura de GPU externa a este proyecto).
+
+\textbf{Supuestos:} los hallazgos de Wazuh traen agente, usuario o IP
+suficientes para agrupar (verificado contra 8 \emph{findings} reales,
+Sección~\ref{sec:estado}); Wazuh~5.0 se usa en su versión candidata
+\texttt{5.0.0-rc2}, no una final; los datos de evaluación son sintéticos
+hechos por el equipo más perfiles reales de MITRE --prueban la mecánica y
+la escala, no comportamiento garantizado sobre tráfico real de una
+empresa.
+
+\textbf{Límite de tiempo.} El proyecto se desarrolla en el tiempo de un
+semestre con tres integrantes; por eso el AVL de CVEs, aunque implementado
+y probado, todavía no tiene su fuente de datos real conectada --es la
+siguiente pieza con mejor relación esfuerzo/valor, antes que ampliar
+funcionalidades nuevas.
