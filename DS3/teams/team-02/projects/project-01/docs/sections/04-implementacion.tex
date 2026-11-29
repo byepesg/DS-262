@@ -1,96 +1,95 @@
 \section{Implementación}
 \label{sec:implementacion}
 
-El sistema está escrito en Java~17 sin dependencias externas. El código
-fuente está en \texttt{src/triage/}, las pruebas en \texttt{test/triage/} y
-el benchmark en \texttt{bench/triage/}; el \texttt{README.md} del
-repositorio contiene los comandos exactos de compilación y ejecución. La
-Tabla~\ref{tab:estado} resume el estado de cada funcionalidad.
+El módulo está escrito en Python~3.12, sin dependencias externas (ni
+siquiera \texttt{collections} o \texttt{heapq}). El código fuente está en
+\texttt{src/aegis\_ds/}, las pruebas en \texttt{test/} (con \texttt{pytest})
+y el benchmark en \texttt{bench/}; el \texttt{README.md} del proyecto
+contiene los comandos exactos de instalación, prueba y ejecución. La
+Tabla~\ref{tab:estado} resume el estado de cada pieza.
 
 \begin{table}[t]
-  \caption{Estado de las funcionalidades en la segunda entrega}
+  \caption{Estado de las estructuras de este módulo}
   \label{tab:estado}
   \centering
   \footnotesize
-  \begin{tabular}{p{0.52\columnwidth}p{0.18\columnwidth}p{0.16\columnwidth}}
+  \begin{tabular}{p{0.42\columnwidth}p{0.18\columnwidth}p{0.28\columnwidth}}
     \toprule
-    Funcionalidad & Entrega 1 & Entrega 2 \\
+    Estructura & Estado & Pruebas \\
     \midrule
-    Registrar solicitud (RF1) & Sí & Sí \\
-    Atender por prioridad (RF2) & Sí & Sí \\
-    Buscar por identificador (RF3) & Sí & Sí \\
-    Cancelar solicitud (RF4) & Sí & Sí \\
-    Deshacer última atención (RF5) & Pendiente & Sí \\
-    Consultar historial (RF6) & Sí & Sí \\
-    Listar pendientes en orden (RF7) & --- & Sí \\
-    Índice por identificador en $O(1)$ & Pendiente & Sí \\
-    Validación de entradas & Parcial & Sí \\
-    Pruebas automatizadas & Parcial & Sí \\
-    Análisis experimental & Pendiente & Preliminar \\
+    \texttt{DynamicArray} & Completa & 6 \\
+    \texttt{Stack} & Completa & 2 \\
+    \texttt{LinkedQueue} & Completa & 3 \\
+    \texttt{MinHeap} & Completa & 4 \\
+    \texttt{Graph} (bfs, dfs) & Completa & 6 \\
+    \texttt{Graph} (dijkstra, camino) & Completa & 6 \\
     \bottomrule
   \end{tabular}
 \end{table}
 
-\textbf{Implementado.} Los siete requerimientos funcionales están
-disponibles en \texttt{TriageSystem}: \texttt{registerRequest},
-\texttt{serveNext}, \texttt{peekNext}, \texttt{findById},
-\texttt{cancelRequest}, \texttt{undoLastService}, \texttt{getHistory} y
-\texttt{getPendingInOrder}. El menú de \texttt{Main} expone todas estas
-operaciones. Las estructuras de soporte (\texttt{LinkedQueue},
-\texttt{LevelPriorityQueue}, \texttt{HashTable} y \texttt{LinkedStack}) son
-de implementación propia; de la biblioteca estándar solo se usa
-\texttt{ArrayList} para devolver listados. El Listado~\ref{lst:undo}
-muestra la operación de deshacer.
+\textbf{Implementado.} Las cuatro estructuras auxiliares
+(\texttt{DynamicArray}, \texttt{Stack}, \texttt{LinkedQueue},
+\texttt{MinHeap}) y el \texttt{Graph} que las usa están completos y
+probados (27 pruebas en total, Sección~\ref{sec:pruebas}). El
+Listado~\ref{lst:dijkstra} muestra \texttt{dijkstra}, la operación más
+elaborada del módulo.
 
-\begin{lstlisting}[caption={Deshacer en \texttt{TriageSystem} (mensaje abreviado)},label={lst:undo},float=t]
-public Ticket undoLastService() {
-  Ticket last = history.lastServed();
-  if (last == null) {
-    return null;
-  }
-  String id = last.getId();
-  if (index.containsKey(id)) {
-    throw new IllegalStateException(
-        "No se puede deshacer: " + id);
-  }
-  history.removeLast();
-  index.put(id, queue.insertFront(last));
-  return last;
-}
+\begin{lstlisting}[caption={\texttt{dijkstra} en \texttt{graph.py} (abreviado)},label={lst:dijkstra},float=t]
+def dijkstra(self, inicio):
+    distancias = {inicio: 0.0}
+    visitados = set()
+    heap = MinHeap()
+    heap.insertar(0.0, inicio)
+
+    while not heap.esta_vacio():
+        d, actual = heap.extraer_minimo()
+        if actual in visitados:
+            continue  # entrada obsoleta
+        visitados.add(actual)
+        for vecino, peso in self.vecinos(actual):
+            nueva = d + peso
+            if vecino not in distancias \
+                    or nueva < distancias[vecino]:
+                distancias[vecino] = nueva
+                heap.insertar(nueva, vecino)
+    return distancias
 \end{lstlisting}
-
-\textbf{Validación de entradas.} Se rechazan, con una excepción
-\texttt{IllegalArgument\-Exception}, los identificadores y nombres nulos,
-vacíos o en blanco, las urgencias fuera de 1--5 y los identificadores
-repetidos entre pendientes; el menú además captura urgencias no numéricas.
-Los identificadores se normalizan quitando espacios iniciales y finales,
-para que ``\texttt{C1}'' y ``\texttt{\ C1\ }'' no se registren como distintos.
 
 \textbf{Decisiones técnicas relevantes.}
 \begin{itemize}
-  \item \emph{El índice vive en la fachada}, no dentro de la cola de
-    prioridad: la cola solo sabe ordenar y la fachada es la única que
-    coordina cola, índice e historial, lo que deja el invariante en un solo
-    lugar. \texttt{TriageSystem} incluye un método de verificación del
-    invariante que usan las pruebas.
-  \item \emph{Localizadores opacos y verificados.} El nodo expuesto por
-    \texttt{LinkedQueue} solo permite leer su valor; retirar un nodo que no
-    pertenece a la cola (o que ya fue retirado) lanza una excepción.
-  \item \emph{Conflicto al deshacer.} Se eligió rechazar la operación en
-    lugar de sobrescribir la solicitud pendiente con el mismo
-    identificador, porque sobrescribir haría perder una solicitud de forma
-    silenciosa.
-  \item \emph{Búsqueda lineal conservada como línea base.} La búsqueda
-    de la Entrega 1 (\texttt{linearFindById} en
-    \texttt{LevelPriorityQueue}) ya no la usa el sistema, pero se conserva para el benchmark y para
-    contrastar el índice en las pruebas.
-  \item \emph{Pruebas sin JUnit.} Se escribió un mini marco de aserciones
-    (\texttt{Check.java}) para que el proyecto compile y se pruebe solo con
-    el JDK, sin descargar dependencias.
+  \item \emph{Eliminación perezosa en vez de \texttt{decrease\_key}.} Como
+    se explicó en la Sección~\ref{sec:metodologia}, en vez de que el heap
+    soporte disminuir la prioridad de una entrada ya insertada (lo que
+    exigiría que cada nodo supiera su posición dentro del heap), Dijkstra
+    simplemente inserta una entrada nueva cada vez que mejora una
+    distancia, y descarta al extraer cualquier entrada de un nodo ya
+    fijado como visitado. Es una técnica estándar (p.~ej.\ la
+    implementación de referencia de Cormen \emph{et al.}~\cite{cormen}) que
+    simplifica mucho el código del heap a cambio de, en el peor caso, un
+    número de entradas proporcional a $E$ en vez de $V$ --- no cambia la
+    complejidad asintótica.
+  \item \emph{Pesos negativos se rechazan explícitamente.} Dijkstra no es
+    correcto con pesos negativos; en vez de producir un resultado
+    silenciosamente incorrecto, \texttt{dijkstra} lanza
+    \texttt{ValueError} tan pronto encuentra uno.
+  \item \emph{DFS iterativo, no recursivo.} Se usa una pila explícita en
+    vez de recursión para no depender del límite de recursión de Python
+    (por defecto 1000), que un subgrafo de ATT\&CK con muchas técnicas
+    encadenadas podría alcanzar.
+  \item \emph{\texttt{dict} para el índice superior del grafo, estructuras
+    propias para los algoritmos.} Como se justificó en la
+    Sección~\ref{sec:metodologia}, lo que se implementó desde cero son los
+    recorridos y sus estructuras auxiliares, no el mapa nodo~$\to$~vecinos.
+  \item \emph{Nodos como valores genéricos.} \texttt{Graph} no asume nada
+    sobre el tipo de los nodos (en las pruebas son strings con IDs de
+    ATT\&CK, pero podrían ser cualquier objeto \texttt{hashable}); esto
+    permite probarlo sin una base de datos real.
 \end{itemize}
 
-\textbf{Parcial o pendiente.} No queda ningún requerimiento funcional sin
-implementar. El análisis experimental es preliminar: se ejecutó en un solo
-equipo y con datos de urgencia uniforme (Sección~\ref{sec:resultados}).
-Las funcionalidades previstas para la entrega final se describen en la
-Sección~\ref{sec:estado}.
+\textbf{Pendiente.} Este módulo no incluye todavía la función que
+construye un \texttt{Graph} a partir de los resultados de una consulta
+Cypher sobre Neo4j (el ``pegamento'' entre la base de datos y esta capa
+en memoria); por ahora los grafos de prueba y del benchmark se construyen
+a mano o aleatoriamente. Tampoco se ha integrado con el \emph{max-heap} de
+fusión ni con el resto de la API. La Sección~\ref{sec:estado} detalla esto
+y el estado de las demás partes del proyecto.

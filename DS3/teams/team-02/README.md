@@ -18,4 +18,4 @@
 
 | Actividad | Carpeta |
 | --- | --- |
-| Proyecto semestral — Entregas 1 y 2: Sistema de Priorización de Atención (SPA) | [`projects/project-01/`](projects/project-01/) |
+| Proyecto semestral — Entregas 1 y 2: AEGIS (antes Sistema de Priorización de Atención; ver nota de cambio de proyecto en el README del proyecto) | [`projects/project-01/`](projects/project-01/) |

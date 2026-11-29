@@ -1,50 +1,51 @@
 \section{Trabajo relacionado}
 \label{sec:relacionado}
 
-\textbf{Colas de prioridad.} El problema de atender elementos según su
-prioridad se modela con el tipo abstracto \emph{cola de prioridad}, cuyas
-operaciones básicas son insertar un elemento y extraer el de mayor
-prioridad~\cite{cormen,goodrich}. El mismo comportamiento puede
-implementarse con representaciones distintas, y es la representación la que
-determina el costo de cada operación. Una lista ordenada extrae en $O(1)$
-pero inserta en $O(n)$; una lista sin orden inserta en $O(1)$ pero extrae en
-$O(n)$~\cite{goodrich}; y el \emph{heap} binario equilibra ambos costos en
-$O(\log n)$ para prioridades arbitrarias~\cite{cormen}.
+\textbf{MITRE ATT\&CK y STIX.} ATT\&CK es un catálogo público de tácticas,
+técnicas, grupos de amenaza, software y mitigaciones de ciberseguridad,
+publicado por MITRE en formato STIX~\cite{stix,attack}. Modela el
+conocimiento como entidades conectadas (una técnica pertenece a una
+táctica, un grupo usa una técnica, una técnica se mitiga con una
+contramedida), lo que lo hace un candidato natural para representarse como
+grafo en vez de como tablas independientes.
 
-\textbf{Colas por cubetas.} Cuando la prioridad toma pocos valores enteros
-existe una alternativa más simple: una cola FIFO por cada valor
-(\emph{bucket queue}). Insertar es encolar en la cubeta correspondiente y
-extraer es revisar las cubetas en orden hasta hallar una no vacía. La idea
-se popularizó con el algoritmo de caminos mínimos de Dial~\cite{dial}, que
-usa una cubeta por cada distancia posible. Con $k$ cubetas, ambas
-operaciones cuestan $O(k)$, que es $O(1)$ si $k$ es una constante, y el
-orden FIFO de cada cubeta resuelve el desempate por orden de llegada.
+\textbf{GraphRAG.} Los sistemas de generación aumentada por recuperación
+(RAG) típicos buscan los fragmentos de texto más parecidos a una consulta
+y se los pasan a un modelo de lenguaje. Edge \emph{et al.}~\cite{graphrag}
+muestran que, cuando la información tiene estructura relacional explícita
+(como un catálogo de amenazas), construir primero un grafo de entidades y
+recorrerlo produce respuestas que requieren varios saltos de razonamiento
+("qué grupos comparten las mismas técnicas") mejor que la recuperación
+vectorial sola. AEGIS aplica esta idea: Qdrant resuelve la búsqueda por
+significado y Neo4j el razonamiento relacional.
 
-\textbf{Triage con niveles fijos.} Los sistemas de triage hospitalario
-clasifican a cada paciente en un número pequeño y fijo de niveles. En
-Colombia, la Resolución 5596 de 2015 obliga a las instituciones a
-implementar un triage de cinco categorías~\cite{minsalud}, y el
-\emph{Emergency Severity Index}, usado en Estados Unidos, también define
-cinco niveles~\cite{esi}. Este supuesto ($k=5$) es el que justifica la cola
-por cubetas del proyecto.
+\textbf{Representación de grafos.} Un grafo disperso (pocas aristas por
+nodo, como es el caso de ATT\&CK) se representa eficientemente con una
+\emph{lista de adyacencia}: un mapa de cada nodo a la lista de sus
+vecinos. Insertar una arista cuesta $O(1)$ y recorrer todas las aristas de
+un nodo cuesta $O(\mathrm{grado})$; esto contrasta con una matriz de
+adyacencia, que gasta $O(V^2)$ en memoria sin importar cuántas aristas
+existan realmente~\cite{cormen,goodrich}. Por eso este proyecto usa lista
+de adyacencia y no matriz.
 
-\textbf{Localizadores y tablas hash.} Una cola de prioridad responde
-``¿cuál es el siguiente?'', pero no ``¿dónde está el elemento $x$?''. Las
-colas de prioridad \emph{adaptables} resuelven esto devolviendo, al
-insertar, una referencia a la posición del elemento (un \emph{localizador})
-que permite retirarlo o modificarlo sin buscarlo~\cite{goodrich}. Para
-llegar al localizador a partir de una clave se usa un mapa; la tabla hash
-con encadenamiento separado ofrece búsqueda, inserción y eliminación en
-$O(1)$ esperado bajo la hipótesis de hashing uniforme simple, siempre que
-el factor de carga se mantenga acotado redimensionando la
-tabla~\cite{cormen}.
+\textbf{BFS y DFS.} El recorrido en anchura (BFS) visita los nodos por
+niveles de distancia desde el origen usando una cola FIFO, y es la base
+para encontrar "todo lo alcanzable a $k$ saltos"; el recorrido en
+profundidad (DFS) sigue un camino hasta el final antes de retroceder,
+usando una pila (explícita o la propia pila de llamadas), y es natural
+para reconstruir una única cadena completa. Ambos cuestan $O(V+E)$ sobre
+una lista de adyacencia~\cite{cormen}.
 
-\textbf{Deshacer con una pila.} Las operaciones de deshacer se implementan
-tradicionalmente apilando un registro de cada acción ejecutada y
-desapilándolo para revertirla (patrón \emph{Command}~\cite{gof}); el orden
-LIFO garantiza que siempre se revierte la acción más reciente.
+\textbf{Caminos mínimos con pesos no negativos.} El algoritmo de
+Dijkstra~\cite{cormen} mantiene, en una cola de prioridad, la distancia
+provisional más corta conocida a cada nodo, y en cada paso extrae el nodo
+de menor distancia y relaja sus vecinos. Con un \emph{heap} binario como
+cola de prioridad, el costo total es $O((V+E)\log V)$; con una búsqueda
+lineal del mínimo en vez de un heap, el costo sube a $O(V^2)$, lo que solo
+es preferible en grafos muy densos ($E$ cercano a $V^2$). Este proyecto
+compara ambas variantes en la Sección~\ref{sec:resultados}.
 
-Este proyecto combina estas ideas conocidas ---cola por cubetas, nodos como
-localizadores, índice hash y pila de acciones--- para aislar y resolver
-correctamente el núcleo algorítmico común a los sistemas de triage y mesas
-de ayuda, sin pretender replicar un sistema de producción.
+Este documento combina estas ideas conocidas --- lista de adyacencia, BFS,
+DFS y Dijkstra con heap --- implementadas desde cero en Python para
+resolver una necesidad concreta de AEGIS: recorrer, en memoria, el
+subgrafo de amenazas que Neo4j trae para una alerta dada.

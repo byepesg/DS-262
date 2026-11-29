@@ -1,19 +1,24 @@
 \section{Conclusiones}
 \label{sec:conclusiones}
 
-La segunda entrega llevó el Sistema de Priorización de Atención de una
-implementación inicial a un sistema funcional que cubre todos sus
-requerimientos. La cola de prioridad por niveles se conservó, porque las
-mediciones confirman que con cinco niveles fijos supera tanto a una lista
-ordenada como a un \emph{heap} binario. A ella se agregaron un índice hash
-propio y nodos doblemente enlazados que funcionan como localizadores, con
-lo que buscar, cancelar y verificar duplicados pasaron de $O(n)$ a $O(1)$
-esperado; y la pila del historial ahora permite deshacer la atención más
-reciente en $O(1)$, devolviendo la solicitud a su posición original.
+El equipo cambió su proyecto semestral de un sistema de priorización de
+atención genérico a AEGIS, y este documento reporta la parte de ese
+cambio que corresponde a esta materia: un grafo dirigido y ponderado con
+lista de adyacencia, implementado desde cero, junto con las tres
+estructuras auxiliares que sus algoritmos de recorrido necesitan ---una
+cola enlazada para BFS, una pila sobre un arreglo dinámico propio para
+DFS, y un \emph{min-heap} binario, también sobre ese arreglo dinámico,
+para Dijkstra--- sin depender de \texttt{collections} ni \texttt{heapq}.
 
-La corrección del sistema se respalda con 42 pruebas automatizadas, entre
-ellas pruebas aleatorias que comparan cada operación con un modelo de
-referencia independiente, y se comprobó que la suite detecta un defecto
-introducido a propósito. Para la entrega final quedan la reclasificación
-de urgencias, la carga por lotes, las estadísticas de atención y un
-análisis experimental más amplio.
+Las 27 pruebas automatizadas pasan, incluida una prueba que reproduce el
+patrón real de ATT\&CK (grupo~$\to$~técnica~$\to$~táctica/mitigación con
+los IDs oficiales), y un benchmark confirma que Dijkstra con heap escala
+muchísimo mejor que una búsqueda lineal del mínimo ($O((V+E)\log V)$
+frente a $O(V^2)$): a 2000 nodos, la versión con heap ya es más de 11
+veces más rápida.
+
+Lo que falta no es menor: conectar este módulo con el subgrafo real que
+trae Neo4j, integrarlo con el heap de fusión y el frontend que construyen
+los demás integrantes, y documentar esas dos partes con el mismo rigor que
+esta sección aplicó a la propia. La Sección~\ref{sec:estado} deja esto
+explícito para que el equipo lo resuelva antes de la sustentación.

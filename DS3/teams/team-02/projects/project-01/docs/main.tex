@@ -62,7 +62,7 @@
 
 \lstset{
     style=paperstyle,
-    language=Java,
+    language=Python,
     literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
 }
 
@@ -71,8 +71,8 @@
 % =========================================================
 
 \title{
-Sistema de Priorización de Atención: Cola de Prioridad por Niveles,
-Índice Hash y Pila sobre Listas Enlazadas
+AEGIS: Estructuras de Datos para un Asistente de Triage de Alertas
+de Ciberseguridad con GraphRAG
 }
 
 \author{
@@ -97,31 +97,34 @@ Bogotá D.C., Colombia\\
 % =========================================================
 
 \begin{abstract}
-Los centros de atención que reciben solicitudes de servicio deben atenderlas
-según su nivel de urgencia y no según su orden de llegada, además de poder
-consultar y cancelar solicitudes puntuales, revisar las atenciones
-realizadas y corregir una atención registrada por error. Este documento
-presenta el Sistema de Priorización de Atención (SPA) en su segunda
-entrega. Una cola de prioridad formada por una cola FIFO por nivel de
-urgencia decide el orden de atención en tiempo constante y resuelve el
-desempate por orden de llegada sin comparaciones; cada cola es ahora una
-lista doblemente enlazada cuyos nodos sirven de localizadores. Un índice
-hash propio, con encadenamiento separado, asocia cada identificador
-pendiente con su nodo, lo que reduce la búsqueda, la cancelación y la
-verificación de duplicados de $O(n)$ a $O(1)$ esperado. Una pila enlazada
-guarda el historial y permite deshacer la atención más reciente en $O(1)$,
-devolviendo la solicitud a la misma posición que ocupaba. Los seis
-requerimientos de la primera entrega y uno nuevo están implementados y se
-verifican con 42 pruebas automatizadas (más de 285\,000 aserciones),
-incluida una prueba aleatoria contra un modelo de referencia. Con un millón
-de solicitudes pendientes, buscar por identificador pasa de 12~ms a 0{,}19~$\mu$s
-y la cola por niveles es unas siete veces más rápida que un \emph{heap}
-binario.
+AEGIS es un asistente que ayuda a un analista de seguridad a interpretar
+una alerta citando qué técnica de MITRE ATT\&CK es, qué grupos la usan y
+cómo se mitiga, combinando una base vectorial (Qdrant) que encuentra la
+técnica más parecida por significado con una base de grafos (Neo4j) que
+guarda cómo se relacionan las amenazas entre sí. Este documento reporta el
+cambio de proyecto del equipo —de un sistema de priorización de atención
+genérico a AEGIS— y la parte del sistema que corresponde a esta materia:
+las estructuras de datos implementadas desde cero que permiten recorrer,
+en memoria, el subgrafo de amenazas que la API trae de Neo4j para una
+alerta dada. Se implementó un grafo dirigido y ponderado con lista de
+adyacencia, junto con las tres estructuras auxiliares que sus algoritmos
+necesitan y que tampoco usan librerías de alto nivel: una cola enlazada
+para \emph{BFS}, una pila sobre un arreglo dinámico propio para \emph{DFS}
+y un \emph{min-heap} binario, también sobre ese arreglo dinámico, para
+\emph{Dijkstra}. Las 27 pruebas automatizadas de este módulo pasan, y un
+benchmark de Dijkstra con 100 a 4000 nodos muestra que la versión con heap
+se mantiene por debajo de 100~ms mientras la alternativa ingenua
+($O(V^2)$, búsqueda lineal del mínimo) crece a 665~ms con solo 2000 nodos.
+El estado de las otras dos estructuras del equipo —la base vectorial y el
+entrenamiento del modelo de embeddings (Miguel Ángel Rodríguez) y el
+\emph{max-heap} de fusión de resultados más el frontend (Johan Torres)— se
+reporta en la Sección~\ref{sec:estado} y queda pendiente de documentar con
+el detalle técnico de cada uno.
 \end{abstract}
 
 \begin{IEEEkeywords}
-cola de prioridad, lista doblemente enlazada, tabla hash, pila, análisis
-de algoritmos
+grafo dirigido, lista de adyacencia, BFS, DFS, Dijkstra, heap binario,
+GraphRAG, MITRE ATT\&CK
 \end{IEEEkeywords}
 
 % =========================================================
@@ -174,18 +177,22 @@ E. Gamma, R. Helm, R. Johnson y J. Vlissides,
 \textit{Design Patterns: Elements of Reusable Object-Oriented Software}.
 Reading, MA, USA: Addison-Wesley, 1994.
 
-\bibitem{minsalud}
-Ministerio de Salud y Protección Social, ``Resolución 5596 de 2015, por la
-cual se definen los criterios técnicos para el Sistema de Selección y
-Clasificación de pacientes en los servicios de urgencias `Triage','' Bogotá,
-Colombia, dic. 2015.
+\bibitem{attack}
+The MITRE Corporation, ``MITRE ATT\&CK,'' 2026. [En línea]. Disponible:
+\url{https://attack.mitre.org}
 
-\bibitem{esi}
-N. Gilboy, P. Tanabe, D. Travers y A. M. Rosenau,
-\textit{Emergency Severity Index (ESI): A Triage Tool for Emergency
-Department Care, Version 4. Implementation Handbook}, AHRQ Publication
-No. 12-0014. Rockville, MD, USA: Agency for Healthcare Research and
-Quality, 2011.
+\bibitem{stix}
+OASIS Open, ``STIX Version 2.1,'' OASIS Standard, 2021. [En línea].
+Disponible: \url{https://docs.oasis-open.org/cti/stix/v2.1/stix-v2.1.html}
+
+\bibitem{graphrag}
+D. Edge \textit{et al.}, ``From Local to Global: A Graph RAG Approach to
+Query-Focused Summarization,'' \textit{arXiv preprint arXiv:2404.16130},
+2024.
+
+\bibitem{neo4j}
+Neo4j, Inc., ``Neo4j Documentation,'' 2026. [En línea]. Disponible:
+\url{https://neo4j.com/docs/}
 
 \end{thebibliography}
 

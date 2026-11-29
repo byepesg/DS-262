@@ -1,0 +1,9 @@
+Dijkstra con MinHeap propio vs. dijkstra ingenuo (O(V^2))
+Grafo aleatorio disperso, grado promedio 4, semilla 42
+
+     n     heap (s)    ingenuo (s)
+   100     0.000981       0.001194
+   500     0.007251       0.028388
+  1000     0.016320       0.121406
+  2000     0.057657       0.664805
+  4000     0.092327 omitido (demasiado lento)

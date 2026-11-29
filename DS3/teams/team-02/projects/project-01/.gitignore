@@ -1,6 +1,12 @@
-# Archivos compilados de Java
+# Archivos compilados de Java (proyecto anterior)
 *.class
 out/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
 
 # Archivos auxiliares de LaTeX
 *.aux
