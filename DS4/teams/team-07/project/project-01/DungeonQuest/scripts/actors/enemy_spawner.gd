@@ -26,12 +26,21 @@ func _init(world: Node2D, rooms: Dictionary, graph: DungeonGraph,
 # Coloca enemigos en salas intermedias alejadas de la entrada
 func spawn() -> void:
 	await _world.get_tree().physics_frame
+	var exit_neighbors: Array = _graph.get_neighbors(GameConfig.ROOM_COUNT)
+	if exit_neighbors.is_empty():
+		push_error("La sala de salida no tiene una sala anterior para colocar al jefe.")
+		return
+	var boss_room_id: int = int(exit_neighbors[0])
+
 	for id in range(2, GameConfig.ROOM_COUNT):
 		var dist: int = _graph.bfs_path(1, id).size() - 1
-		if dist < GameConfig.ENEMY_MIN_DISTANCE:
-			continue
-		if _rng.randf() > GameConfig.ENEMY_CHANCE:
-			continue
+		var is_boss_room: bool = id == boss_room_id
+		if not is_boss_room:
+			if dist < GameConfig.ENEMY_MIN_DISTANCE:
+				continue
+			if _rng.randf() > GameConfig.ENEMY_CHANCE:
+				continue
+
 		var room: DungeonRoom = _rooms[id]
 		var candidates: Array[Marker2D] = []
 		for marker in room.get_enemy_spawn_points():
@@ -41,6 +50,12 @@ func spawn() -> void:
 			push_warning("La sala %d no tiene puntos de aparición despejados; se omite." % id)
 			continue
 
+		if is_boss_room:
+			var boss_marker: Marker2D = candidates[_rng.randi_range(0, candidates.size() - 1)]
+			if not _spawn_enemy(id, boss_marker, "jefe"):
+				return
+			continue
+
 		var requested_count: int = 1 + _rng.randi() % 2
 		var count: int = mini(requested_count, candidates.size())
 		if count < requested_count:
@@ -48,17 +63,21 @@ func spawn() -> void:
 		for _i in count:
 			var marker_index := _rng.randi_range(0, candidates.size() - 1)
 			var marker: Marker2D = candidates.pop_at(marker_index)
-			var enemy := ENEMY_SCENE.instantiate() as Enemy
-			if enemy == null:
-				push_error("exploration_enemy.tscn no contiene un nodo Enemy")
+			if not _spawn_enemy(id, marker, EnemyTypes.pick_for_distance(dist, _rng)):
 				return
-			_world.add_child(enemy)
-			enemy.setup(id, _player, marker.global_position,
-					EnemyTypes.pick_for_distance(dist, _rng),
-					Vector2.RIGHT.rotated(marker.global_rotation))
-			enemy.caught.connect(_on_caught)
-			enemies.append(enemy)
 	print("Enemigos: ", enemies.size())
+
+func _spawn_enemy(room_id: int, marker: Marker2D, enemy_type: String) -> bool:
+	var enemy := ENEMY_SCENE.instantiate() as Enemy
+	if enemy == null:
+		push_error("exploration_enemy.tscn no contiene un nodo Enemy")
+		return false
+	_world.add_child(enemy)
+	enemy.setup(room_id, _player, marker.global_position, enemy_type,
+			Vector2.RIGHT.rotated(marker.global_rotation))
+	enemy.caught.connect(_on_caught)
+	enemies.append(enemy)
+	return true
 
 func _is_spawn_point_clear(room: DungeonRoom, marker: Marker2D,
 		already_selected: Array[Marker2D]) -> bool:
