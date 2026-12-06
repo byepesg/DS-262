@@ -21,6 +21,8 @@ const DEFAULT_CATALOG := preload("res://resources/skills/default_skill_catalog.t
 
 var root: SkillNode
 var points: int = START_POINTS
+# Temporary benchmark/test trees can opt out of writing the player's save file.
+var persistence_enabled: bool = true
 
 func _init() -> void:
 	root = SkillNode.new("aventurero", "Aventurero", "Raíz del árbol. Siempre desbloqueada.", 0, "", load("res://assets/sprites/skills/aventurero.png"))
@@ -80,7 +82,8 @@ func unlock(id: String) -> bool:
 		return false
 	points -= node.cost
 	node.unlocked = true
-	save()
+	if persistence_enabled:
+		save()
 	return true
 
 # Bloquea un nodo y todos sus descendientes; devuelve los puntos recuperados
@@ -90,7 +93,8 @@ func reset_branch(id: String) -> int:
 		return 0
 	var refund := _lock_subtree(node)
 	points += refund
-	save()
+	if persistence_enabled:
+		save()
 	return refund
 
 func _lock_subtree(node: SkillNode) -> int:
@@ -142,7 +146,8 @@ func _collect_powers(node: SkillNode, out: Array) -> void:
 
 func add_points(amount: int) -> void:
 	points += amount
-	save()
+	if persistence_enabled:
+		save()
 
 # ---------- Guardado entre partidas ----------
 
