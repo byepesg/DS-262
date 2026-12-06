@@ -279,7 +279,7 @@ func _write_csv() -> bool:
 			ProjectSettings.globalize_path(OUTPUT_PATH), FileAccess.get_open_error(),
 		])
 		return false
-	file.store_line("operation,size,repetitions,operations_per_run,mean_total_usec,mean_usec_per_operation,min_total_usec,max_total_usec")
+	file.store_line("operacion,tamano,repeticiones,operaciones_por_corrida,tiempo_total_promedio_us,tiempo_promedio_por_operacion_us,tiempo_minimo_us,tiempo_maximo_us")
 	for result in _results:
 		file.store_line("%s,%d,%d,%d,%.3f,%.6f,%d,%d" % [
 			result["operation"],
@@ -295,8 +295,11 @@ func _write_csv() -> bool:
 	return true
 
 func _print_results() -> void:
-	print("Warm-up: %d; repeticiones medidas: %d" % [WARMUP_RUNS, MEASURED_RUNS])
-	print("operacion,size,ops_por_corrida,promedio_total_us,promedio_us_por_operacion,min_us,max_us")
+	print("")
+	print("Este benchmark es independiente del juego y no lee datos de partidas ni del progreso guardado.")
+	print("Los datos y tamaños de prueba son deterministas; los tiempos pueden variar según la carga del equipo.")
+	print("Calentamiento: %d; repeticiones medidas: %d" % [WARMUP_RUNS, MEASURED_RUNS])
+	print("operación,tamaño,operaciones_por_corrida,tiempo_total_promedio_us,tiempo_promedio_por_operacion_us,tiempo_mínimo_us,tiempo_máximo_us")
 	for result in _results:
 		print("%s,%d,%d,%.3f,%.6f,%d,%d" % [
 			result["operation"],

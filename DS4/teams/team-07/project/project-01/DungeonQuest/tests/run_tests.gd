@@ -9,8 +9,8 @@ extends SceneTree
 # Imprime un resumen, escribe tests/results.md (tablas para el informe) y
 # termina con código 1 si alguna prueba falla.
 #
-# Cubre: MinHeap, CircularQueue, ComboTrie, DungeonGraph (grafo, BFS,
-# Union-Find y generación procedural) y SkillTree (árbol general y guardado).
+# Cubre: enemigos, MinHeap, CircularQueue, ComboTrie, DungeonGraph (grafo,
+# BFS, Union-Find y generación procedural) y SkillTree (árbol general y guardado).
 # El guardado real del jugador se respalda y se restaura al terminar.
 
 const SAVE_PATH := SkillTree.SAVE_PATH
@@ -30,6 +30,7 @@ func _init() -> void:
 	test_bfs()
 	test_union_find()
 	test_generation()
+	test_boss_enemy()
 	test_skill_tree()
 	test_skill_tree_persistence()
 	test_integration()
@@ -55,6 +56,30 @@ func check(cond: bool, label: String) -> void:
 	else:
 		_stats[_suite][1] += 1
 		_failures.append("[%s] %s" % [_suite, label])
+
+func test_boss_enemy() -> void:
+	_suite = "Enemigo jefe"
+	var boss_stats := EnemyTypes.get_stats("jefe")
+	var stronger_than_all := true
+	for enemy_type in ["Serpiente", "rata", "buho"]:
+		var stats := EnemyTypes.get_stats(enemy_type)
+		if boss_stats["hp"] <= stats["hp"] or boss_stats["attack"] <= stats["attack"]:
+			stronger_than_all = false
+	check(stronger_than_all, "el jefe supera en vida y ataque a todos los enemigos")
+
+	var frames := boss_stats["sprite_frames"] as SpriteFrames
+	check(frames != null, "el sprite bossBase carga sus frames")
+	if frames == null:
+		return
+	var first_frame := frames.get_frame_texture("idle", 0) as AtlasTexture
+	check(first_frame != null and first_frame.atlas.resource_path.ends_with("boss/bossBase.png"),
+			"las animaciones del jefe reutilizan bossBase.png")
+	for animation in [
+		"idle", "idle_down", "idle_up", "idle_left", "idle_right",
+		"move_down", "move_up", "move_left", "move_right", "attack",
+	]:
+		check(frames.has_animation(animation) and frames.get_frame_count(animation) > 0,
+				"el jefe incluye la animación %s" % animation)
 
 func _print_summary() -> void:
 	print("")
@@ -544,6 +569,17 @@ func test_skill_tree() -> void:
 	_suite = "SkillTree"
 	var t := _fresh_tree()
 	check(t.root.unlocked and t.points == SkillTree.START_POINTS, "raíz desbloqueada y puntos iniciales")
+	var saved_file_existed := FileAccess.file_exists(SAVE_PATH)
+	var saved_text := FileAccess.get_file_as_string(SAVE_PATH) if saved_file_existed else ""
+	var isolated_tree := _fresh_tree()
+	isolated_tree.persistence_enabled = false
+	check(isolated_tree.unlock("espada"), "el árbol con persistencia desactivada permite desbloquear")
+	check(isolated_tree.reset_branch("espada") == 1, "el árbol con persistencia desactivada permite reiniciar")
+	isolated_tree.add_points(2)
+	var saved_file_unchanged := FileAccess.file_exists(SAVE_PATH) == saved_file_existed
+	if saved_file_existed and saved_file_unchanged:
+		saved_file_unchanged = FileAccess.get_file_as_string(SAVE_PATH) == saved_text
+	check(saved_file_unchanged, "la persistencia desactivada no modifica el guardado real")
 	check(t.find("tormenta") != null and t.find("no_existe") == null, "find (DFS) encuentra y distingue ausentes")
 	check(not t.insert("aventurero", "espada", "X", "", 1), "insert rechaza ids duplicados")
 	check(not t.insert("no_existe", "nuevo", "X", "", 1), "insert rechaza padres inexistentes")
