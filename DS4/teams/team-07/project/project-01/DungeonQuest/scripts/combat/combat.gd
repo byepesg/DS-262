@@ -205,6 +205,9 @@ func _lose_combo_turn(reason: String, failure_label: String = "ROTO",
 	combo_mode = false
 	combo_box.visible = true
 	combo_view.call("show_failure", combo_buffer.to_array(), failure_label, failure_color)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("combo_break", -6.0)
 	_log(reason)
 	var origin := combo_box.position
 	var shake := create_tween()
@@ -317,6 +320,9 @@ func _on_attack_pressed(foe: Combatant) -> void:
 	if over or not foe.is_alive():
 		return
 	_set_actions(false)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("player_attack", -4.0)
 	var dmg := _roll(player.attack)
 	_damage_foe(foe, dmg)
 	_lunge(player_sprite, 16.0)
@@ -334,6 +340,9 @@ func _on_defend_pressed() -> void:
 	_set_actions(false)
 	player.defending = true
 	_gain_ap(1)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("ui_confirm", -8.0)
 	_log("Te preparas para el golpe. (+1 PA)")
 	_refresh()
 	await get_tree().create_timer(STEP_DELAY).timeout
@@ -407,6 +416,10 @@ func _cast_power(id: String) -> void:
 				"SIN PA", Color("bd86ff"))
 		return
 
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("ui_confirm", -8.0)
+
 	combo_mode = false
 	combo_bar.value = KEY_TIME_LIMIT
 	var effect_color := _effect_color(str(p["effect"]))
@@ -437,6 +450,8 @@ func _cast_power(id: String) -> void:
 			_log("%s: %d de daño a todos." % [p["name"], value])
 		"heal":
 			var restored := _heal_player(value)
+			if restored > 0:
+				audio.play_sfx("player_heal", -5.0)
 			_log("%s: recuperas %d de vida." % [p["name"], restored])
 	_refresh()
 	await get_tree().create_timer(STEP_DELAY).timeout
@@ -534,6 +549,15 @@ func _enemy_attack(foe: Combatant) -> void:
 		return
 	attacker = foe
 	foe_rows[foe]["view"].play_attack()
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		var name_lower := foe.display_name.to_lower()
+		if name_lower.contains("serp"):
+			audio.play_sfx("enemy_attack_snake", -5.0)
+		elif name_lower.contains("rata"):
+			audio.play_sfx("enemy_attack_rat", -5.0)
+		else:
+			audio.play_sfx("enemy_attack_owl", -5.0)
 	strikes.clear()
 	for i in attacker.hits:
 		strikes.enqueue(StrikeEvent.new(STRIKE_START + i * STRIKE_GAP))
@@ -609,6 +633,7 @@ func _input(event: InputEvent) -> void:
 # Resuelve el golpe de la cabeza de la cola según la respuesta
 func _apply_strike(grade: String) -> void:
 	parry_view.show_result(grade)
+	var audio := get_node_or_null("/root/AudioManager")
 	var dmg: int = _roll(attacker.attack)
 	if player.defending:
 		dmg = ceili(dmg / 2.0)
@@ -616,13 +641,21 @@ func _apply_strike(grade: String) -> void:
 		"perfect":
 			dmg = 0
 			_damage_foe(attacker, PARRY_COUNTER, &"parry")
+			if audio != null:
+				audio.play_sfx("parry_perfect", -4.0)
 			_log("¡PARRY perfecto! Contraatacas por %d." % PARRY_COUNTER)
 		"good":
 			dmg = ceili(dmg / 2.0)
+			if audio != null:
+				audio.play_sfx("parry_good", -5.0)
 			_log("Bloqueo parcial: %d de daño." % dmg)
 		_:
 			_log("%s te golpea: %d de daño." % [attacker.display_name, dmg])
+			if audio != null:
+				audio.play_sfx("parry_miss", -5.0)
 	if dmg > 0:
+		if audio != null:
+			audio.play_sfx("player_hurt", -4.0)
 		_damage_player(dmg)
 	_refresh()
 	# Si alguien cae, se cancelan los golpes que faltan

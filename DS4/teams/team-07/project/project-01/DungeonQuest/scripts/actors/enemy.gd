@@ -124,6 +124,9 @@ func alert() -> void:
 	if state == State.CHASE:
 		return
 	state = State.CHASE
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("enemy_alert", -8.0)
 	if target != null:
 		var direction := target.global_position - global_position
 		if not direction.is_zero_approx():

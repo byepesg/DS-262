@@ -33,31 +33,31 @@ Generado con `tests/run_tests.gd` (Godot 4.7.2-stable (official)).
 
 | n | tiempo total (ms) | µs por operación | µs/op ÷ log₂(n) |
 |---|---|---|---|
-| 1000 | 31.7 | 15.85 | 1.591 |
-| 10000 | 326.5 | 16.33 | 1.229 |
-| 100000 | 3912.1 | 19.56 | 1.178 |
+| 1000 | 27.0 | 13.48 | 1.353 |
+| 10000 | 318.1 | 15.90 | 1.197 |
+| 100000 | 2814.9 | 14.07 | 0.847 |
 
 ### CircularQueue: n encolados seguidos de n desencolados
 
 | n | tiempo total (ms) | µs por operación |
 |---|---|---|
-| 1000 | 1.4 | 0.704 |
-| 10000 | 14.4 | 0.719 |
-| 100000 | 138.9 | 0.695 |
+| 1000 | 1.0 | 0.505 |
+| 10000 | 10.0 | 0.500 |
+| 100000 | 202.2 | 1.011 |
 
 ### DungeonGraph: generación (Kruskal + Union-Find) y BFS según el número de salas
 
 | Salas | generación (ms) | aristas | BFS entrada→salida (µs, promedio de 20) | salas en el camino |
 |---|---|---|---|---|
-| 8 | 0.19 | 8 | 15.4 | 5 |
-| 32 | 1.33 | 39 | 115.3 | 10 |
-| 128 | 13.63 | 159 | 219.5 | 25 |
-| 512 | 144.60 | 639 | 1530.2 | 46 |
+| 8 | 0.18 | 8 | 14.8 | 5 |
+| 32 | 1.16 | 39 | 90.0 | 10 |
+| 128 | 20.22 | 159 | 219.1 | 25 |
+| 512 | 185.03 | 639 | 1917.5 | 46 |
 
 ### SkillTree: n habilidades (cadena de dos ramas)
 
 | n | n inserciones (ms) | find del último (µs) | levels() (ms) |
 |---|---|---|---|
-| 100 | 9.5 | 98 | 0.28 |
-| 500 | 264.4 | 530 | 1.42 |
-| 2000 | 4522.2 | 2067 | 5.80 |
+| 100 | 15.7 | 120 | 0.39 |
+| 500 | 566.7 | 574 | 6.67 |
+| 2000 | 7934.3 | 3024 | 6.23 |
