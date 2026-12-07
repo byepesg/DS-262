@@ -162,11 +162,42 @@
             android:layout_height="wrap_content" />
 
         <TextView
+            style="@style/Parchapp.Seccion"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Datos"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="4dp" />
+
+        <TextView
+            style="@style/Parchapp.Detalle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Tus parches, el historial y la cuenta elegida se guardan en el teléfono y siguen ahí al volver a abrir la app." />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/reiniciarDatos"
+            style="@style/Widget.Material3.Button.OutlinedButton"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:text="Volver a los datos de ejemplo" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/verLicencias"
+            style="@style/Parchapp.VerTodos"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="center_horizontal"
+            android:layout_marginTop="24dp"
+            android:text="Acerca de y licencias" />
+
+        <TextView
             android:id="@+id/acercaDe"
             style="@style/Parchapp.Detalle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="32dp"
+            android:layout_marginTop="4dp"
             android:gravity="center"
             android:textAppearance="?attr/textAppearanceBodySmall" />
     </LinearLayout>

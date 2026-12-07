@@ -1,0 +1,8 @@
+clave,valor
+java,OpenJDK 64-Bit Server VM 21.0.12.1
+sistema,Linux aarch64
+nucleos,8
+memoria_maxima_mb,1024
+repeticiones,11
+calentamiento,5
+semilla,2026

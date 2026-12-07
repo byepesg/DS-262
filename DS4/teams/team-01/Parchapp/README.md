@@ -1,8 +1,8 @@
-# Parchapp — Entrega 2
+# Parchapp — Entrega 3 (final)
 
 **Asignatura:** Estructuras de Datos · Universidad Nacional de Colombia · 2026-2
 **Lenguaje:** Java 17 o superior. El núcleo (`core`) no usa librerías externas.
-**Interfaces:** app **Android** (versión 0.4.0) y **consola** (la de la Entrega 1). Ambas usan el mismo núcleo.
+**Interfaces:** app **Android** (versión 0.5.0) y **consola**. Ambas usan el mismo núcleo.
 
 ## Participantes
 
@@ -14,49 +14,64 @@
 
 ## ¿Qué hace?
 
-Parchapp sirve para descubrir lugares y armar planes en grupo, llamados **parches**.
+Parchapp sirve para descubrir lugares de Bogotá y armar planes en grupo, llamados **parches**.
 
 **¿Qué hacemos hoy?** (app Android)
-- Unas preguntas cortas: con quién vas (solo, en pareja, con amigos, en familia), cuántos son, qué
-  tipo de plan, si quieren tragos, si quieren comer y cuánto gastar.
-- Al final muestra los 5 lugares que mejor encajan y por qué. Usa un **montículo de máximos**.
+- Unas preguntas cortas: con quién vas, cuántos son, qué tipo de plan, si quieren tragos, si quieren comer
+  y cuánto gastar. Al final muestra los 5 lugares que mejor encajan y por qué (**montículo de máximos**).
 
 **Lugares**
-- 68 lugares de Bogotá y alrededores en 10 categorías (comida, cafés, rumba, cultura, miradores,
-  parques, deporte, diversión, aventura y estudio), con zona, precio y etiquetas.
-- Explorar, buscar por nombre (sin importar tildes ni mayúsculas) y filtrar por categoría.
-- Ordenar por nombre, cercanía o categoría.
-- Ver el detalle de un lugar y abrir **"Cómo llegar" en Google Maps**.
-- Historial de lugares **vistos recientemente**.
+- 68 lugares de Bogotá y alrededores en 10 categorías, con zona, precio y etiquetas.
+- Explorar, buscar por nombre (sin importar tildes ni mayúsculas), filtrar por categoría y ordenar por
+  nombre, cercanía o categoría.
+- Detalle de un lugar y **"Cómo llegar" en Google Maps**. Historial de **vistos recientemente**.
 
 **Parches**
-- **Crear** un parche: lugar, título, día, hora y capacidad.
-- **Unirse**, con reglas para no repetirse ni pasar el cupo.
-- **Lista de espera**: si está lleno, quedas en fila. Cuando alguien sale, entra el primero de la fila.
-- **Salir** de un parche y **cancelarlo** si lo organizas.
-- Estados: abierto, lleno, cancelado y finalizado. Cuando pasa la fecha, el parche queda finalizado solo.
+- **Crear** (lugar, título, día, hora y capacidad), **unirse**, **salir** y **cancelar**.
+- **Lista de espera**: si está lleno quedas en fila; cuando alguien sale, entra el primero de la fila.
+- Estados: abierto, lleno, cancelado y finalizado (cuando pasa la fecha).
+
+**Nuevo en la Entrega 3**
+- **Los datos se guardan**: parches creados o cambiados, uniones, lista de espera, historial y la cuenta y
+  ubicación elegidas siguen ahí al volver a abrir la app (Android y consola).
+- **Búsqueda por id con tabla hash propia** (`TablaHash`), en lugar del recorrido lineal de la Entrega 2.
+- **Recomendador más rápido**: el montículo se construye con el método de Floyd, O(n) en vez de O(n log n).
+- **Experimentos de rendimiento** reproducibles, con sus resultados y gráficas en `docs/resultados/`.
+- Pantalla **"Acerca de y licencias"** y botón para volver a los datos de ejemplo (pestaña Perfil).
 
 **Solo en la consola**
 - **Ruta del día**: lugares para visitar en orden, con la distancia de cada tramo.
-- **"Ver estructuras de datos"**: muestra los nodos reales de cada lista y cola, y si cumplen sus
-  invariantes. Sirve para la sustentación.
+- **"Ver estructuras de datos"**: muestra los nodos reales de cada lista y cola, el estado de las tablas
+  hash (casillas, factor de carga, cadena más larga) y si se cumplen sus invariantes.
 
-> Los lugares, 40 usuarios y unos 50 parches iniciales son datos de prueba (los parches se generan
-> con una semilla fija). Las coordenadas son aproximadas. Para probar cómo otra persona se une a tu
-> parche, usa *Cambiar de cuenta* en Perfil.
+> Los lugares, 40 usuarios y los 49 parches iniciales son datos de prueba (los parches se generan con una
+> semilla fija). Las coordenadas son aproximadas. Para probar cómo otra persona se une a tu parche, usa
+> *Cambiar de cuenta* en Perfil.
 
 ## Cómo ejecutar
 
-### Consola y pruebas: solo se necesita un JDK 17 o superior (`java -version`)
+### Requisitos
 
-El proyecto usa **Gradle** a través de su *wrapper* (`gradlew`), que descarga Gradle la primera vez.
-Desde la carpeta del proyecto:
+- **JDK 17 o superior** (`java -version`). Es lo único que se necesita para la consola, las pruebas y
+  los experimentos. Gradle se descarga solo la primera vez a través del *wrapper* (`gradlew`).
+- Para la app Android: el SDK de Android (lo instala Android Studio). Ver más abajo.
+- Para regenerar las gráficas (opcional): Python 3 con `matplotlib`.
+
+### Consola, pruebas y experimentos
+
+Desde la carpeta `Parchapp/` (en Windows, `gradlew.bat` en vez de `./gradlew`):
 
 ```bash
-./gradlew :consola:run -q --console=plain          # la app de consola (Windows: gradlew.bat)
-./gradlew :consola:run -q --console=plain --args=--simple   # sin colores ni caracteres especiales
-./gradlew :core:pruebas                             # las pruebas automáticas
+./gradlew :consola:run -q --console=plain                         # la app de consola
+./gradlew :consola:run -q --console=plain --args="--simple"       # sin colores ni caracteres especiales
+./gradlew :consola:run -q --console=plain --args="--reiniciar"    # borra lo guardado y empieza de cero
+./gradlew :core:pruebas                                           # las 68 pruebas automáticas
+./gradlew :core:experimentos                                      # experimentos (≈2 min) → docs/resultados/*.csv
+python3 docs/resultados/graficas.py                               # gráficas → docs/resultados/figuras/
 ```
+
+La consola guarda sus datos en `~/.parchapp/datos.txt`. Otras opciones: `--sin-guardar` (no lee ni
+escribe el archivo) y `--datos=<ruta>` (usa otro archivo).
 
 Sin Gradle, solo con `javac` (Linux/macOS; en Windows cambiar `:` por `;`):
 
@@ -70,151 +85,129 @@ javac -encoding UTF-8 -d out --source-path core/src/main/java:core/src/test/java
 java -cp out com.parchapp.pruebas.EjecutarPruebas
 ```
 
-Si la terminal muestra símbolos raros (`?`, `[1;36m`), ejecuten con `--simple`: sin colores, sin
-caracteres especiales y sin tildes. **VS Code**, **IntelliJ IDEA** y **NetBeans** abren el proyecto
-directamente como proyecto Gradle.
+Si la terminal muestra símbolos raros (`?`, `[1;36m`), usen `--simple`. **VS Code**, **IntelliJ IDEA** y
+**NetBeans** abren el proyecto directamente como proyecto Gradle.
 
 ### App Android
 
-- **Con Android Studio** (equipo x86_64): abrir la carpeta `Parchapp/` y ejecutar el módulo `app`.
-  Android Studio crea `local.properties` con la ruta del SDK, y con eso Gradle incluye el módulo.
-- **Sin Android Studio:** el APK se compila en GitHub Actions
-  (`.github/workflows/parchapp-apk.yml` en el fork del equipo) y se descarga desde la pestaña
-  *Actions*, en el artefacto `parchapp-apk`.
+- **Con Android Studio:** abrir la carpeta `Parchapp/` y ejecutar el módulo `app`. Android Studio crea
+  `local.properties` con la ruta del SDK, y con eso Gradle incluye el módulo (`settings.gradle`).
+- **Desde la terminal** (con el SDK instalado y `local.properties` apuntando a él):
 
-Requisitos: Android 8.0 (API 26) o superior. Se compila contra la API 36 (Android 16).
+```bash
+./gradlew :app:assembleDebug                                      # APK en app/build/outputs/apk/debug/
+adb install -r app/build/outputs/apk/debug/app-debug.apk          # instalar en un teléfono conectado
+```
+
+Requisitos del teléfono: Android 8.0 (API 26) o superior. Se compila contra la API 36 (Android 16).
+Los datos de la app se guardan en su almacenamiento privado (`parchapp-datos.txt`).
 
 ## Pruebas
 
-Son 47 pruebas automáticas:
-- de las estructuras;
-- de las reglas de los parches;
-- de los servicios;
-- del montículo y del recomendador.
+68 pruebas automáticas con un mini framework propio (`MiniTest`), sin JUnit. `./gradlew :core:check`
+también las ejecuta y falla si alguna falla.
 
-Cubren los casos de la sección 11.3 del documento maestro y las pruebas T-02, T-04 a T-09. Usan un
-mini framework propio (`MiniTest`) para no depender de JUnit. `./gradlew :core:check` también las
-ejecuta y falla si alguna falla.
+| Grupo | Qué cubre |
+|---|---|
+| ListaEnlazada, Cola | vacía, un elemento, varios, extremos, invariantes, merge sort estable |
+| Parche, GestorParches | capacidad, repetidos, sobrecupo, lista de espera FIFO, estados, ids |
+| Servicios | historial, ruta del día, búsqueda sin tildes, ordenamientos, enlace a Maps |
+| MonticuloMax | vacío, repetidos, crecimiento, construcción de Floyd = inserción uno a uno |
+| Recomendaciones | etiquetas como bits, filtros, desempates, top-k |
+| **TablaHash** | colisiones, reemplazo, redimensionamiento con rehash, hash negativo, 10 000 claves |
+| **Persistencia** | ida y vuelta de los 49 parches, títulos con caracteres especiales, archivos dañados o editados que rompen las reglas, parches vencidos |
+
+## Experimentos y resultados
+
+`./gradlew :core:experimentos` mide las operaciones principales con datos sintéticos (semilla fija),
+calentamiento previo y la mediana de 11 repeticiones. Escribe un CSV por experimento en
+`docs/resultados/` (y `entorno.csv` con la máquina y la JVM usadas). Las figuras están en
+`docs/resultados/figuras/`.
+
+| Experimento | Qué compara |
+|---|---|
+| E1 | Buscar por id: recorrido de la lista contra la tabla hash |
+| E2 | Top-5 de n valores: ordenar todo contra montículo insertando contra montículo de Floyd |
+| E3 | "¿Qué hacemos hoy?" completo con catálogos de hasta 100 000 lugares |
+| E4 | Insertar al inicio: lista enlazada contra arreglo (por qué el historial es una lista) |
+| E5 | Merge sort: comparaciones divididas por n·log₂ n |
+| E6 | Guardar y cargar el archivo con hasta 30 000 parches |
+| E7 | Calidad del hash: polinomial (`String.hashCode`) contra suma de caracteres |
+| E8 | Memoria por elemento: arreglo, lista enlazada y tabla hash |
 
 ## Organización del código
 
 ```
 core/       Núcleo en Java puro: no depende de Android ni de la consola
   src/main/java/com/parchapp/
-    estructuras/      Nodo, ListaEnlazada, Cola, MonticuloMax (hechas por el equipo)
-    dominio/          Lugar, Parche, Usuario, Ubicacion, Categoria, Etiqueta, Compania, EstadoParche, ResultadoUnion
-    servicio/         CatalogoLugares, GestorParches, HistorialVistas, RutaDelDia, NavegacionMaps,
-                      Preferencias, Recomendador, Recomendacion
-    datos/            DatosDemo (datos de demostración)
-  src/test/java/com/parchapp/pruebas/
+    estructuras/   Nodo, ListaEnlazada, Cola, MonticuloMax, TablaHash (hechas por el equipo)
+    dominio/       Lugar, Parche, Usuario, Ubicacion, Categoria, Etiqueta, Compania, EstadoParche, ResultadoUnion
+    servicio/      CatalogoLugares, GestorParches, HistorialVistas, RutaDelDia, NavegacionMaps,
+                   Preferencias, Recomendador, Recomendacion
+    datos/         DatosDemo (datos de demostración), Almacen (guardar y cargar)
+  src/test/java/com/parchapp/
+    pruebas/       MiniTest y las pruebas automáticas
+    experimentos/  Experimentos de rendimiento
 consola/    Interfaz de texto: Pantalla, Sesion, App (menú), vistas y Navegador
-app/        Aplicación Android (pantallas, adaptadores y recursos)
+app/        Aplicación Android: ParchappApp, Estado, Activities, Fragments, Adapters y recursos
+docs/       arquitectura.md, decisiones.md, resultados/ (CSV, figuras y graficas.py)
 ```
 
-**Regla de dependencias:**
-- `consola` y `app` usan `core`; `core` no conoce ninguna interfaz;
-- dentro de `core`, `dominio` y `servicio` usan `estructuras`, y `estructuras` no depende de nada.
-
-Así las estructuras y las reglas se escriben y prueban una sola vez y las usan las dos interfaces.
-`core` evita las APIs de Java que no existen en Android (`java.awt`, `String.strip()`, etc.): por eso
-`NavegacionMaps` solo arma el enlace a Google Maps, y cada interfaz decide cómo abrirlo.
+**Regla de dependencias:** `consola` y `app` usan `core`; `core` no conoce ninguna interfaz. Dentro de
+`core`, `dominio`, `servicio` y `datos` usan `estructuras`, y `estructuras` no depende de nada. Los
+diagramas están en [`docs/arquitectura.md`](docs/arquitectura.md).
 
 ## Estructuras de datos
 
-Ninguna usa `ArrayList`, `LinkedList`, `PriorityQueue` ni otra colección de `java.util` para guardar datos.
+Ninguna usa `ArrayList`, `LinkedList`, `HashMap`, `PriorityQueue` ni otra colección de `java.util` para
+guardar datos. Análisis completo (tiempo y espacio, peor caso, esperado y amortizado) en el documento
+técnico y en [`docs/arquitectura.md`](docs/arquitectura.md).
 
-### `ListaEnlazada<T>`: lista simple con referencias al primero y al último
-
-| Dónde se usa | Por qué |
-|---|---|
-| Catálogo de lugares y resultados de búsqueda | Se recorren completos y se ordenan. |
-| **Historial de vistos** (máx. 10, sin repetidos) | La operación principal es insertar al inicio: O(1) en la lista, O(n) en un arreglo. |
-| Todos los parches | Se agregan al final y se recorren para filtrar. |
-| **Participantes** de cada parche | Se agregan al final y se puede eliminar a quien sale. |
-
-| Operación | Costo |
-|---|---|
-| `agregarAlInicio`, `agregarAlFinal`, `eliminarPrimero`, `obtenerPrimero`, `obtenerUltimo` | O(1) |
-| `obtener(i)`, `contiene`, `eliminar`, `eliminarUltimo` | O(n) |
-| Recorrido con `for-each` (iterador propio) | O(n) |
-| `ordenar` (merge sort, estable) | O(n log n) |
-
-`agregarAlFinal` es O(1) porque se guarda la referencia al último nodo. Se usa merge sort porque solo
-necesita recorrer y reenlazar nodos; los métodos que acceden por posición serían lentos en una lista.
-
-### `Cola<T>`: FIFO con referencias al frente y al fin
-
-| Dónde se usa | Por qué |
-|---|---|
-| **Lista de espera** de cada parche | Es justo que entre primero quien llegó primero. |
-| **Ruta del día** (consola) | Las paradas se visitan en el orden en que se agregaron. |
-
-| Operación | Costo |
-|---|---|
-| `encolar`, `desencolar`, `verFrente` | O(1) |
-| `contiene`, `posicionDe`, recorrido | O(n) |
-
-Con la cola vacía, `desencolar` y `verFrente` lanzan `NoSuchElementException` y la cola no cambia.
-
-### `MonticuloMax<T>`: montículo binario de máximos sobre un arreglo
-
-| Dónde se usa | Por qué |
-|---|---|
-| **¿Qué hacemos hoy?** (`Recomendador`) | Hay que mostrar los 5 mejores lugares sin ordenar todo el catálogo. |
-
-| Operación | Costo |
-|---|---|
-| `insertar` | O(log n); el arreglo se duplica cuando se llena (O(1) amortizado) |
-| `extraerMax` | O(log n) |
-| `verMax`, `tamano`, `estaVacio` | O(1) |
-
-Para el nodo en `i`, los hijos están en `2i+1` y `2i+2` y el padre en `(i-1)/2`. Ningún hijo es mayor
-que su padre. Recomendar k lugares entre n cuesta O(n log n + k log n).
-
-### Etiquetas como bits
-
-Cada lugar tiene etiquetas (romántico, con vista, con tragos, en familia…). Cada una es un bit de un
-`int`, así que cruzar lo que tiene un lugar con lo que se busca es un AND: O(1).
+| Estructura | Dónde se usa | Operaciones principales |
+|---|---|---|
+| `ListaEnlazada<T>` (primero y último) | catálogo, resultados, todos los parches, participantes, **historial** | insertar al inicio/final O(1); buscar/eliminar O(n); merge sort O(n log n) |
+| `Cola<T>` (frente y fin) | **lista de espera** de cada parche, ruta del día | encolar, desencolar, ver frente O(1) |
+| `MonticuloMax<T>` (arreglo) | top-5 de **¿Qué hacemos hoy?** | construir (Floyd) Θ(n); extraer máximo O(log n) |
+| `TablaHash<K,V>` (encadenamiento) | buscar **lugares, parches y usuarios por id**; cargar el archivo | poner/obtener/eliminar O(1) esperado (α ≤ 0.75), O(n) peor caso; crecer O(1) amortizado |
+| Etiquetas como bits (`int`) | filtrar y puntuar en el recomendador | unión, intersección, conteo O(1) |
 
 ### Invariantes (se verifican con `invariantesValidos()`)
 
-- `primero == null ⇔ ultimo == null ⇔ tamano == 0`. En la cola es lo mismo con `frente` y `fin`.
-- El siguiente del último nodo es `null`.
-- `tamano` es igual al número de nodos que se alcanzan desde el primero.
-- En el montículo: ningún hijo es mayor que su padre y las casillas después de `tamano` son `null`.
+- Lista y cola: `primero == null ⇔ ultimo == null ⇔ tamano == 0`; el siguiente del último es `null`;
+  `tamano` es igual a los nodos alcanzables.
+- Montículo: ningún hijo es mayor que su padre; las casillas después de `tamano` son `null`.
+- Tabla hash: cada clave está en la casilla `hash mód m`, no hay claves repetidas, `tamano` coincide con
+  los nodos y α = n/m ≤ 0.75. El índice por id de `CatalogoLugares` y `GestorParches` tiene los mismos
+  elementos que su lista.
 
 ## Reglas de los parches
 
 - La capacidad (de 2 a 30) **incluye a quien crea** el parche, que entra como primer participante.
 - Nadie puede estar dos veces, ni como participante ni en la lista de espera.
 - Al llegar a la capacidad, el parche pasa a **LLENO** y quien quiera entrar va a la lista de espera.
-- Si alguien sale, el primero de la lista de espera toma su cupo. Si no hay nadie esperando, el parche
-  vuelve a **ABIERTO**.
-- Quien crea el parche no puede salirse, pero puede **cancelarlo**.
-- Cuando pasa la fecha, el parche queda **FINALIZADO**. Un parche cancelado o finalizado no acepta
-  cambios.
-- Las reglas están en `Parche` y `GestorParches`, no en la consola. La interfaz también valida, para
-  ayudar al usuario, pero el modelo es el que garantiza las reglas.
+- Si alguien sale, el primero de la lista de espera toma su cupo; si no hay nadie esperando, vuelve a **ABIERTO**.
+- Quien crea el parche no puede salirse, pero puede **cancelarlo**. Cuando pasa la fecha queda **FINALIZADO**.
+- Las reglas están en `Parche` y `GestorParches`. Al cargar el archivo, cada parche se reconstruye pasando
+  por esas mismas reglas, así un archivo editado a mano no puede dejar un parche inválido.
 
 ## Estado de implementación
 
 | Función | Estado |
 |---|---|
-| Explorar, buscar, filtrar y ordenar lugares | Implementado |
-| Detalle de lugar y "Cómo llegar" en Google Maps | Implementado |
+| Explorar, buscar, filtrar y ordenar lugares; detalle y "Cómo llegar" | Implementado |
 | Historial de vistos (lista enlazada) | Implementado |
-| Crear, unirse, salir y cancelar parches; estados | Implementado |
-| Lista de espera (cola) | Implementado |
-| Ruta del día (cola, en la consola) | Implementado |
-| ¿Qué hacemos hoy? (montículo y etiquetas) | Implementado |
-| App Android | Implementado (0.4.0) |
-| Pruebas automáticas | Implementado |
-| Datos guardados entre ejecuciones (persistencia) | Pendiente: todo vive en memoria mientras la app está abierta |
-| Google Places, cuentas reales, tabla hash por id | Pendiente (siguientes entregas) |
+| Crear, unirse, salir y cancelar parches; estados; lista de espera (cola) | Implementado |
+| ¿Qué hacemos hoy? (montículo con Floyd y etiquetas) | Implementado |
+| Búsqueda por id con tabla hash | Implementado (Entrega 3) |
+| Datos guardados entre ejecuciones (Android y consola) | Implementado (Entrega 3) |
+| Experimentos de rendimiento | Implementado (Entrega 3) |
+| Ruta del día | Implementado en consola (se retiró de Android en la Entrega 2) |
+| Google Places, cuentas reales, parches compartidos entre teléfonos | Fuera de alcance (trabajo futuro) |
+| Amistades, ranking, reseñas | Fuera de alcance (trabajo futuro) |
 
 ## Créditos
 
-- Tipografía de títulos: **DM Serif Display** (Google Fonts), licencia SIL Open Font License 1.1.
-  El texto de la licencia está en `licencias/OFL-DM-Serif-Display.txt`.
+- Tipografía de títulos: **DM Serif Display** (Google Fonts), licencia SIL Open Font License 1.1. El
+  texto de la licencia está en `licencias/OFL-DM-Serif-Display.txt`.
 - Íconos: **Material Symbols Rounded** de Google, licencia Apache 2.0. Cada archivo
   `app/src/main/res/drawable/ic_*.xml` dice de qué ícono viene.

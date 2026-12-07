@@ -1,0 +1,4 @@
+estructura,n,bytes_por_elemento
+arreglo Object[],200000,5.243
+ListaEnlazada,200000,24.053
+TablaHash,200000,39.812

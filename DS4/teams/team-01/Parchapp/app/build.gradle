@@ -11,8 +11,8 @@ android {
         // Android 8.0: desde ahí existe java.time (fechas de los parches) sin configuración extra
         minSdk 26
         targetSdk 36
-        versionCode 4
-        versionName '0.4.0'
+        versionCode 5
+        versionName '0.5.0'
     }
 
     // Firma v1+v2+v3: con minSdk 26 Gradle quita la v1, pero algunos instaladores la piden.

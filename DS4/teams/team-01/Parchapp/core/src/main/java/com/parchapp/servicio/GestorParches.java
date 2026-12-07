@@ -5,12 +5,18 @@ import com.parchapp.dominio.Parche;
 import com.parchapp.dominio.Ubicacion;
 import com.parchapp.dominio.Usuario;
 import com.parchapp.estructuras.ListaEnlazada;
+import com.parchapp.estructuras.TablaHash;
 import java.time.LocalDateTime;
+import java.util.Locale;
 
-// Guarda los parches en memoria. Los métodos reciben "ahora" para poder probarlos con cualquier fecha.
+// Guarda los parches: la lista conserva el orden de creación (y se recorre para filtrar), la tabla
+// hash los indexa por id. Los métodos reciben "ahora" para poder probarlos con cualquier fecha.
 public class GestorParches {
 
+    private static final String PREFIJO = "PCH-";
+
     private final ListaEnlazada<Parche> parches = new ListaEnlazada<>();
+    private final TablaHash<String, Parche> porId = new TablaHash<>();
     private int consecutivo = 1;
 
     public Parche crear(Usuario creador, Lugar lugar, String titulo, LocalDateTime fechaHora,
@@ -18,22 +24,46 @@ public class GestorParches {
         if (fechaHora == null || !fechaHora.isAfter(ahora)) {
             throw new IllegalArgumentException("La fecha y hora del parche deben ser futuras");
         }
-        String id = String.format("PCH-%03d", consecutivo);
+        String id = String.format(Locale.ROOT, PREFIJO + "%03d", consecutivo);
         Parche parche = new Parche(id, lugar, creador, titulo, fechaHora, capacidad);
-        parches.agregarAlFinal(parche);
-        consecutivo++;
+        agregar(parche);
         return parche;
     }
 
-    // Búsqueda lineal O(n). Con los parches de una sesión es suficiente;
-    // TODO: si se vuelven muchos (Sprint 3), evaluar una tabla hash por id
-    public Parche buscarPorId(String id) {
-        for (Parche parche : parches) {
-            if (parche.getId().equalsIgnoreCase(id)) {
-                return parche;
-            }
+    // Para parches que ya existían (cargados del archivo): no valida que la fecha sea futura,
+    // porque un parche guardado puede haber pasado y quedar finalizado. El id no se puede repetir.
+    public void restaurar(Parche parche) {
+        if (porId.contieneClave(clave(parche.getId()))) {
+            throw new IllegalArgumentException("Parche repetido: " + parche.getId());
         }
-        return null;
+        agregar(parche);
+    }
+
+    private void agregar(Parche parche) {
+        parches.agregarAlFinal(parche);
+        porId.poner(clave(parche.getId()), parche);
+        // El siguiente id nuevo sigue después del mayor que exista
+        consecutivo = Math.max(consecutivo, numero(parche.getId()) + 1);
+    }
+
+    private static int numero(String id) {
+        if (!id.startsWith(PREFIJO)) {
+            return 0;
+        }
+        try {
+            return Integer.parseInt(id.substring(PREFIJO.length()));
+        } catch (NumberFormatException e) {
+            return 0;
+        }
+    }
+
+    private static String clave(String id) {
+        return id.trim().toUpperCase(Locale.ROOT);
+    }
+
+    // O(1) esperado con la tabla hash (en la Entrega 2 era una búsqueda lineal O(n))
+    public Parche buscarPorId(String id) {
+        return id == null ? null : porId.obtener(clave(id));
     }
 
     public ListaEnlazada<Parche> activos(LocalDateTime ahora) {
@@ -85,7 +115,13 @@ public class GestorParches {
     }
 
     public boolean invariantesValidos() {
-        return parches.invariantesValidos();
+        return parches.invariantesValidos() && porId.invariantesValidos() && porId.tamano() == parches.tamano();
+    }
+
+    // Para la pantalla de estructuras: cómo está repartido el índice por id
+    public String describirIndice() {
+        return String.format(Locale.ROOT, "%d claves · %d casillas · α = %.2f · cadena más larga: %d",
+                porId.tamano(), porId.capacidad(), porId.factorCarga(), porId.cadenaMasLarga());
     }
 
     public static void ordenarPorFecha(ListaEnlazada<Parche> lista) {

@@ -1,0 +1,5 @@
+n,casillas,cadena_mas_larga_polinomial,cadena_mas_larga_suma,comparaciones_promedio_polinomial,comparaciones_promedio_suma
+100,256,2,10,1.040,3.850
+1000,2048,3,75,1.456,28.126
+10000,16384,4,670,1.508,241.302
+50000,131072,4,3256,1.357,1171.763

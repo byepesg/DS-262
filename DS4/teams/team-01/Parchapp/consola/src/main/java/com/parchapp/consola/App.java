@@ -4,26 +4,41 @@ import com.parchapp.dominio.Lugar;
 import com.parchapp.dominio.Parche;
 import com.parchapp.dominio.Ubicacion;
 import com.parchapp.dominio.Usuario;
+import java.io.File;
 import java.time.LocalDateTime;
 import java.util.Locale;
 
 public class App {
 
     private final Pantalla pantalla;
-    private final Sesion sesion = new Sesion();
+    private final Sesion sesion;
     private final VistaParches vistaParches;
     private final VistaLugares vistaLugares;
     private final VistaRuta vistaRuta;
 
-    public App(boolean modoSimple) {
+    // archivo: dónde se guardan los datos entre ejecuciones (null = no guardar)
+    public App(boolean modoSimple, File archivo) {
         pantalla = new Pantalla(modoSimple);
+        sesion = new Sesion(archivo);
         vistaParches = new VistaParches(pantalla, sesion);
         vistaLugares = new VistaLugares(pantalla, sesion, vistaParches);
         vistaRuta = new VistaRuta(pantalla, sesion);
     }
 
     public void iniciar() {
-        elegirUsuario(true);
+        if (sesion.fueCargada()) {
+            pantalla.nueva("Bienvenida", sesion.resumen());
+            pantalla.exito("Continuamos donde quedaste, " + sesion.usuario.getNombre() + ".");
+            pantalla.nota("Datos guardados en " + sesion.getArchivo() + ". Para empezar de cero: --reiniciar.");
+            pantalla.pausa();
+        } else {
+            if (!sesion.origen.equals("nuevo")) {
+                pantalla.aviso("El archivo de datos estaba dañado (" + sesion.origen
+                        + "). Se apartó como .danado y se empieza con los datos de demostración.");
+            }
+            elegirUsuario(true);
+        }
+        guardar();
         while (true) {
             String opcion = mostrarMenu();
             switch (opcion) {
@@ -37,6 +52,7 @@ public class App {
                 case "8" -> elegirUsuario(false);
                 case "9" -> verEstructuras();
                 case "0" -> {
+                    guardar();
                     pantalla.vacio();
                     pantalla.linea("  " + pantalla.cian("¡Hasta pronto, " + sesion.usuario.getNombre() + "! Nos vemos en el próximo parche."));
                     pantalla.vacio();
@@ -45,6 +61,15 @@ public class App {
                 case "" -> { }
                 default -> pantalla.error("\"" + opcion + "\" no es una opción válida. Escribe un número del 0 al 9.");
             }
+            guardar();
+        }
+    }
+
+    // Se guarda después de cada acción del menú: si la consola se cierra de golpe no se pierde nada
+    private void guardar() {
+        String error = sesion.guardar();
+        if (error != null) {
+            pantalla.aviso("No se pudieron guardar los datos: " + error);
         }
     }
 
@@ -183,11 +208,12 @@ public class App {
     private void verEstructuras() {
         pantalla.nueva("Estructuras de datos", sesion.resumen());
         pantalla.linea("  " + pantalla.negrita("Estructuras propias en uso"));
-        pantalla.nota("Todos los datos se guardan en ListaEnlazada y Cola, implementadas por el equipo con nodos."
+        pantalla.nota("Los datos se guardan en ListaEnlazada, Cola y TablaHash, implementadas por el equipo."
                 + " \"OK\" significa que se cumplen sus invariantes: extremos, tamaño y enlaces consistentes.");
 
         mostrarEstructura("ListaEnlazada<Lugar>", "catálogo de lugares", sesion.catalogo.invariantesValidos());
         pantalla.dato("Nodos", String.valueOf(sesion.catalogo.cantidad()));
+        pantalla.dato("Índice por id", "TablaHash<String, Lugar>: " + sesion.catalogo.describirIndice());
 
         mostrarEstructura("ListaEnlazada<Lugar>", "historial de vistos", sesion.historial.invariantesValidos());
         pantalla.dato("Nodos", sesion.historial.tamano() + " de máximo " + sesion.historial.getCapacidad());
@@ -199,6 +225,7 @@ public class App {
 
         mostrarEstructura("ListaEnlazada<Parche>", "todos los parches", sesion.gestor.invariantesValidos());
         pantalla.dato("Nodos", String.valueOf(sesion.gestor.cantidad()));
+        pantalla.dato("Índice por id", "TablaHash<String, Parche>: " + sesion.gestor.describirIndice());
 
         pantalla.titulo("Dentro de cada parche");
         pantalla.nota("Participantes: ListaEnlazada<Usuario>. Lista de espera: Cola<Usuario>.");
@@ -216,6 +243,7 @@ public class App {
         pantalla.dato("O(1)", "agregarAlInicio, agregarAlFinal, eliminarPrimero, encolar, desencolar, verFrente");
         pantalla.dato("O(n)", "obtener(i), contiene, eliminar, eliminarUltimo, recorrer con for-each");
         pantalla.dato("O(n log n)", "ordenar (merge sort sobre los nodos)");
+        pantalla.dato("O(1) esp.", "TablaHash: poner, obtener, eliminar (α ≤ 0.75; peor caso O(n))");
         pantalla.pausa();
     }
 

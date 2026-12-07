@@ -19,3 +19,14 @@ tasks.register('pruebas', JavaExec) {
 tasks.named('check') {
     dependsOn 'pruebas'
 }
+
+// Experimentos de rendimiento (Entrega 3): escriben un CSV por experimento en docs/resultados.
+// Tardan unos minutos. Las gráficas se generan aparte con docs/resultados/graficas.py.
+tasks.register('experimentos', JavaExec) {
+    group = 'verification'
+    description = 'Mide las operaciones principales con distintos tamaños de entrada (CSV en docs/resultados).'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'com.parchapp.experimentos.Experimentos'
+    args = [rootProject.file('docs/resultados').absolutePath]
+    maxHeapSize = '1g'
+}

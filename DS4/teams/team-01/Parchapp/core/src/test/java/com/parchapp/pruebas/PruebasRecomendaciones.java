@@ -80,6 +80,44 @@ final class PruebasRecomendaciones {
             }
         });
 
+        caso("construir (Floyd) con 0, 1 y 1000 elementos deja un monticulo valido", () -> {
+            MonticuloMax<Integer> vacio = MonticuloMax.construir(new ListaEnlazada<>(), Integer::compare);
+            verificar(vacio.estaVacio() && vacio.invariantesValidos(), "vacio");
+            ListaEnlazada<Integer> uno = new ListaEnlazada<>();
+            uno.agregarAlFinal(4);
+            iguales(4, MonticuloMax.construir(uno, Integer::compare).verMax());
+
+            ListaEnlazada<Integer> datos = new ListaEnlazada<>();
+            Random azar = new Random(3);
+            for (int i = 0; i < 1000; i++) {
+                datos.agregarAlFinal(azar.nextInt(500) - 250); // con repetidos y negativos
+            }
+            MonticuloMax<Integer> m = MonticuloMax.construir(datos, Integer::compare);
+            iguales(1000, m.tamano());
+            verificar(m.invariantesValidos(), "invariantes tras construir");
+            int anterior = Integer.MAX_VALUE;
+            while (!m.estaVacio()) {
+                int actual = m.extraerMax();
+                verificar(actual <= anterior, "salio " + actual + " despues de " + anterior);
+                anterior = actual;
+            }
+        });
+
+        caso("construir da los mismos k mejores que insertar uno por uno", () -> {
+            ListaEnlazada<Integer> datos = new ListaEnlazada<>();
+            MonticuloMax<Integer> unoPorUno = new MonticuloMax<>(Integer::compare);
+            Random azar = new Random(11);
+            for (int i = 0; i < 300; i++) {
+                int x = azar.nextInt(1000);
+                datos.agregarAlFinal(x);
+                unoPorUno.insertar(x);
+            }
+            MonticuloMax<Integer> floyd = MonticuloMax.construir(datos, Integer::compare);
+            for (int k = 0; k < 10; k++) {
+                iguales(unoPorUno.extraerMax(), floyd.extraerMax());
+            }
+        });
+
         grupo("Etiquetas y recomendaciones");
 
         caso("cada etiqueta usa un bit distinto", () -> {
