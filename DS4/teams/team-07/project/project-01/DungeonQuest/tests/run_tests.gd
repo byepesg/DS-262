@@ -21,6 +21,9 @@ var _failures: PackedStringArray = []
 var _report: PackedStringArray = []
 
 func _init() -> void:
+	call_deferred("_run_tests")
+
+func _run_tests() -> void:
 	var save_backup := _backup_save()
 
 	test_min_heap()
@@ -30,6 +33,9 @@ func _init() -> void:
 	test_bfs()
 	test_union_find()
 	test_generation()
+	test_boss_room_selection()
+	await test_alert_burst()
+	test_boss_standoff()
 	test_boss_enemy()
 	test_skill_tree()
 	test_skill_tree_persistence()
@@ -57,6 +63,88 @@ func check(cond: bool, label: String) -> void:
 		_stats[_suite][1] += 1
 		_failures.append("[%s] %s" % [_suite, label])
 
+func test_boss_room_selection() -> void:
+	_suite = "Aparición del jefe"
+	var graph := DungeonGraph.new()
+	graph.add_edge(1, 2)
+	graph.add_edge(2, 7)
+	graph.add_edge(7, GameConfig.ROOM_COUNT)
+	check(EnemySpawner.get_boss_room_id(graph) == GameConfig.ROOM_COUNT,
+			"el jefe se asigna a la sala de victoria conectada al dungeon")
+
+	var exit_template := load("res://scenes/rooms/exit_room.tscn").instantiate() as DungeonRoom
+	var boss_points := exit_template.get_enemy_spawn_points()
+	check(boss_points.size() == 1
+			and boss_points[0].position == GameConfig.ROOM_SIZE / 2.0,
+			"la sala de victoria ofrece un punto de aparición central para el jefe")
+	exit_template.free()
+
+	var invalid_graph := DungeonGraph.new()
+	invalid_graph.add_edge(1, GameConfig.ROOM_COUNT)
+	check(EnemySpawner.get_boss_room_id(invalid_graph) == -1,
+			"sin conexión a una sala intermedia no hay sala válida para el jefe")
+
+	var spawner := EnemySpawner.new(null, {}, graph, RandomNumberGenerator.new(),
+			null, Callable())
+	var boss := Enemy.new()
+	boss.room_id = GameConfig.ROOM_COUNT
+	boss.type = "jefe"
+	spawner.enemies.append(boss)
+	check(spawner.boss_in_room(GameConfig.ROOM_COUNT) == boss,
+			"el jefe de la sala de victoria se encuentra para iniciar el combate")
+	boss.free()
+
+	var enemy_scene := load("res://scenes/actors/exploration_enemy.tscn").instantiate() as Enemy
+	var alert_mark: Node2D = enemy_scene.get_node("AlertMark")
+	check(alert_mark.get_node_or_null("Rim") is Polygon2D
+			and alert_mark.get_node_or_null("Core") is Polygon2D
+			and alert_mark.get_node_or_null("Glyph") is Label,
+			"la alerta usa un emblema pixel-art con glifo tipográfico")
+	enemy_scene.free()
+
+func test_alert_burst() -> void:
+	_suite = "Alerta del enemigo"
+	var player := Node2D.new()
+	var enemy := load("res://scenes/actors/exploration_enemy.tscn").instantiate() as Enemy
+	get_root().add_child(player)
+	get_root().add_child(enemy)
+	await process_frame
+	enemy.setup(1, player, Vector2.ZERO, "rata")
+	enemy.alert()
+	var glyph: Label = enemy.alert_mark.get_node("Glyph")
+	check(enemy.alert_mark.visible
+			and is_equal_approx(glyph.offset_left, -glyph.offset_right)
+			and is_equal_approx(glyph.offset_top, -glyph.offset_bottom),
+			"el signo de alerta aparece centrado dentro del estallido")
+	var alert_tween := enemy._alert_tween
+	await alert_tween.finished
+	check(not enemy.alert_mark.visible,
+			"el estallido de alerta se desvanece en lugar de quedarse como estrella")
+	enemy.free()
+	player.free()
+
+func test_boss_standoff() -> void:
+	_suite = "Encuentro del jefe"
+	var player := Node2D.new()
+	var boss := load("res://scenes/actors/exploration_enemy.tscn").instantiate() as Enemy
+	get_root().add_child(player)
+	get_root().add_child(boss)
+	boss.setup(GameConfig.ROOM_COUNT, player, Vector2.ZERO, "jefe")
+	player.global_position = Vector2(100.0, 0.0)
+	boss.begin_boss_standoff()
+	check(boss.active and boss.state == Enemy.State.BOSS_STANDOFF
+			and is_equal_approx(boss.sprite.rotation, PI / 2.0),
+			"el jefe se queda en guardia y encara al jugador al entrar")
+	boss._physics_process(1.0 / 60.0)
+	check(boss.state == Enemy.State.BOSS_STANDOFF,
+			"el jefe no inicia el combate mientras el jugador está lejos")
+	player.global_position = Vector2(Enemy.BOSS_ENGAGE_RADIUS, 0.0)
+	boss._physics_process(1.0 / 60.0)
+	check(boss.state == Enemy.State.CHASE,
+			"el jefe inicia el combate al acercarse el jugador")
+	boss.free()
+	player.free()
+
 func test_boss_enemy() -> void:
 	_suite = "Enemigo jefe"
 	var boss_stats := EnemyTypes.get_stats("jefe")
@@ -67,19 +155,24 @@ func test_boss_enemy() -> void:
 			stronger_than_all = false
 	check(stronger_than_all, "el jefe supera en vida y ataque a todos los enemigos")
 
+	var combatant := Combat.create_enemy_combatant("jefe", 0)
+	check(combatant.display_name == "Jefe 1" and combatant.max_hp == boss_stats["hp"]
+			and combatant.attack == boss_stats["attack"]
+			and is_equal_approx(combatant.speed, boss_stats["speed"])
+			and combatant.hits == boss_stats["hits"],
+			"el combate crea el participante con las estadísticas del jefe")
+
 	var frames := boss_stats["sprite_frames"] as SpriteFrames
 	check(frames != null, "el sprite bossBase carga sus frames")
 	if frames == null:
 		return
 	var first_frame := frames.get_frame_texture("idle", 0) as AtlasTexture
-	check(first_frame != null and first_frame.atlas.resource_path.ends_with("boss/bossBase.png"),
-			"las animaciones del jefe reutilizan bossBase.png")
-	for animation in [
-		"idle", "idle_down", "idle_up", "idle_left", "idle_right",
-		"move_down", "move_up", "move_left", "move_right", "attack",
-	]:
-		check(frames.has_animation(animation) and frames.get_frame_count(animation) > 0,
-				"el jefe incluye la animación %s" % animation)
+	check(first_frame != null and first_frame.atlas.resource_path.ends_with("boss/bossBase.png")
+			and frames.get_frame_count("idle") == 1
+			and first_frame.region.position.x == 224.0,
+			"la animación idle usa el único cuadro visible de bossBase")
+	check(frames.get_animation_names().size() == 1 and frames.has_animation("idle"),
+			"no se anuncian animaciones direccionales o de ataque sin sprites propios")
 
 func _print_summary() -> void:
 	print("")

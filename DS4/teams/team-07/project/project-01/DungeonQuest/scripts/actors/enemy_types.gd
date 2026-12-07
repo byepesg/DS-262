@@ -1,6 +1,8 @@
 class_name EnemyTypes
 
 const ENEMY_SPRITES := "res://assets/sprites/characters/enemies/"
+# bossBase.png has one populated cel, in the last slot of its eight-cell strip.
+const BOSS_IDLE_FRAME := 7
 
 const TYPES := {
 	"Serpiente":{"name": "Serpiente", "hp": 45, "attack": 7,  "speed": 9.0,  "hits": 2},
@@ -131,24 +133,18 @@ static func _build_boss_frames() -> SpriteFrames:
 	if frame_count <= 0:
 		push_warning("La tira de sprites del jefe no contiene frames: %s" % path)
 		return null
+	if frame_count <= BOSS_IDLE_FRAME:
+		push_warning("La tira del jefe no contiene el cuadro idle esperado: %s" % path)
+		return null
 	var frames := _new_sprite_frames()
-	var strips := [
-		["idle", 6.0],
-		["idle_down", 4.0],
-		["idle_up", 4.0],
-		["idle_left", 4.0],
-		["idle_right", 4.0],
-		["move_down", 12.0],
-		["move_up", 12.0],
-		["move_left", 12.0],
-		["move_right", 12.0],
-		["attack", 24.0],
-	]
-	for strip in strips:
-		if not _add_strip(frames, strip[0], path, frame_count, strip[1],
-				strip[0] != "attack"):
-			push_warning("No se pudo cargar la animación del jefe: %s" % strip[0])
-	return frames if frames.has_animation("idle") else null
+	frames.add_animation("idle")
+	frames.set_animation_speed("idle", 1.0)
+	frames.set_animation_loop("idle", true)
+	var frame := AtlasTexture.new()
+	frame.atlas = texture
+	frame.region = Rect2(BOSS_IDLE_FRAME * frame_size, 0, frame_size, frame_size)
+	frames.add_frame("idle", frame)
+	return frames
 
 static func _add_strip(frames: SpriteFrames, animation_name: StringName, path: String,
 		frame_count: int, speed: float, loops: bool = true) -> bool:

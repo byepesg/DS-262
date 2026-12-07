@@ -112,12 +112,7 @@ func start(player_hp: int, foe_types: Array, unlocked: Array = []) -> void:
 			PLAYER_STATS["attack"], PLAYER_STATS["speed"], true)
 	player.hp = player_hp
 	for i in foe_types.size():
-		var s: Dictionary = EnemyTypes.get_stats(foe_types[i])
-		var foe := Combatant.new("%s %d" % [s["name"], i + 1], s["hp"],
-				s["attack"], s["speed"], false)
-		foe.hits = int(s["hits"])
-		foe.set_meta("sprite_frames", s["sprite_frames"])
-		foes.append(foe)
+		foes.append(create_enemy_combatant(str(foe_types[i]), i))
 		
 	# Solo los poderes desbloqueados en el árbol de habilidades entran al trie
 	for id in unlocked:
@@ -133,6 +128,14 @@ func start(player_hp: int, foe_types: Array, unlocked: Array = []) -> void:
 
 	_log("¡Combate! %d enemigo(s)." % foes.size())
 	_next_turn()
+
+static func create_enemy_combatant(enemy_type: String, index: int) -> Combatant:
+	var stats := EnemyTypes.get_stats(enemy_type)
+	var foe := Combatant.new("%s %d" % [stats["name"], index + 1], stats["hp"],
+			stats["attack"], stats["speed"], false)
+	foe.hits = int(stats["hits"])
+	foe.set_meta("sprite_frames", stats["sprite_frames"])
+	return foe
 
 # ---------- Interfaz: se conecta a los nodos de la escena ----------
 

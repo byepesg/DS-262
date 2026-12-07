@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://cvre6unvwalmv" path="res://scripts/actors/enemy.gd" id="1_enemy"]
 [ext_resource type="Script" uid="uid://bi3hxvu3cxhda" path="res://scripts/actors/vision_cone.gd" id="2_vision"]
 [ext_resource type="SpriteFrames" uid="uid://cr0uvue3txsdq" path="res://assets/sprites/characters/enemies/placeholder_frames.tres" id="3_frames"]
+[ext_resource type="FontFile" uid="uid://bge3cdwhwx1l6" path="res://assets/fonts/alagard.ttf" id="4_alert_font"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_body"]
 radius = 6.0
@@ -34,10 +35,35 @@ collision_mask = 2
 [node name="ContactShape" type="CollisionShape2D" parent="ContactArea" unique_id=562250235]
 shape = SubResource("CircleShape2D_contact")
 
-[node name="AlertMark" type="Label" parent="." unique_id=678350514]
+[node name="AlertMark" type="Node2D" parent="." unique_id=678350514]
 visible = false
-offset_left = -3.0
-offset_top = -27.0
-offset_right = 7.0
-offset_bottom = -13.0
+position = Vector2(0, -28)
+z_index = 2
+
+[node name="Shadow" type="Polygon2D" parent="AlertMark"]
+position = Vector2(0, 2)
+color = Color(0.055, 0.047, 0.078, 1)
+polygon = PackedVector2Array(0, -12, 4, -8, 9, -9, 8, -4, 12, 0, 8, 4, 9, 9, 4, 8, 0, 12, -4, 8, -9, 9, -8, 4, -12, 0, -8, -4, -9, -9, -4, -8)
+
+[node name="Rim" type="Polygon2D" parent="AlertMark"]
+color = Color(0.91, 0.68, 0.29, 1)
+polygon = PackedVector2Array(0, -10, 3, -7, 7, -8, 6, -3, 10, 0, 6, 3, 7, 8, 3, 7, 0, 10, -3, 7, -7, 8, -6, 3, -10, 0, -6, -3, -7, -8, -3, -7)
+
+[node name="Core" type="Polygon2D" parent="AlertMark"]
+color = Color(0.32, 0.09, 0.12, 1)
+polygon = PackedVector2Array(0, -7, 2, -5, 5, -6, 4, -2, 7, 0, 4, 2, 5, 6, 2, 5, 0, 7, -2, 5, -5, 6, -4, 2, -7, 0, -4, -2, -5, -6, -2, -5)
+
+[node name="Glyph" type="Label" parent="AlertMark"]
+offset_left = -10.0
+offset_top = -12.0
+offset_right = 10.0
+offset_bottom = 12.0
+theme_override_colors/font_color = Color(1, 0.84, 0.52, 1)
+theme_override_colors/font_shadow_color = Color(0.055, 0.047, 0.078, 1)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_fonts/font = ExtResource("4_alert_font")
+theme_override_font_sizes/font_size = 16
 text = "!"
+horizontal_alignment = 1
+vertical_alignment = 1

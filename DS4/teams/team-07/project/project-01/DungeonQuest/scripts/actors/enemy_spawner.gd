@@ -23,16 +23,15 @@ func _init(world: Node2D, rooms: Dictionary, graph: DungeonGraph,
 	_player = player
 	_on_caught = on_caught
 
-# Coloca enemigos en salas intermedias alejadas de la entrada
+# Coloca enemigos en salas intermedias y al jefe en la sala de victoria.
 func spawn() -> void:
 	await _world.get_tree().physics_frame
-	var exit_neighbors: Array = _graph.get_neighbors(GameConfig.ROOM_COUNT)
-	if exit_neighbors.is_empty():
+	var boss_room_id := get_boss_room_id(_graph)
+	if boss_room_id < 0:
 		push_error("La sala de salida no tiene una sala anterior para colocar al jefe.")
 		return
-	var boss_room_id: int = int(exit_neighbors[0])
 
-	for id in range(2, GameConfig.ROOM_COUNT):
+	for id in range(2, GameConfig.ROOM_COUNT + 1):
 		var dist: int = _graph.bfs_path(1, id).size() - 1
 		var is_boss_room: bool = id == boss_room_id
 		if not is_boss_room:
@@ -47,6 +46,9 @@ func spawn() -> void:
 			if _is_spawn_point_clear(room, marker, candidates):
 				candidates.append(marker)
 		if candidates.is_empty():
+			if is_boss_room:
+				push_error("La sala de victoria no tiene un punto despejado para el jefe.")
+				return
 			push_warning("La sala %d no tiene puntos de aparición despejados; se omite." % id)
 			continue
 
@@ -66,6 +68,19 @@ func spawn() -> void:
 			if not _spawn_enemy(id, marker, EnemyTypes.pick_for_distance(dist, _rng)):
 				return
 	print("Enemigos: ", enemies.size())
+
+static func get_boss_room_id(graph: DungeonGraph) -> int:
+	for neighbor in graph.get_neighbors(GameConfig.ROOM_COUNT):
+		var room_id := int(neighbor)
+		if room_id >= 2 and room_id < GameConfig.ROOM_COUNT:
+			return GameConfig.ROOM_COUNT
+	return -1
+
+func boss_in_room(room_id: int) -> Enemy:
+	for enemy in enemies:
+		if enemy.room_id == room_id and enemy.type == "jefe":
+			return enemy
+	return null
 
 func _spawn_enemy(room_id: int, marker: Marker2D, enemy_type: String) -> bool:
 	var enemy := ENEMY_SCENE.instantiate() as Enemy

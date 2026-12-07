@@ -147,6 +147,10 @@ func _on_door_door_crossed(from_room: int, to_room: int, door: Node2D) -> void:
 	if transitioning:
 		return
 	if door.is_exit:
+		var boss := spawner.boss_in_room(current_room)
+		if boss != null:
+			_on_enemy_caught(boss)
+			return
 		_win(door)
 		return
 	var audio := get_node_or_null("/root/AudioManager")
@@ -199,6 +203,9 @@ func _on_door_door_crossed(from_room: int, to_room: int, door: Node2D) -> void:
 	await reveal.finished
 	await fx.open_transition(0.16, 0.006)
 	spawner.set_room_active(to_room, true)
+	var boss := spawner.boss_in_room(to_room)
+	if boss != null:
+		boss.begin_boss_standoff()
 	player.can_move = true
 	transitioning = false
 
