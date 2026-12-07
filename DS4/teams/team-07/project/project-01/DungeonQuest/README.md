@@ -153,6 +153,14 @@ El combate es por turnos; el orden se determina según la velocidad de cada comb
 
 La variedad de enemigos posibles aumenta con la distancia de la sala desde la entrada: rata y búho pueden aparecer desde el inicio; serpiente se agrega a partir de una distancia de 2.
 
+## Audio
+
+El proyecto incluye `AudioManager` como autoload central. Administra música, efectos de interfaz, combate, puertas, enemigos y habilidades mediante buses de `Music`, `SFX` y `UI`.
+
+Los archivos temporales están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
+
+Las transiciones entre escenas incluyen `scene_transition.wav`; al entrar o salir del combate se utiliza `combat_transition.wav`. El botón de inicio y otras acciones principales reproducen `ui_confirm.wav`.
+
 ## HUD
 
 Durante la exploración, el HUD muestra el nombre del jugador, su vida y sus puntos de habilidad. El minimapa permite orientarse por la mazmorra. En combate se muestran la vida de los combatientes, los puntos de acción (PA), el orden de turnos, los mensajes del combate y los indicadores de combo y parry.

@@ -271,9 +271,15 @@ func _on_node_pressed(node: SkillNode) -> void:
 		info_label.text = "Desbloqueaste %s." % node.display_name
 		_refresh()
 		_animate_unlock(node)
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.play_sfx("skill_unlock", -6.0)
 	else:
 		info_label.text = tree.why_not(node)
 		_refresh()
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.play_sfx("skill_locked", -10.0)
 
 func _animate_unlock(node: SkillNode) -> void:
 	var button: Button = buttons[node]

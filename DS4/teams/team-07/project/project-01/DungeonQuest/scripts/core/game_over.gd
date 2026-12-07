@@ -3,6 +3,9 @@ extends Control
 func _ready() -> void:
 	$MenuButton.pressed.connect(_on_play_pressed)
 	$ExitButton.pressed.connect(_on_quit_pressed)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_music("defeat", 0.8, -12.0)
 
 func _on_play_pressed() -> void:
 	var cargador = load("res://scenes/game/scene_controller.tscn").instantiate()

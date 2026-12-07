@@ -3,6 +3,9 @@ extends Control
 func _ready() -> void:
 	$ExitButton.pressed.connect(_on_quit_pressed)	
 	$MenuButton.pressed.connect(_on_menu_pressed)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_music("victory", 0.8, -12.0)
 
 
 func _on_quit_pressed() -> void:

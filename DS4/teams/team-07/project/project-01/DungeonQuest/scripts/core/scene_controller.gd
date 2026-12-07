@@ -7,6 +7,9 @@ var fade_transition: bool = false
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	$FadeLayer.layer = 200   # por encima de cualquier pantalla (SkillScreen usa 70)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("scene_transition", -10.0)
 	var was_paused := get_tree().paused
 	get_tree().paused = true
 
@@ -17,10 +20,10 @@ func _ready() -> void:
 	var fade_cover: ColorRect
 	if fade_transition:
 		fade_cover = _create_fade_cover(viewport_size)
-		await _tween_fade_cover(fade_cover, 1.0, 0.95)
+		await _tween_fade_cover(fade_cover, 1.0, 1.05)
 	elif animate_from_current:
 		strips = _create_strips(viewport_size, true)
-		await _close_strips(strips, 0.42, 0.02)
+		await _close_strips(strips, 0.50, 0.022)
 	else:
 		cover = _create_transition_cover(viewport_size)
 		await get_tree().process_frame
@@ -31,15 +34,15 @@ func _ready() -> void:
 	if fade_transition:
 		if is_instance_valid(previous_scene):
 			previous_scene.queue_free()
-		await _tween_fade_cover(fade_cover, 0.0, 0.95)
+		await _tween_fade_cover(fade_cover, 0.0, 1.05)
 	elif animate_from_current:
 		if is_instance_valid(previous_scene):
 			previous_scene.queue_free()
-		await _open_strips(strips, viewport_size, 0.52, 0.016)
+		await _open_strips(strips, viewport_size, 0.62, 0.018)
 	else:
 		strips = _create_strips(viewport_size, false)
 		cover.queue_free()
-		await _open_strips(strips, viewport_size, 0.82, 0.024)
+		await _open_strips(strips, viewport_size, 0.92, 0.026)
 	get_tree().paused = was_paused
 	queue_free()
 

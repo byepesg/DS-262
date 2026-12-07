@@ -22,6 +22,9 @@ var transitioning: bool = false
 var player_hp: int = Combat.PLAYER_STATS["max_hp"]
 
 func _ready() -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_music("exploration")
 	fx = ScreenFX.new()
 	add_child(fx)
 
@@ -85,13 +88,19 @@ func _on_enemy_caught(enemy: Enemy) -> void:
 	if transitioning:
 		return
 	transitioning = true
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.stop_music(0.35)
+		audio.play_sfx("enemy_alert", -4.0)
+		audio.play_music("combat", 0.25, -10.0)
+		audio.play_sfx("combat_transition", -8.0)
 	player.can_move = false
 	player.velocity = Vector2.ZERO
 
 	var group := spawner.group_of(enemy.room_id)
 	spawner.freeze_all()
 
-	await fx.close_transition(0.4, 0.024, 0.18)
+	await fx.close_transition(0.52, 0.026, 0.22)
 	get_tree().paused = true
 	var combat: Combat = COMBAT_SCENE.instantiate()
 	add_child(combat)
@@ -100,20 +109,24 @@ func _on_enemy_caught(enemy: Enemy) -> void:
 	for e in group:
 		types.append(e.type)
 	combat.start(player_hp, types, skills.unlocked_powers())
-	await fx.open_transition(0.38, 0.02, 0.18)
+	await fx.open_transition(0.50, 0.022, 0.22)
 
 func _on_combat_finished(player_won: bool, hp_left: int, group: Array,
 		combat: Combat) -> void:
 	player_hp = hp_left
 	hud.set_hp(player_hp)
 	if player_won:
-		await fx.close_transition()
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.play_sfx("combat_victory", -4.0)
+			audio.play_music("exploration", 0.8, -12.0)
+		await fx.close_transition(0.52, 0.026, 0.22)
 		combat.queue_free()
 		spawner.remove_group(group)
 		get_tree().paused = false
 		skills.add_points(group.size())
 		hud.set_points(skills.points)
-		await fx.open_transition()
+		await fx.open_transition(0.50, 0.022, 0.22)
 		player.can_move = true
 		transitioning = false
 		fx.toast("+%d punto(s) de habilidad  (K: árbol de habilidades)" % group.size())
@@ -122,6 +135,10 @@ func _on_combat_finished(player_won: bool, hp_left: int, group: Array,
 
 func _game_over() -> void:
 	get_tree().paused = false
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("combat_defeat", -3.0)
+		audio.play_music("defeat", 0.5, -12.0)
 	_transition_to_scene("res://scenes/ui/screens/game_over.tscn", true)
 
 # ---------- Cruce de puertas ----------
@@ -132,6 +149,9 @@ func _on_door_door_crossed(from_room: int, to_room: int, door: Node2D) -> void:
 	if door.is_exit:
 		_win(door)
 		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("door_open", -8.0)
 	if not graph.are_neighbors(from_room, to_room):
 		print("Conexión inválida: ", from_room, " -> ", to_room)
 		return

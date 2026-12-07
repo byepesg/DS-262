@@ -7,6 +7,9 @@ func _ready() -> void:
 	_setup_button_motion($StartButton)
 	_setup_button_motion($SkillsButton)
 	_setup_button_motion($ExitButton)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_music("menu")
 
 func _setup_button_motion(button: TextureButton) -> void:
 	button.pivot_offset = button.size / 2.0
@@ -15,6 +18,9 @@ func _setup_button_motion(button: TextureButton) -> void:
 		if button.disabled:
 			return
 		_animate_button(button, Vector2(1.045, 1.045))
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.play_sfx("ui_hover", -16.0)
 	)
 	button.mouse_exited.connect(func():
 		_animate_button(button, Vector2.ONE)
@@ -32,12 +38,18 @@ func _animate_button(button: TextureButton, target: Vector2) -> void:
 			.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 func _on_play_pressed() -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("ui_confirm", -8.0)
 	var cargador = load("res://scenes/game/scene_controller.tscn").instantiate()
 	cargador.proxima_escena = "res://scenes/game/dungeon.tscn"
 	cargador.animate_from_current = true
 	get_tree().root.add_child(cargador)
 	
 func _on_skill_pressed() -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("ui_confirm", -8.0)
 	var cargador = load("res://scenes/game/scene_controller.tscn").instantiate()
 	cargador.proxima_escena = "res://scenes/ui/screens/skill_tree.tscn"
 	cargador.animate_from_current = true
