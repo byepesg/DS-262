@@ -23,23 +23,18 @@ signal finished(player_won: bool, player_hp: int)
 const FOE_VIEW := preload("res://scenes/actors/combatant_view.tscn")
 const COMBO_ARROW_SCRIPT := preload("res://scripts/combat/combo_arrows.gd")
 
-const PLAYER_STATS := {"name": "Jugador", "max_hp": 60, "attack": 10, "speed": 10.0}
+const PLAYER_STATS := GameConfig.PLAYER_STATS
 
 const PREVIEW_TURNS := 6
 const STEP_DELAY := 0.7
 
 # Puntos de acción
-const START_AP := 2
-const MAX_AP := 6
+const START_AP := GameConfig.START_AP
+const MAX_AP := GameConfig.MAX_AP
 
 # Poderes: secuencia de flechas, costo, tipo y valor
-const POWERS := {
-	"corte": {"name": "Corte", "seq": ["down", "right"], "cost": 2, "kind": "single", "value": 16, "effect": "physical"},
-	"llamarada": {"name": "Llamarada", "seq": ["up", "up", "right"], "cost": 3, "kind": "all", "value": 14, "effect": "fire"},
-	"sanacion": {"name": "Sanación", "seq": ["down", "down", "up"], "cost": 3, "kind": "heal", "value": 20, "effect": "healing"},
-	"tormenta": {"name": "Tormenta", "seq": ["left", "right", "left", "right"], "cost": 4, "kind": "single", "value": 30, "effect": "lightning"},
-}
-const KEY_TIME_LIMIT := 2.0      # segundos máximos entre teclas del combo
+const POWERS := GameConfig.COMBAT_POWERS
+const KEY_TIME_LIMIT := GameConfig.COMBO_KEY_TIME_LIMIT
 const ARROWS := {"up": "↑", "down": "↓", "left": "←", "right": "→"}
 const KEY_MAP := {KEY_UP: "up", KEY_DOWN: "down", KEY_LEFT: "left", KEY_RIGHT: "right"}
 const IMPACT_FONT := preload("res://assets/fonts/alagard.ttf")
@@ -47,11 +42,11 @@ const COMBO_BREAK_COLOR := Color("ff657b")
 
 # Parry
 const PARRY_KEY := KEY_SPACE
-const STRIKE_START := 0.9        # segundos hasta el primer golpe
-const STRIKE_GAP := 0.8          # separación entre golpes
-const PERFECT_WINDOW := 0.12
-const GOOD_WINDOW := 0.25
-const PARRY_COUNTER := 4         # daño al atacante con un parry perfecto
+const STRIKE_START := GameConfig.STRIKE_START
+const STRIKE_GAP := GameConfig.STRIKE_GAP
+const PERFECT_WINDOW := GameConfig.PARRY_PERFECT_WINDOW
+const GOOD_WINDOW := GameConfig.PARRY_GOOD_WINDOW
+const PARRY_COUNTER := GameConfig.PARRY_COUNTER_DAMAGE
 const END_DELAY := 0.6
 const MENU_FONT := preload("res://assets/fonts/modern_dos_8x16.ttf")
 const BREAK_LOSES_TURN := true   # true: equivocarte de flecha también cuesta el turno
@@ -135,6 +130,7 @@ static func create_enemy_combatant(enemy_type: String, index: int) -> Combatant:
 			stats["attack"], stats["speed"], false)
 	foe.hits = int(stats["hits"])
 	foe.set_meta("sprite_frames", stats["sprite_frames"])
+	foe.set_meta("enemy_type", enemy_type)
 	return foe
 
 # ---------- Interfaz: se conecta a los nodos de la escena ----------
@@ -357,6 +353,9 @@ func _on_power_pressed() -> void:
 	if over:
 		return
 	_set_actions(false)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("ui_confirm", -8.0)
 	combo_mode = true
 	combo_time = 0.0
 	trie_node = trie.root
@@ -376,6 +375,9 @@ func _close_combo_panel() -> void:
 # Cancelar no gasta el turno
 func _cancel_combo(reason: String) -> void:
 	_close_combo_panel()
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("ui_cancel", -10.0)
 	_log(reason)
 	_set_actions(true)
 
@@ -554,10 +556,12 @@ func _enemy_attack(foe: Combatant) -> void:
 	foe_rows[foe]["view"].play_attack()
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
-		var name_lower := foe.display_name.to_lower()
-		if name_lower.contains("serp"):
+		var enemy_type := str(foe.get_meta("enemy_type", ""))
+		if enemy_type == "jefe":
+			audio.play_sfx("boss_attack", -4.0)
+		elif enemy_type == "Serpiente":
 			audio.play_sfx("enemy_attack_snake", -5.0)
-		elif name_lower.contains("rata"):
+		elif enemy_type == "rata":
 			audio.play_sfx("enemy_attack_rat", -5.0)
 		else:
 			audio.play_sfx("enemy_attack_owl", -5.0)
@@ -691,6 +695,9 @@ func _setup_button_motion(button: BaseButton) -> void:
 	button.mouse_entered.connect(func():
 		if button.disabled:
 			return
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.play_sfx("ui_hover", -16.0)
 		_animate_button(button, Vector2(1.055, 1.055))
 	)
 	button.mouse_exited.connect(func():
@@ -748,6 +755,13 @@ func _damage_foe(foe: Combatant, amount: int, effect: StringName = &"physical") 
 	if not foe.is_alive() or amount <= 0:
 		return
 	foe.take_damage(amount)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		if str(foe.get_meta("enemy_type", "")) == "jefe":
+			audio.play_sfx("boss_defeat" if not foe.is_alive() else "boss_hurt",
+					-5.0, randf_range(0.96, 1.04))
+		else:
+			audio.play_sfx("enemy_hurt", -8.0, randf_range(0.94, 1.06))
 	var view: FoeView = foe_rows[foe]["view"]
 	view.play_damage(amount, effect, not foe.is_alive())
 

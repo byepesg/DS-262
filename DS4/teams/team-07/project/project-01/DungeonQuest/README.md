@@ -116,6 +116,12 @@ Dungeon Quest es un videojuego 2D de exploración y combate. Cada partida genera
 
 Creado para el curso de Estructuras de Datos, el proyecto aplica grafos, búsqueda BFS, Union-Find, colas, montículos y árboles de prefijos. El [roadmap y las ideas pendientes](docs/README.md) describen el estado de desarrollo y la preparación de las entregas académicas.
 
+## Ajustar el balance del juego
+
+Los parámetros editables están centralizados en `scripts/core/game_config.gd`. Ahí puedes cambiar el número de salas, la probabilidad y cantidad de enemigos por sala, la distancia mínima entre encuentros, la velocidad de movimiento, las estadísticas del jugador y los enemigos, los puntos de acción, el tiempo de combo, las ventanas de parry, los poderes y los puntos ganados al vencer. La generación de la mazmorra valida esos valores y muestra un error si encuentra una combinación inválida; el mapa requiere al menos tres salas.
+
+El tamaño y la separación de las salas también aparecen en `GameConfig`, pero las escenas de habitación están diseñadas para el tamaño actual de 480 × 270. Si modificas esas dimensiones, actualiza también las escenas y su distribución visual.
+
 ## Funcionalidades
 
 - Mazmorra procedural de ocho salas, con entrada, salida y conexiones validadas mediante un grafo.

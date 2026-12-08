@@ -19,7 +19,9 @@ El sprite actual del jefe solo aporta una tira `idle`; no se crean alias falsos
 para direcciones, movimiento o ataque. En combate, el golpe se representa con
 los tweens visuales hasta que se agreguen hojas de sprites dedicadas. La alerta
 del enemigo aparece como un estallido breve con el signo centrado y desaparece
-al terminar la animación.
+al terminar la animación. La suite también verifica que el efecto de daño de
+enemigo esté registrado y cargue correctamente, y que las pisadas del jugador
+solo se disparen al caminar sobre cuadros de contacto.
 
 ## Benchmark de estructuras
 

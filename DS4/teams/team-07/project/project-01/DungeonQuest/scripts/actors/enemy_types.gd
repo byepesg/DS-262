@@ -4,12 +4,7 @@ const ENEMY_SPRITES := "res://assets/sprites/characters/enemies/"
 # bossBase.png has one populated cel, in the last slot of its eight-cell strip.
 const BOSS_IDLE_FRAME := 7
 
-const TYPES := {
-	"Serpiente":{"name": "Serpiente", "hp": 45, "attack": 7,  "speed": 9.0,  "hits": 2},
-	"rata":     {"name": "Rata",      "hp": 20, "attack": 5,  "speed": 14.0, "hits": 3},
-	"buho":     {"name": "Buho",      "hp": 70, "attack": 10, "speed": 5.0,  "hits": 1},
-	"jefe":     {"name": "Jefe",      "hp": 180, "attack": 18, "speed": 6.0, "hits": 2},
-}
+const TYPES := GameConfig.ENEMY_STATS
 
 static var _frames_cache: Dictionary = {}
 

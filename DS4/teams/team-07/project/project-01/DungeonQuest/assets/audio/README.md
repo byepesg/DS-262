@@ -1,6 +1,6 @@
 # Audio de DungeonQuest
 
-Todos los archivos actuales son marcadores silenciosos de **44.1 kHz, PCM 16-bit, mono**. Reemplázalos manteniendo el mismo nombre y la implementación seguirá encontrándolos automáticamente.
+Los efectos deben conservar sus rutas y nombres para que el juego los encuentre. Los archivos que todavía sean marcadores silenciosos usan **44.1 kHz, PCM 16-bit, mono**; reemplázalos manteniendo el mismo nombre.
 
 ## Instrucciones generales
 
@@ -61,6 +61,11 @@ Todos los archivos actuales son marcadores silenciosos de **44.1 kHz, PCM 16-bit
 | `sfx/enemies/enemy_attack_rat.wav` | 0.35–0.60 s | −5 dB | Chillido rápido o mordida rasposa |
 | `sfx/enemies/enemy_attack_snake.wav` | 0.50–0.80 s | −5 dB | Siseo corto y ataque reptil |
 | `sfx/enemies/enemy_attack_owl.wav` | 0.55–0.90 s | −5 dB | Aleteo breve y graznido grave |
+| `sfx/enemies/enemy_hurt.wav` | 0.15–0.35 s | −8 dB | Impacto breve al recibir daño |
+| `sfx/enemies/boss_entrance.wav` | 0.70–1.00 s | −6 dB | Golpe grave y ceremonial al entrar el jefe en guardia |
+| `sfx/enemies/boss_attack.wav` | 0.40–0.65 s | −4 dB | Ataque pesado y reconocible del jefe |
+| `sfx/enemies/boss_hurt.wav` | 0.25–0.45 s | −5 dB | Impacto contundente al herir al jefe |
+| `sfx/enemies/boss_defeat.wav` | 0.90–1.20 s | −5 dB | Caída o remate distintivo al derrotar al jefe |
 
 ## Combate
 
@@ -86,3 +91,8 @@ Todos los archivos actuales son marcadores silenciosos de **44.1 kHz, PCM 16-bit
 2. Reemplaza únicamente el marcador vacío con el mismo nombre.
 3. Ejecuta Godot en modo headless y vuelve a importar.
 4. Si cambias de `.wav` a `.ogg`, actualiza también `audio_manager.gd` y el catálogo de rutas.
+
+## Comentarios de escucha
+
+- El sonido de clic/confirmación (`sfx/ui/ui_confirm.wav`) no convence y necesita revisión.
+- El sonido de ataque del jugador (`sfx/player/player_attack.wav`) tampoco convence y necesita revisión.

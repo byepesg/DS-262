@@ -13,11 +13,12 @@ signal caught(enemy: Enemy)
 
 enum State { IDLE, CHASE, BOSS_STANDOFF }
 
-@export var sight_radius: float = 110.0
-@export_range(10.0, 360.0, 1.0) var vision_angle_degrees: float = 90.0
-@export var chase_speed: float = 40.0     # el jugador va a 50: se puede huir
+@export var sight_radius: float = GameConfig.ENEMY_SIGHT_RADIUS
+@export_range(10.0, 360.0, 1.0) var vision_angle_degrees: float = \
+		GameConfig.ENEMY_VISION_ANGLE_DEGREES
+@export var chase_speed: float = GameConfig.ENEMY_CHASE_SPEED
 
-const BOSS_ENGAGE_RADIUS := 56.0
+const BOSS_ENGAGE_RADIUS := GameConfig.BOSS_ENGAGE_RADIUS
 # Capas de colisión
 const LAYER_ENEMY := 16        # capa 5: el jugador no choca con enemigos
 const MASK_WALLS := 1          # capa 1: paredes del TileMap
@@ -90,6 +91,9 @@ func begin_boss_standoff() -> void:
 	velocity = Vector2.ZERO
 	_reset_alert_burst()
 	vision_cone.visible = false
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("boss_entrance", -6.0)
 	_turn_boss_toward_target(0.0)
 	_play_animation("idle")
 

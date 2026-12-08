@@ -3,12 +3,15 @@ extends CharacterBody2D
 
 @onready var animated_sprite: AnimatedSprite2D = $AnimatedSprite
 
-var speed = 75.0
+const WALK_CONTACT_FRAMES := [0, 2]
+
+var speed: float = GameConfig.PLAYER_MOVE_SPEED
 var last_direction = "down"
 var can_move: bool = true
 
 func _ready() -> void:
 	print("Player layer = ", collision_layer, " mask = ", collision_mask)
+	animated_sprite.frame_changed.connect(_on_walk_frame_changed)
 
 func _physics_process(_delta: float) -> void:
 	if not can_move:
@@ -40,3 +43,16 @@ func play_walk(dir: Vector2) -> void:
 	else:
 		last_direction = 'down' if dir.y > 0 else 'up'
 	update_animation('move')
+
+func _on_walk_frame_changed() -> void:
+	if not should_play_step(animated_sprite.animation, animated_sprite.frame,
+			can_move and not get_real_velocity().is_zero_approx()):
+		return
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("player_step", -10.0, randf_range(0.98, 1.02))
+
+static func should_play_step(animation_name: StringName, frame: int,
+		is_moving: bool) -> bool:
+	return is_moving and String(animation_name).begins_with("move_") \
+			and frame in WALK_CONTACT_FRAMES

@@ -2,8 +2,8 @@ class_name EnemySpawner
 extends RefCounted
 
 const ENEMY_SCENE := preload("res://scenes/actors/exploration_enemy.tscn")
-const SPAWN_CLEARANCE := 8.0
-const MIN_SPAWN_SEPARATION := 24.0
+const SPAWN_CLEARANCE := GameConfig.ENEMY_SPAWN_CLEARANCE
+const MIN_SPAWN_SEPARATION := GameConfig.ENEMY_MIN_SEPARATION
 const SPAWN_BLOCKERS := Enemy.MASK_WALLS | Enemy.MASK_DOORS | Enemy.MASK_PLAYER | Enemy.LAYER_ENEMY
 
 var enemies: Array = []
@@ -58,7 +58,8 @@ func spawn() -> void:
 				return
 			continue
 
-		var requested_count: int = 1 + _rng.randi() % 2
+		var requested_count := _rng.randi_range(
+				GameConfig.ENEMY_MIN_PER_ROOM, GameConfig.ENEMY_MAX_PER_ROOM)
 		var count: int = mini(requested_count, candidates.size())
 		if count < requested_count:
 			push_warning("La sala %d solo tiene %d punto(s) válido(s); se reduce el grupo." % [id, count])

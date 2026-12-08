@@ -112,7 +112,7 @@ func _ready() -> void:
 	_layout(tree.root, 0)
 	_normalize_positions()
 	_build_nodes()
-	center_button.pressed.connect(_center_view)
+	center_button.pressed.connect(_on_center_button_pressed)
 	close_button.pressed.connect(_close)
 	_refresh()
 	# El tamaño del área se conoce un fotograma después
@@ -191,10 +191,24 @@ func _build_nodes() -> void:
 
 func _setup_button_motion(button: BaseButton) -> void:
 	button.pivot_offset = button.size / 2.0
-	button.mouse_entered.connect(_animate_button.bind(button, Vector2(1.06, 1.06)))
+	button.mouse_entered.connect(func():
+		if button.disabled:
+			return
+		_play_ui_sound("ui_hover", -16.0)
+		_animate_button(button, Vector2(1.06, 1.06))
+	)
 	button.mouse_exited.connect(_animate_button.bind(button, Vector2.ONE))
 	button.button_down.connect(_animate_button.bind(button, Vector2(0.96, 0.96)))
 	button.button_up.connect(_animate_button.bind(button, Vector2.ONE))
+
+func _play_ui_sound(effect: String, volume_db: float) -> void:
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx(effect, volume_db)
+
+func _on_center_button_pressed() -> void:
+	_play_ui_sound("ui_confirm", -8.0)
+	_center_view()
 
 func _animate_button(button: BaseButton, target: Vector2) -> void:
 	var tween := create_tween()
@@ -253,6 +267,7 @@ func _reveal_nodes() -> void:
 func _on_node_hover(node: SkillNode) -> void:
 	_hovered = node
 	_show_info(node)
+	_play_ui_sound("ui_hover", -16.0)
 
 func _on_node_unhover() -> void:
 	_hovered = null
@@ -412,6 +427,7 @@ func _close() -> void:
 	if _closing:
 		return
 	_closing = true
+	_play_ui_sound("ui_cancel", -10.0)
 	set_process_input(false)
 	close_button.disabled = true
 	center_button.disabled = true

@@ -182,8 +182,9 @@ unique_name_in_owner = true
 position = Vector2(83.71875, 130.28127)
 scale = Vector2(4.2851563, 4.2851563)
 sprite_frames = ExtResource("3_dyexf")
-animation = &"idle_right"
+animation = &"move_left"
 autoplay = "idle_right"
+frame_progress = 0.26315755
 
 [node name="FoeSlots" type="Node2D" parent="Stage" unique_id=626929111]
 unique_name_in_owner = true

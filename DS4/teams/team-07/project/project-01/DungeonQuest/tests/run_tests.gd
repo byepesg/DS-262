@@ -37,6 +37,9 @@ func _run_tests() -> void:
 	await test_alert_burst()
 	test_boss_standoff()
 	test_boss_enemy()
+	test_game_config()
+	test_audio_feedback()
+	test_player_step_audio()
 	test_skill_tree()
 	test_skill_tree_persistence()
 	test_integration()
@@ -159,7 +162,8 @@ func test_boss_enemy() -> void:
 	check(combatant.display_name == "Jefe 1" and combatant.max_hp == boss_stats["hp"]
 			and combatant.attack == boss_stats["attack"]
 			and is_equal_approx(combatant.speed, boss_stats["speed"])
-			and combatant.hits == boss_stats["hits"],
+			and combatant.hits == boss_stats["hits"]
+			and combatant.get_meta("enemy_type", "") == "jefe",
 			"el combate crea el participante con las estadísticas del jefe")
 
 	var frames := boss_stats["sprite_frames"] as SpriteFrames
@@ -173,6 +177,54 @@ func test_boss_enemy() -> void:
 			"la animación idle usa el único cuadro visible de bossBase")
 	check(frames.get_animation_names().size() == 1 and frames.has_animation("idle"),
 			"no se anuncian animaciones direccionales o de ataque sin sprites propios")
+
+func test_game_config() -> void:
+	_suite = "Configuración del juego"
+	check(GameConfig.validate(), "los parámetros centrales cumplen sus restricciones")
+	check(EnemyTypes.TYPES == GameConfig.ENEMY_STATS
+			and Combat.PLAYER_STATS == GameConfig.PLAYER_STATS
+			and Combat.POWERS == GameConfig.COMBAT_POWERS,
+			"enemigos y combate consumen los valores de GameConfig")
+	var player := PlayerActor.new()
+	check(is_equal_approx(player.speed, GameConfig.PLAYER_MOVE_SPEED)
+			and is_equal_approx(Enemy.BOSS_ENGAGE_RADIUS, GameConfig.BOSS_ENGAGE_RADIUS),
+			"movimiento del jugador y distancia de activación del jefe son configurables")
+	player.free()
+
+func test_audio_feedback() -> void:
+	_suite = "Audio"
+	const ENEMY_HURT_PATH := "res://assets/audio/sfx/enemies/enemy_hurt.wav"
+	check(AudioManager.SFX_PATHS.get("enemy_hurt", "") == ENEMY_HURT_PATH,
+			"el gestor registra el efecto de daño de enemigo")
+	var enemy_hurt := load(ENEMY_HURT_PATH) as AudioStreamWAV
+	check(enemy_hurt != null and enemy_hurt.get_length() > 0.0,
+			"el efecto de daño de enemigo carga como recurso reproducible")
+	var boss_sounds := {
+		"boss_entrance": 0.90,
+		"boss_attack": 0.55,
+		"boss_hurt": 0.30,
+		"boss_defeat": 1.10,
+	}
+	for sound_name in boss_sounds:
+		var sound_path: String = AudioManager.SFX_PATHS.get(sound_name, "")
+		if sound_path.is_empty():
+			check(false, "%s está registrado y carga con su duración de placeholder" % sound_name)
+			continue
+		var sound := load(sound_path) as AudioStreamWAV
+		check(sound != null and is_equal_approx(sound.get_length(), boss_sounds[sound_name]),
+				"%s está registrado y carga con su duración de placeholder" % sound_name)
+
+func test_player_step_audio() -> void:
+	_suite = "Audio"
+	check(PlayerActor.should_play_step(&"move_down", 0, true)
+			and PlayerActor.should_play_step(&"move_right", 2, true),
+			"los cuadros de contacto al caminar generan pisadas")
+	check(not PlayerActor.should_play_step(&"move_left", 1, true)
+			and not PlayerActor.should_play_step(&"idle_down", 0, true)
+			and not PlayerActor.should_play_step(&"move_up", 0, false),
+			"no se generan pisadas en cuadros intermedios, quieto o bloqueado")
+	check(AudioManager.SFX_PATHS.has("player_step"),
+			"el gestor registra el efecto de pisada del jugador")
 
 func _print_summary() -> void:
 	print("")

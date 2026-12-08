@@ -9,7 +9,7 @@ enum View { FRONT, BACK, LEFT, RIGHT }   # mismo orden que en door.gd
 		queue_redraw()
 
 # Tamaño total de tus salas en píxeles (AJÚSTALO)
-const ROOM_SIZE := Vector2(480, 270)
+const ROOM_SIZE := GameConfig.ROOM_SIZE
 
 @export_tool_button("Vista automática") var _auto = auto_view
 
