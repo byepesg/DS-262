@@ -116,6 +116,12 @@ Dungeon Quest es un videojuego 2D de exploración y combate. Cada partida genera
 
 Creado para el curso de Estructuras de Datos, el proyecto aplica grafos, búsqueda BFS, Union-Find, colas, montículos y árboles de prefijos. El [roadmap y las ideas pendientes](docs/README.md) describen el estado de desarrollo y la preparación de las entregas académicas.
 
+## Ajustar el balance del juego
+
+Los parámetros editables están centralizados en `scripts/core/game_config.gd`. Ahí puedes cambiar el número de salas, la probabilidad y cantidad de enemigos por sala, la distancia mínima entre encuentros, la velocidad de movimiento, las estadísticas del jugador y los enemigos, los puntos de acción, el tiempo de combo, las ventanas de parry, los poderes y los puntos ganados al vencer. La generación de la mazmorra valida esos valores y muestra un error si encuentra una combinación inválida; el mapa requiere al menos tres salas.
+
+El tamaño y la separación de las salas también aparecen en `GameConfig`, pero las escenas de habitación están diseñadas para el tamaño actual de 480 × 270. Si modificas esas dimensiones, actualiza también las escenas y su distribución visual.
+
 ## Funcionalidades
 
 - Mazmorra procedural de ocho salas, con entrada, salida y conexiones validadas mediante un grafo.
@@ -152,6 +158,14 @@ El combate es por turnos; el orden se determina según la velocidad de cada comb
 | Búho | 70 | 10 | 5 | 1 |
 
 La variedad de enemigos posibles aumenta con la distancia de la sala desde la entrada: rata y búho pueden aparecer desde el inicio; serpiente se agrega a partir de una distancia de 2.
+
+## Audio
+
+El proyecto incluye `AudioManager` como autoload central. Administra música, efectos de interfaz, combate, puertas, enemigos y habilidades mediante buses de `Music`, `SFX` y `UI`.
+
+Los archivos temporales están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
+
+Las transiciones entre escenas incluyen `scene_transition.wav`; al entrar o salir del combate se utiliza `combat_transition.wav`. El botón de inicio y otras acciones principales reproducen `ui_confirm.wav`.
 
 ## HUD
 

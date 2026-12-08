@@ -14,6 +14,11 @@ tile_set = ExtResource("1_k1h60")
 [node name="DoorSlots" parent="." unique_id=1664934376 instance=ExtResource("2_265ir")]
 disabled_slots = Array[int]([0, 2, 3, 4, 5, 7, 8, 9])
 
+[node name="EnemySpawnPoints" type="Node2D" parent="." unique_id=1264839175]
+
+[node name="Boss" type="Marker2D" parent="EnemySpawnPoints" unique_id=1264839176]
+position = Vector2(240, 135)
+
 [node name="helper" type="TileMapLayer" parent="." unique_id=258618609]
 z_index = 4
 tile_map_data = PackedByteArray("AAANABAAAQABAAAAAAAOABAAAQABAAAAAAAPABAAAQABAAAAAAA=")

@@ -6,16 +6,19 @@ extends CharacterBody2D
 # Comportamiento:
 #   IDLE  -> quieto; si ve al jugador, alerta a TODOS los enemigos de su sala.
 #   CHASE -> persigue al jugador hasta tocarlo (señal caught).
+#   BOSS_STANDOFF -> observa al jugador y espera a que se acerque.
 # Solo actúa mientras el jugador está en su sala (active = true).
 
 signal caught(enemy: Enemy)
 
-enum State { IDLE, CHASE }
+enum State { IDLE, CHASE, BOSS_STANDOFF }
 
-@export var sight_radius: float = 110.0
-@export_range(10.0, 360.0, 1.0) var vision_angle_degrees: float = 90.0
-@export var chase_speed: float = 40.0     # el jugador va a 50: se puede huir
+@export var sight_radius: float = GameConfig.ENEMY_SIGHT_RADIUS
+@export_range(10.0, 360.0, 1.0) var vision_angle_degrees: float = \
+		GameConfig.ENEMY_VISION_ANGLE_DEGREES
+@export var chase_speed: float = GameConfig.ENEMY_CHASE_SPEED
 
+const BOSS_ENGAGE_RADIUS := GameConfig.BOSS_ENGAGE_RADIUS
 # Capas de colisión
 const LAYER_ENEMY := 16        # capa 5: el jugador no choca con enemigos
 const MASK_WALLS := 1          # capa 1: paredes del TileMap
@@ -34,10 +37,11 @@ var facing_direction: Vector2 = Vector2.RIGHT
 var _spawn_direction: Vector2 = Vector2.RIGHT
 
 @onready var sprite: AnimatedSprite2D = $AnimatedSprite
-@onready var alert_mark: Label = $AlertMark
+@onready var alert_mark: Node2D = $AlertMark
 @onready var vision_cone: VisionCone = $VisionCone
 
 var type: String = "buho"
+var _alert_tween: Tween
 
 func _ready() -> void:
 	collision_layer = LAYER_ENEMY
@@ -79,18 +83,33 @@ func set_active(value: bool) -> void:
 	if not value:
 		reset()
 
+func begin_boss_standoff() -> void:
+	if type != "jefe":
+		return
+	active = true
+	state = State.BOSS_STANDOFF
+	velocity = Vector2.ZERO
+	_reset_alert_burst()
+	vision_cone.visible = false
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("boss_entrance", -6.0)
+	_turn_boss_toward_target(0.0)
+	_play_animation("idle")
+
 func reset() -> void:
 	state = State.IDLE
 	velocity = Vector2.ZERO
 	global_position = home
 	facing_direction = _spawn_direction
 	sprite.modulate = Color.WHITE
-	alert_mark.visible = false
+	sprite.rotation = 0.0
+	_reset_alert_burst()
 	vision_cone.visible = true
 	vision_cone.configure(sight_radius, vision_angle_degrees, facing_direction)
 	_play_animation("idle")
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if not active or target == null:
 		return
 	match state:
@@ -105,6 +124,27 @@ func _physics_process(_delta: float) -> void:
 			_play_animation("move")
 			velocity = dir * chase_speed
 			move_and_slide()
+		State.BOSS_STANDOFF:
+			_turn_boss_toward_target(delta)
+			_play_animation("idle")
+			if should_engage_boss(global_position.distance_to(target.global_position)):
+				state = State.CHASE
+				caught.emit(self)
+
+static func should_engage_boss(distance: float) -> bool:
+	return distance <= BOSS_ENGAGE_RADIUS
+
+func _turn_boss_toward_target(delta: float) -> void:
+	if target == null:
+		return
+	var direction := target.global_position - global_position
+	if direction.is_zero_approx():
+		return
+	facing_direction = direction.normalized()
+	# El arte base del jefe mira hacia arriba; rota solo el sprite para encararlo.
+	var desired_rotation := facing_direction.angle() - Vector2.UP.angle()
+	sprite.rotation = desired_rotation if delta <= 0.0 else lerp_angle(
+			sprite.rotation, desired_rotation, minf(delta * 8.0, 1.0))
 
 # Visión: dentro del cono y sin pared o puerta en medio
 func _can_see_player() -> bool:
@@ -124,13 +164,38 @@ func alert() -> void:
 	if state == State.CHASE:
 		return
 	state = State.CHASE
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("enemy_alert", -8.0)
 	if target != null:
 		var direction := target.global_position - global_position
 		if not direction.is_zero_approx():
 			facing_direction = direction.normalized()
 	vision_cone.visible = false
+	_reset_alert_burst()
 	alert_mark.visible = true
+	alert_mark.scale = Vector2(0.55, 0.55)
+	_alert_tween = create_tween()
+	_alert_tween.tween_property(alert_mark, "scale", Vector2(1.18, 1.18), 0.1) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	_alert_tween.parallel().tween_property(alert_mark, "modulate:a", 0.0, 0.16) \
+			.set_delay(0.04).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_alert_tween.tween_callback(_finish_alert_burst)
 	_play_animation("move")
+
+func _reset_alert_burst() -> void:
+	if _alert_tween != null and _alert_tween.is_running():
+		_alert_tween.kill()
+	_alert_tween = null
+	alert_mark.visible = false
+	alert_mark.scale = Vector2.ONE
+	alert_mark.modulate = Color.WHITE
+
+func _finish_alert_burst() -> void:
+	alert_mark.visible = false
+	alert_mark.scale = Vector2.ONE
+	alert_mark.modulate = Color.WHITE
+	_alert_tween = null
 
 func _on_body_entered(body: Node2D) -> void:
 	if active and body.is_in_group("player"):

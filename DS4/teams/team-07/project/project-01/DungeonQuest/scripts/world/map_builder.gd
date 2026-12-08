@@ -29,6 +29,8 @@ func _init(p_graph: DungeonGraph, p_rng: RandomNumberGenerator) -> void:
 
 # Busca una semilla válida y deja el rng sembrado con ella
 func generate() -> bool:
+	if not GameConfig.validate():
+		return false
 	rng.randomize()
 	var seed_value: int = rng.randi()
 	var entry_view := _entry_link_view()

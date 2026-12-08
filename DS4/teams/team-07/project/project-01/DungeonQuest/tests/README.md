@@ -1,5 +1,28 @@
 # Pruebas y benchmarks de DungeonQuest
 
+## Pruebas funcionales
+
+Desde la raíz del repositorio, ejecuta:
+
+```powershell
+godot --headless --path "DS4\teams\team-07\project\project-01\DungeonQuest" --script "res://tests/run_tests.gd"
+```
+
+El comando termina con código distinto de cero si falla una verificación y
+actualiza `tests/results.md`. La suite comprueba también que el jefe se genere
+en la sala de victoria, que tenga un punto de aparición despejado y que sus
+estadísticas se usen al crear su participante de combate. Al entrar en esa
+sala el jefe permanece en el centro y mira al jugador; el combate comienza al
+acercarse o intentar salir, y la victoria se habilita al derrotarlo. El sprite
+actual del jefe tiene un único cuadro visible, por lo que su pose es estática.
+El sprite actual del jefe solo aporta una tira `idle`; no se crean alias falsos
+para direcciones, movimiento o ataque. En combate, el golpe se representa con
+los tweens visuales hasta que se agreguen hojas de sprites dedicadas. La alerta
+del enemigo aparece como un estallido breve con el signo centrado y desaparece
+al terminar la animación. La suite también verifica que el efecto de daño de
+enemigo esté registrado y cargue correctamente, y que las pisadas del jugador
+solo se disparen al caminar sobre cuadros de contacto.
+
 ## Benchmark de estructuras
 
 El benchmark es una herramienta independiente: se ejecuta por separado del
