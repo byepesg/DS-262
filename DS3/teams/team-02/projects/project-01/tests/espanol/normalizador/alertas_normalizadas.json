@@ -1,0 +1,482 @@
+[
+ {
+  "i": 0,
+  "consulta": "Se detectó en correo interno una imagen PNG con datos embebidos."
+ },
+ {
+  "i": 1,
+  "consulta": "El sensor de correo marcó un PNG de 4,2 MB enviado desde un remitente externo; al analizarlo se encontró un ZIP oculto en los metadatos. El usuario rcontreras abrió el adjunto y explorer.exe generó un archivo temporal."
+ },
+ {
+  "i": 2,
+  "consulta": "Se accedió al registro de credenciales locales desde un proceso no firmado."
+ },
+ {
+  "i": 3,
+  "consulta": "En SRV-FIN-02, rundll32.exe lanzado por wscript.exe leyó la clave de políticas de seguridad local; el usuario svc_backup no tenía sesión interactiva y el EDR registró un handle a lsass.exe con permisos 0x1010. El hash del binario no coincidía con el catálogo interno."
+ },
+ {
+  "i": 4,
+  "consulta": "Se aceptó una sesión entrante de escritorio remoto desde un equipo de inventario no autorizado."
+ },
+ {
+  "i": 5,
+  "consulta": "PC-VENTAS-14 aceptó una sesión de escritorio remoto; el servicio tvnserver.exe corría como LocalSystem. El usuario jmedina no había solicitado soporte y el firewall mostró una regla temporal creada minutos antes."
+ },
+ {
+  "i": 6,
+  "consulta": "Se detectó un script de arranque con cadenas codificadas en base64 y variables aleatorias."
+ },
+ {
+  "i": 7,
+  "consulta": "El EDR detectó powershell.exe iniciado por outlook.exe con FromBase64String y variables de una sola letra; el script se escribió en upd.ps1 y se ejecutó con salida hacia una IP externa."
+ },
+ {
+  "i": 8,
+  "consulta": "Se detectó un documento PDF con una carga útil incrustada en un flujo de imagen."
+ },
+ {
+  "i": 9,
+  "consulta": "PC-DIR-01 descargó un PDF de un proveedor interno que contenía dos flujos de imagen de tamaño anómalo; el visor generó mshta.exe. El hash del PDF se correlacionó con una conexión posterior a un servidor interno."
+ },
+ {
+  "i": 10,
+  "consulta": "Una extensión de navegador recopilaba la huella del equipo y la enviaba fuera."
+ },
+ {
+  "i": 11,
+  "consulta": "En PC-RRHH-09, chrome.exe cargó una extensión no listada que consultó canvas, userAgent y fuentes del sistema, y luego envió un JSON a un collector externo. El usuario indicó que instaló una herramienta de productividad desde una tienda no corporativa."
+ },
+ {
+  "i": 12,
+  "consulta": "Se añadió un elemento de inicio en la carpeta de arranque del usuario."
+ },
+ {
+  "i": 13,
+  "consulta": "El agente registró la creación de sync.lnk en la carpeta Startup del usuario; el acceso directo apuntaba a sync.exe en Descargas públicas y el proceso padre fue explorer.exe."
+ },
+ {
+  "i": 14,
+  "consulta": "Un proceso Linux se adjuntó a un servicio de monitoreo en producción."
+ },
+ {
+  "i": 15,
+  "consulta": "En SRV-LIN-04, gdb lanzado por devops se adjuntó a nginx y auditd registró llamadas de depuración y lectura de memoria. gdb no estaba en la lista de herramientas aprobadas para esa ventana de cambio."
+ },
+ {
+  "i": 16,
+  "consulta": "Una macro de Word lanzó un intérprete de scripts desde un adjunto externo."
+ },
+ {
+  "i": 17,
+  "consulta": "En PC-LEGAL-11, winword.exe abrió un .docm y generó wscript.exe con inv.vbs; el script creó una conexión a un servidor interno. El usuario indicó que el archivo llegó por correo de un cliente no habitual."
+ },
+ {
+  "i": 18,
+  "consulta": "Se registró un inicio de sesión exitoso con una cuenta de servicio fuera de horario."
+ },
+ {
+  "i": 19,
+  "consulta": "El proveedor de identidad registró autenticación de svc_pagos con MFA y un user-agent no visto antes; veinte minutos después el mismo token se usó desde otra IP sin cambio de contraseña."
+ },
+ {
+  "i": 20,
+  "consulta": "Una cuenta de dominio inició sesión en una estación no asignada."
+ },
+ {
+  "i": 21,
+  "consulta": "El controlador de dominio registró un inicio de sesión tipo 3 de CORP/jtorres en PC-FIN-22; la cuenta es de nómina, el equipo no estaba en su inventario y la sesión usó NTLM en lugar de Kerberos."
+ },
+ {
+  "i": 22,
+  "consulta": "Se observó una conexión saliente encadenada por un equipo interno hacia un destino externo."
+ },
+ {
+  "i": 23,
+  "consulta": "SRV-APP-03 se conectó a un proxy interno y desde allí se vio tráfico hacia un destino externo; el proceso padre fue node.exe y el flujo duró 47 minutos con 380 MB, sin coincidencia con la línea base."
+ },
+ {
+  "i": 24,
+  "consulta": "El tráfico interno atravesó dos saltos antes de salir a Internet."
+ },
+ {
+  "i": 25,
+  "consulta": "El sensor vio a PC-CONTA-18 conectarse a un proxy interno que reenvió a otro proxy y luego a un destino externo; el proceso asociado fue curl.exe, no presente en la línea base."
+ },
+ {
+  "i": 26,
+  "consulta": "Se registraron múltiples fallos de autenticación desde un servidor de aplicaciones."
+ },
+ {
+  "i": 27,
+  "consulta": "En SRV-AUTH-02, hashcat lanzado por adminlab consumió 98% de CPU mientras se veían miles de intentos fallidos contra cuentas del dominio. El binario se ejecutó desde Downloads y no tenía firma corporativa."
+ },
+ {
+  "i": 28,
+  "consulta": "Se produjo una ráfaga de inicios de sesión fallidos con usuarios distintos desde una misma IP."
+ },
+ {
+  "i": 29,
+  "consulta": "El portal de proveedores registró 2.300 intentos fallidos con 450 usuarios diferentes y user-agent python-requests; después dos cuentas válidas iniciaron sesión y el WAF no mostró bloqueo previo."
+ },
+ {
+  "i": 30,
+  "consulta": "Una regla de correo oculta movía mensajes de facturación a una carpeta temporal."
+ },
+ {
+  "i": 31,
+  "consulta": "El tenant mostró una regla creada por jruiz que mueve mensajes con asunto Factura a RSS Subscriptions y los marca como leídos; se creó desde acceso web y no aparece en la consola local del usuario."
+ },
+ {
+  "i": 32,
+  "consulta": "Un proceso decodificó un archivo base64 y escribió un ejecutable en temp."
+ },
+ {
+  "i": 33,
+  "consulta": "En PC-COMPRAS-06, powershell.exe iniciado por excel.exe decodificó un bloque base64 y escribió upd.exe en Temp; el archivo se ejecutó 12 segundos después y consultó un servidor interno."
+ },
+ {
+  "i": 34,
+  "consulta": "Una aplicación ofimática intentó autenticarse contra un recurso UNC externo."
+ },
+ {
+  "i": 35,
+  "consulta": "PC-GERENCIA-02 abrió un documento con un enlace a un recurso UNC externo; winword.exe generó una autenticación SMB saliente con la cuenta del usuario. El dominio no pertenece a la organización y el recurso no respondió."
+ },
+ {
+  "i": 36,
+  "consulta": "Un trabajo de transferencia creó una descarga persistente hacia un dominio no aprobado."
+ },
+ {
+  "i": 37,
+  "consulta": "El EDR de SRV-UPD-01 detectó una consola administrativa creando el trabajo WindowsUpdateCache con origen http y destino cache.dat; el proceso padre fue cmd.exe y el trabajo quedó transitorio tras reiniciar el servicio."
+ },
+ {
+  "i": 38,
+  "consulta": "Un documento PDF abrió un proceso hijo anómalo en una estación de usuario."
+ },
+ {
+  "i": 39,
+  "consulta": "PC-DISENO-04 abrió un PDF desde correo externo y AcroRd32.exe generó cmd.exe seguido de una conexión a un servidor interno. El PDF contenía JavaScript incrustado y el usuario cerró la ventana tras la alerta."
+ },
+ {
+  "i": 40,
+  "consulta": "Se hicieron consultas masivas a un repositorio interno de documentación desde una cuenta de soporte."
+ },
+ {
+  "i": 41,
+  "consulta": "La API de wiki interna registró 1.850 descargas de páginas de arquitectura por smendoza en 17 minutos; el token era de una aplicación de soporte y el volumen fue 40 veces mayor que el promedio diario."
+ },
+ {
+  "i": 42,
+  "consulta": "Un proceso firmado inyectó una DLL en un navegador desde la línea de comandos."
+ },
+ {
+  "i": 43,
+  "consulta": "En PC-CLIENTE-08, un binario firmado de Microsoft iniciado por cmd.exe inyectó una DLL en msedge.exe usando lib.dll en Public; la DLL no tenía firma válida y el EDR bloqueó la carga antes de la conexión."
+ },
+ {
+  "i": 44,
+  "consulta": "Un cliente de soporte no aprobado inició sesión hacia un equipo financiero."
+ },
+ {
+  "i": 45,
+  "consulta": "PC-FIN-14 ejecutó AnyDesk.exe desde Downloads y estableció conexión a un destino externo; el usuario dijo que un supuesto proveedor le pidió soporte, la herramienta no está permitida y el ID de sesión no coincide con el inventario."
+ },
+ {
+  "i": 46,
+  "consulta": "Se abrió un túnel desde un entorno de desarrollo hacia un servicio externo no registrado."
+ },
+ {
+  "i": 47,
+  "consulta": "En PC-DEV-21, code.exe iniciado por dparra abrió un túnel a un destino externo usando una extensión de desarrollo remoto; el flujo persistió 3 horas y no había justificación de cambio."
+ },
+ {
+  "i": 48,
+  "consulta": "El motor de transformación XML ejecutó un script desde un archivo descargado."
+ },
+ {
+  "i": 49,
+  "consulta": "msxsl.exe iniciado por cmd.exe en SRV-REPORT-01 procesó plantilla.xml y generó una conexión a un servidor interno; la hoja se había descargado minutos antes desde un recurso compartido y contenía instrucciones de script."
+ },
+ {
+  "i": 50,
+  "consulta": "Un binario solo se ejecutaba si detectaba un dominio y nombre de equipo concretos."
+ },
+ {
+  "i": 51,
+  "consulta": "El EDR de PC-ING-07 bloqueó un ejecutable que consultó nombre de equipo, dominio y MAC antes de iniciar; en otros equipos el mismo hash no tuvo actividad y en este coincidían tres valores usados como condición."
+ },
+ {
+  "i": 52,
+  "consulta": "Se eliminaron instantáneas de volumen desde una consola administrativa."
+ },
+ {
+  "i": 53,
+  "consulta": "En SRV-BACKUP-02, vssadmin.exe ejecutado por adminbackup lanzó delete shadows /all /quiet y eliminó 14 instantáneas en 40 segundos; diez minutos antes se había deshabilitado el servicio de copias por política local."
+ },
+ {
+  "i": 54,
+  "consulta": "El consumo de memoria agotó un servicio web en producción."
+ },
+ {
+  "i": 55,
+  "consulta": "SRV-WEB-05 mostró 98% de memoria usada y nginx dejó de responder; php-fpm había abierto 12.000 conexiones y la cola creció a 8.500 solicitudes en cinco minutos."
+ },
+ {
+  "i": 56,
+  "consulta": "Se hizo una consulta extendida de software instalado desde un script administrativo."
+ },
+ {
+  "i": 57,
+  "consulta": "En PC-ADMIN-12, powershell.exe iniciado por un usuario helpdesk consultó Win32_Product y el registro de desinstalación; el script recorrió 180 equipos en 2 minutos y generó inventario.csv. La cuenta tenía permisos de inventario."
+ },
+ {
+  "i": 58,
+  "consulta": "Se enumeraron servicios cloud desde una credencial de aplicación."
+ },
+ {
+  "i": 59,
+  "consulta": "CloudTrail mostró 38 llamadas de listado a servicios de cómputo, almacenamiento y bases de datos desde svc-automation en cuatro minutos; el token tenía permisos de solo lectura y no había ventana de cambio."
+ },
+ {
+  "i": 60,
+  "consulta": "La integridad de firmware detectó modificación del sector de arranque."
+ },
+ {
+  "i": 61,
+  "consulta": "El sensor de integridad de SRV-LEGACY-01 reportó cambio en el MBR y un hash distinto a la línea base tras ejecutar un instalador no firmado desde update.exe; el equipo comenzó a reiniciarse de forma intermitente."
+ },
+ {
+  "i": 62,
+  "consulta": "Un nuevo servicio persistente en macOS apuntaba a un binario en carpeta temporal."
+ },
+ {
+  "i": 63,
+  "consulta": "En MAC-DISENO-03, acostillo creó un plist en la carpeta de arranque que ejecutaba /tmp/.helper con KeepAlive; el archivo se creó desde Terminal y no tiene firma notarizada."
+ },
+ {
+  "i": 64,
+  "consulta": "Una suscripción de eventos creó un consumidor permanente en una estación de usuario."
+ },
+ {
+  "i": 65,
+  "consulta": "En PC-SOPORTE-02, el repositorio de instrumentación mostró el filtro UpdaterFilter y un CommandLineEventConsumer que ejecutaba powershell.exe con upd.ps1; el usuario creador fue amartinez."
+ },
+ {
+  "i": 66,
+  "consulta": "Se registró una biblioteca auxiliar en una utilidad de red desde consola administrativa."
+ },
+ {
+  "i": 67,
+  "consulta": "En SRV-NET-03, netadmin ejecutó una utilidad de red que registró netmon.dll como biblioteca auxiliar; la DLL no tenía firma, el proceso padre fue cmd.exe y dos minutos después se vio una conexión al puerto 53."
+ },
+ {
+  "i": 68,
+  "consulta": "Se registró una nueva DLL de autenticación en la configuración del sistema."
+ },
+ {
+  "i": 69,
+  "consulta": "El EDR de DC-BOG-02 detectó la creación de una clave de proveedores de autenticación con valor auth.dll en Temp; reg.exe fue lanzado por un usuario de servicio y la DLL no estaba firmada."
+ },
+ {
+  "i": 70,
+  "consulta": "Se añadió un permiso especial a un ejecutable Linux por un usuario no root."
+ },
+ {
+  "i": 71,
+  "consulta": "En SRV-LIN-07, deploy cambió permisos de /usr/local/bin/backup a 4755 y auditd registró chmod con modo especial; el binario era de una aplicación interna y no estaba en la línea base."
+ },
+ {
+  "i": 72,
+  "consulta": "Se elevó privilegios sin contraseña desde una sesión de servicio."
+ },
+ {
+  "i": 73,
+  "consulta": "En SRV-LIN-02, appsvc ejecutó systemctl restart nginx mediante una regla NOPASSWD no documentada; la sesión SSH provenía de un host interno."
+ },
+ {
+  "i": 74,
+  "consulta": "Se cambió un permiso de privacidad en macOS desde Terminal."
+ },
+ {
+  "i": 75,
+  "consulta": "En MAC-RRHH-05, lflores ejecutó sqlite3 sobre la base de privacidad del sistema y modificó una entrada para permitir acceso a cámara; el proceso padre fue Terminal y el cambio fue fuera de la ventana de soporte."
+ },
+ {
+  "i": 76,
+  "consulta": "Se consultó el socket de Docker desde un contenedor no privilegiado."
+ },
+ {
+  "i": 77,
+  "consulta": "En k8s-prod-03, el pod payments-api ejecutó curl contra /var/run/docker.sock y listó 42 contenedores; la cuenta de servicio no tenía montado ese socket en la línea base y el proceso hijo fue sh."
+ },
+ {
+  "i": 78,
+  "consulta": "Una aplicación descargada se ejecutó sin validación de firma en macOS."
+ },
+ {
+  "i": 79,
+  "consulta": "En MAC-VENTAS-07, rquintero ejecutó una app descargada de un sitio externo y el sistema mostró un cuadro de confirmación forzado; Factura.app no estaba notarizada y había sido cuarentenada minutos antes."
+ },
+ {
+  "i": 80,
+  "consulta": "Se registró un proveedor de confianza no autorizado para validar binarios."
+ },
+ {
+  "i": 81,
+  "consulta": "En PC-CONTA-09, reg.exe creó un valor en la configuración de proveedores criptográficos apuntando a trust.dll en Public; el archivo no tenía firma y el proceso padre fue un script de instalación ejecutado por jortega."
+ },
+ {
+  "i": 82,
+  "consulta": "Un binario de agente interno fue modificado fuera de la ventana de actualización."
+ },
+ {
+  "i": 83,
+  "consulta": "El control de integridad de SRV-APP-08 detectó que /opt/agent/bin/collector tenía hash distinto al paquete oficial; el archivo se reemplazó minutos antes por ops y el proceso seguía conectado a un servidor interno."
+ },
+ {
+  "i": 84,
+  "consulta": "Se modificó la configuración de autenticación en un servidor de identidad."
+ },
+ {
+  "i": 85,
+  "consulta": "En IDP-01, el archivo de configuración de inicio de sesión se modificó y se reinició el servicio; el cambio añadió un endpoint de validación externo y no coincidía con el repositorio de infraestructura."
+ },
+ {
+  "i": 86,
+  "consulta": "Un objeto COM fue creado por un proceso no habitual en una estación de usuario."
+ },
+ {
+  "i": 87,
+  "consulta": "En PC-ING-02, excel.exe creó un objeto COM WScript.Shell y lanzó powershell.exe oculto; el EDR registró comunicación entre procesos con un manejador anónimo y el usuario no tenía macros habilitadas."
+ },
+ {
+  "i": 88,
+  "consulta": "Una sesión de escritorio remoto existente tomó control de consola en un servidor."
+ },
+ {
+  "i": 89,
+  "consulta": "En SRV-TERM-01, la sesión 12 de jadmin pasó a consola sin nuevo inicio de sesión y coincidió con la ejecución de tscon.exe por un usuario helpdesk."
+ },
+ {
+  "i": 90,
+  "consulta": "Se modificaron datos en tránsito entre una aplicación y la base de datos."
+ },
+ {
+  "i": 91,
+  "consulta": "El sensor de red en SRV-API-06 detectó que una respuesta SQL fue alterada entre la base y la API; el campo monto cambiaba de 1.200 a 12.000 en 18 transacciones y el intermediario fue un script Python no diagramado."
+ },
+ {
+  "i": 92,
+  "consulta": "Se registraron consultas DNS internas largas y con frecuencia anómala."
+ },
+ {
+  "i": 93,
+  "consulta": "En PC-REMOTE-04, el servicio DNS registró 4.800 consultas TXT a subdominios de sync.example.internal en 30 minutos; cada consulta tenía 180 caracteres y el proceso asociado fue dns.exe."
+ },
+ {
+  "i": 94,
+  "consulta": "Una DLL local fue cargada por una aplicación firmada desde una ruta escribible."
+ },
+ {
+  "i": 95,
+  "consulta": "En PC-FIN-09, excel.exe cargó version.dll desde Temp aunque la DLL oficial estaba en System32; el archivo se creó el mismo día y el EDR bloqueó la conexión posterior."
+ },
+ {
+  "i": 96,
+  "consulta": "Se creó una instancia cloud desde una cuenta no usada en producción."
+ },
+ {
+  "i": 97,
+  "consulta": "Azure Activity Log mostró la creación de una VM Standard_D4 en rg-lab desde svc-deploy; no había cambios programados y la VM se detuvo 25 minutos después."
+ },
+ {
+  "i": 98,
+  "consulta": "Se creó una nueva función en la nube con rol de alto privilegio."
+ },
+ {
+  "i": 99,
+  "consulta": "En AWS se creó la función Lambda sync-helper; el rol asociado permitía lectura de S3 y escritura en CloudWatch y el usuario creador no tenía cambios agendados."
+ },
+ {
+  "i": 100,
+  "consulta": "Un registro de nombres interno apuntó a una dirección no corporativa."
+ },
+ {
+  "i": 101,
+  "consulta": "El servidor de nombres autoritativo de corp.example.internal cambió el registro api a una IP no corporativa; la actualización se hizo con una cuenta de servicio, sin ticket, y el TTL se redujo a 60 segundos."
+ },
+ {
+  "i": 102,
+  "consulta": "Se compiló un binario no catalogado en una estación de desarrollo."
+ },
+ {
+  "i": 103,
+  "consulta": "En PC-DEV-15, cboyaca ejecutó gcc y generó svc.exe sin firma; el binario se copió a un recurso compartido, el equipo no tenía compiladores aprobados y la actividad se repitió tres noches."
+ },
+ {
+  "i": 104,
+  "consulta": "Se consultaron modelos externos con datos de clientes en texto."
+ },
+ {
+  "i": 105,
+  "consulta": "El proxy web registró 14 solicitudes desde PC-ANALITICA-03 a api.model-demo.example con nombres y cédulas de clientes; mrojas indicó que probaba un asistente para resumir quejas y no había aprobación de datos."
+ },
+ {
+  "i": 106,
+  "consulta": "Se enumeraron buzones corporativos desde un portal público de proveedores."
+ },
+ {
+  "i": 107,
+  "consulta": "El WAF detectó 620 solicitudes a /api/usuarios con respuestas que incluían correos corporativos; el user-agent era curl/8.1 y la cuenta autenticada era de un proveedor externo."
+ },
+ {
+  "i": 108,
+  "consulta": "Se consultó masivamente un organigrama interno desde una cuenta recién creada."
+ },
+ {
+  "i": 109,
+  "consulta": "El portal de directorio registró 95 búsquedas de cargos y áreas por el usuario temporal jgarcia; la cuenta se creó el día anterior y consultó líderes de finanzas y TI en menos de 10 minutos."
+ },
+ {
+  "i": 110,
+  "consulta": "Se hicieron consultas automatizadas de dominios internos desde la red corporativa."
+ },
+ {
+  "i": 111,
+  "consulta": "El proxy registró 220 consultas desde PC-MKT-06 a un buscador público con términos que incluían subdominios y aplicaciones internas; el proceso fue python.exe y nramirez no tenía tarea de investigación asignada."
+ },
+ {
+  "i": 112,
+  "consulta": "Se descargó configuración de dispositivos de red desde un host de usuario."
+ },
+ {
+  "i": 113,
+  "consulta": "En PC-REDES-02, jvalencia ejecutó un script que descargó 48 archivos de configuración desde un servidor interno; incluían ACL y rutas estáticas y el host no era el servidor de respaldo autorizado."
+ },
+ {
+  "i": 114,
+  "consulta": "Se cargó un binario sospechoso a un repositorio público desde un equipo corporativo."
+ },
+ {
+  "i": 115,
+  "consulta": "GitHub Enterprise registró un push desde PC-DEV-08 a un repositorio privado con svc_update.exe sin historial previo; jlopez borró el repositorio 6 minutos después."
+ },
+ {
+  "i": 116,
+  "consulta": "Se inyectó una secuencia de teclas en una sesión interactiva sin dispositivo físico."
+ },
+ {
+  "i": 117,
+  "consulta": "En PC-CAJA-03, el EDR detectó llamadas de simulación de entrada desde un proceso distinto de explorer.exe y se generaron 42 pulsaciones en 3 segundos; no había teclado USB conectado y la sesión de cajero estaba bloqueada."
+ },
+ {
+  "i": 118,
+  "consulta": "Se deshabilitó el registro de auditoría en una suscripción cloud."
+ },
+ {
+  "i": 119,
+  "consulta": "Azure Monitor mostró que la configuración de diagnóstico de la suscripción prod se cambió a deshabilitada desde svc-ops sin ticket; el flujo de logs hacia el SIEM se interrumpió 18 minutos."
+ }
+]

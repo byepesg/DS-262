@@ -1,0 +1,261 @@
+<!-- @dsCard group="Asistente" height=980 subtitle="Pruébalo de punta a punta: tipo → preguntas → resultado; abajo, los estados" -->
+<div class="ae-root" style="padding:24px;min-height:100%">
+  <form class="ae-wizard" id="wz" aria-label="Consulta asistida" novalidate>
+    <div class="ae-wizard__head">
+      <div class="ae-wizard__curru" id="curru"></div>
+      <div class="ae-viewswitch" role="group" aria-label="Cómo describirlo"><button type="button" aria-pressed="false">Escribir</button><button type="button" aria-pressed="true">Describir con preguntas</button></div>
+      <ol class="ae-steps" id="steps" style="margin-left:auto"><li><span>Tipo</span></li><li><span>Preguntas</span></li><li><span>Resultado</span></li></ol>
+    </div>
+    <div class="ae-scope" role="note"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg><span id="alcance"></span></div>
+    <div id="body" style="display:flex;flex-direction:column;gap:20px"></div>
+  </form>
+  <div style="display:flex;gap:14px;flex-wrap:wrap;margin:28px auto 0;max-width:760px;border-top:1px dashed var(--line);padding-top:12px">
+    <span class="ae-muted" style="font-size:12px">Ver estados:</span>
+    <button type="button" class="ae-link" data-s="cargando">Cargando</button>
+    <button type="button" class="ae-link" data-s="vacio">Sin resultados</button>
+    <button type="button" class="ae-link" data-s="validacion">Validación</button>
+    <button type="button" class="ae-link" data-s="limite">Demasiadas consultas</button>
+    <button type="button" class="ae-link" data-s="red">Sin conexión</button>
+  </div>
+</div>
+<script src="../Curru/curru.js"></script>
+<script>
+(function () {
+  /* ---- Datos de ejemplo: así llegarían del servidor ---- */
+  var FORM = {
+    aviso_alcance: 'Usa esto para algo que viste y que ninguna alerta cubrió. Si ya hay una alerta, ábrela desde la bandeja.',
+    aviso_privacidad: 'Lo que escribas se envía a un servicio externo para calcular la búsqueda. No pegues contraseñas ni datos personales.',
+    tipos: [
+      { id: 'ejecucion', titulo: 'Ejecución', ayuda: 'Un programa, script o comando que se ejecutó', preguntas: [
+        { id: 'so', etiqueta: '¿En qué sistema lo viste?', tipo: 'unica', obligatoria: true, opciones: [['windows','Windows'],['linux','Linux'],['macos','macOS'],['ns','No sé']] },
+        { id: 'padre', etiqueta: '¿Qué lo lanzó?', tipo: 'unica', opciones: [['office','Un documento de Office'],['nav','El navegador'],['tarea','Una tarea programada'],['consola','Alguien en consola'],['ns','No sé']] },
+        { id: 'rasgos', etiqueta: '¿Qué notaste en el comando?', tipo: 'varias', ayuda: 'Marca todas las que apliquen.', opciones: [['cod','Estaba codificado u ofuscado'],['desc','Descargaba algo de internet'],['oculto','Se ejecutó oculto'],['ps','Usaba PowerShell']] },
+        { id: 'cmd', etiqueta: 'Nombre del proceso o una parte del comando', tipo: 'texto', mono: true, placeholder: 'powershell.exe -enc JABzAD0A…', ayuda: 'Sin contraseñas ni datos de personas.' },
+        { id: 'oculta', etiqueta: '¿La ventana se ejecutó oculta?', tipo: 'unica', soloSiguiente: true, opciones: [['si','Sí'],['no','No'],['ns','No sé']] }
+      ] },
+      { id: 'acceso', titulo: 'Acceso', ayuda: 'Inicios de sesión, contraseñas o tokens', preguntas: [] },
+      { id: 'persistencia', titulo: 'Persistencia', ayuda: 'Algo que se instala para volver a arrancar', preguntas: [] },
+      { id: 'privilegios', titulo: 'Privilegios', ayuda: 'Alguien consiguió más permisos', preguntas: [] },
+      { id: 'archivos', titulo: 'Archivos', ayuda: 'Archivos creados, copiados, cifrados o borrados', preguntas: [] },
+      { id: 'red', titulo: 'Red', ayuda: 'Conexiones o tráfico que no esperabas', preguntas: [] },
+      { id: 'defensas', titulo: 'Defensas', ayuda: 'Algo que apagó o esquivó la seguridad', preguntas: [] },
+      { id: 'otro', titulo: 'Otro', ayuda: 'No encaja en lo anterior', preguntas: [] }
+    ]
+  };
+  var RESP = {
+    candidatas: [
+      { id: 'T1059.001', nombre: 'PowerShell', confianza: 'alta', tacticas: ['Execution'], por_que: ['Táctica coincide con tus respuestas', 'Aplica a Windows', 'Coincide con «estaba codificado u ofuscado»'] },
+      { id: 'T1204.002', nombre: 'Malicious File', confianza: 'media', tacticas: ['Execution'], por_que: ['Lanzado desde un documento de Office', 'Aplica a Windows'] },
+      { id: 'T1027', nombre: 'Obfuscated Files or Information', confianza: 'media', tacticas: ['Defense Evasion'], por_que: ['Coincide con «estaba codificado u ofuscado»'] },
+      { id: 'T1105', nombre: 'Ingress Tool Transfer', confianza: 'baja', tacticas: ['Command and Control'], por_que: ['Coincide con «descargaba algo de internet»'] }
+    ],
+    por_tus_respuestas: ['Windows', 'Lo lanzó un documento de Office', 'Codificado u ofuscado'],
+    preguntas_siguientes: [{ id: 'oculta', etiqueta: '¿La ventana se ejecutó oculta?' }, { id: 'red_salida', etiqueta: '¿Hubo una conexión saliente justo después?' }],
+    incidentes_relacionados: [{ id: 83, titulo: 'PowerShell codificado desde Word', riesgo: 83, nivel: 'high', motivo: 'Ya hay un incidente con ese equipo (PC-CONTA-07)' }]
+  };
+  var ICON = { ejecucion: '<path d="M4 17l6-6-6-6"/><path d="M12 19h8"/>', acceso: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="M10 17l5-5-5-5"/><path d="M15 12H3"/>', persistencia: '<path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>', privilegios: '<path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/><path d="M12 15V9"/><path d="M9 12l3-3 3 3"/>', archivos: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/>', red: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/>', defensas: '<path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/><path d="M4 4l16 16"/>', otro: '<circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01"/>' };
+  var LOCK = '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>';
+
+  /* ---- Utilidades: todo con createElement/textContent, sin estilos en línea ---- */
+  function h(tag, attrs, kids) {
+    var el = document.createElement(tag);
+    for (var k in (attrs || {})) { if (k === 'text') el.textContent = attrs[k]; else if (attrs[k] !== false && attrs[k] != null) el.setAttribute(k, attrs[k] === true ? '' : attrs[k]); }
+    (kids || []).forEach(function (c) { if (c) el.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); });
+    return el;
+  }
+  function icon(paths) { var s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); s.innerHTML = paths; return s; }
+  var body = document.getElementById('body'), curru = document.getElementById('curru'), C = window.AEGISCurru;
+  var state = { step: 0, tipo: null, resp: {} };
+  document.getElementById('alcance').textContent = FORM.aviso_alcance;
+  C.render(curru, { state: 'watch', px: 2, idle: false, decorative: true });
+
+  function setStep(n) {
+    state.step = n;
+    [].forEach.call(document.querySelectorAll('#steps li'), function (li, i) {
+      if (i === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+      li.classList.toggle('is-done', i < n);
+    });
+  }
+  function focusTitle() { var t = body.querySelector('.ae-h2'); if (t) t.focus(); }
+  function privacy() { return h('p', { class: 'ae-privacy' }, [icon(LOCK), h('span', { text: FORM.aviso_privacidad })]); }
+  function answered() { var n = 0; for (var k in state.resp) { var v = state.resp[k]; if (Array.isArray(v) ? v.length : (v && String(v).trim())) n++; } return n; }
+
+  /* Paso 1 */
+  function step1() {
+    setStep(0); body.replaceChildren();
+    body.appendChild(h('div', {}, [h('h2', { class: 'ae-h2', tabindex: '-1', text: '¿Qué tipo de comportamiento viste?' }), h('p', { class: 'ae-lead', text: 'Elige el que más se parezca. No necesitas saber ATT&CK: yo hago la traducción.' })]));
+    var fs = h('fieldset', { class: 'ae-types' }, [h('legend', { class: 'ae-sr', text: 'Tipo de comportamiento' })]);
+    FORM.tipos.forEach(function (t) {
+      var input = h('input', { type: 'radio', name: 'tipo', value: t.id, checked: state.tipo === t.id });
+      input.addEventListener('change', function () { state.tipo = t.id; step2(); });
+      fs.appendChild(h('label', { class: 'ae-type' }, [input, h('span', { class: 'ae-type__icon' }, [icon(ICON[t.id] || ICON.otro)]), h('span', { class: 'ae-type__text' }, [h('span', { class: 'ae-type__title', text: t.titulo }), h('span', { class: 'ae-type__help', text: t.ayuda })])]));
+    });
+    body.appendChild(fs);
+    body.appendChild(h('div', { class: 'ae-wizard__foot' }, [privacy()]));
+  }
+
+  /* Una pregunta, del tipo que diga el servidor */
+  function question(q, invalid) {
+    var errId = 'err-' + q.id;
+    if (q.tipo === 'texto') {
+      var inp = h('input', { class: 'ae-input' + (q.mono ? ' ae-input--mono' : ''), id: 'q-' + q.id, type: 'text', placeholder: q.placeholder || '', 'aria-required': q.obligatoria ? 'true' : false });
+      inp.value = state.resp[q.id] || '';
+      inp.addEventListener('input', function () { state.resp[q.id] = inp.value; refresh(); });
+      return h('div', { class: 'ae-q' }, [h('label', { class: 'ae-q__label', for: 'q-' + q.id }, [q.etiqueta, q.obligatoria ? h('span', { class: 'ae-tag', text: 'Obligatoria' }) : null]), inp, q.ayuda ? h('p', { class: 'ae-q__help', text: q.ayuda }) : null]);
+    }
+    var multi = q.tipo === 'varias';
+    var fs = h('fieldset', { class: 'ae-q' + (invalid ? ' is-invalid' : ''), 'aria-required': q.obligatoria ? 'true' : false, 'aria-describedby': invalid ? errId : false }, [h('legend', {}, [q.etiqueta, q.obligatoria ? h('span', { class: 'ae-tag', text: 'Obligatoria' }) : null])]);
+    if (q.ayuda) fs.appendChild(h('p', { class: 'ae-q__help', text: q.ayuda }));
+    var opts = h('div', { class: 'ae-options' });
+    (q.opciones || [['si', 'Sí'], ['no', 'No'], ['ns', 'No sé']]).forEach(function (o) {
+      var cur = state.resp[q.id];
+      var on = multi ? (cur || []).indexOf(o[0]) >= 0 : cur === o[0];
+      var inp = h('input', { type: multi ? 'checkbox' : 'radio', name: q.id, value: o[0], checked: on });
+      inp.addEventListener('change', function () {
+        if (multi) { var a = state.resp[q.id] || []; state.resp[q.id] = inp.checked ? a.concat(o[0]) : a.filter(function (x) { return x !== o[0]; }); }
+        else state.resp[q.id] = o[0];
+        fs.classList.remove('is-invalid'); var e = fs.querySelector('.ae-field-error'); if (e) e.remove();
+        refresh();
+      });
+      opts.appendChild(h('label', { class: 'ae-choice' + (multi ? ' ae-choice--multi' : '') }, [inp, h('span', { text: o[1] })]));
+    });
+    fs.appendChild(opts);
+    if (invalid) fs.appendChild(h('p', { class: 'ae-field-error', id: errId, text: 'Elige una opción para seguir.' }));
+    return fs;
+  }
+
+  /* Paso 2 */
+  var countEl, barEl, sendBtn;
+  function tipoActual() { return FORM.tipos.filter(function (t) { return t.id === state.tipo; })[0]; }
+  function step2(opts) {
+    opts = opts || {};
+    setStep(1); body.replaceChildren();
+    var t = tipoActual(), qs = t.preguntas.filter(function (q) { return !q.soloSiguiente; });
+    if (!qs.length) qs = FORM.tipos[0].preguntas.filter(function (q) { return !q.soloSiguiente; }); /* demo */
+    body.appendChild(h('div', {}, [h('h2', { class: 'ae-h2', tabindex: '-1', text: t.titulo + ': cuéntame lo que viste' }), h('p', { class: 'ae-lead', text: 'Responde lo que sepas. Con una sola respuesta ya puedo buscar; con más, afino.' })]));
+    if (opts.banner) body.appendChild(opts.banner);
+    var list = h('div', { class: 'ae-qlist' });
+    qs.forEach(function (q) { list.appendChild(question(q, opts.invalid && q.obligatoria && !state.resp[q.id])); });
+    body.appendChild(list);
+    barEl = h('div', { class: 'ae-answered__bar', 'aria-hidden': 'true' }); for (var i = 0; i < qs.length; i++) barEl.appendChild(h('i'));
+    countEl = h('span');
+    body.appendChild(h('div', { class: 'ae-answered' }, [barEl, countEl]));
+    var back = h('button', { type: 'button', class: 'ae-link', text: 'Atrás' }); back.addEventListener('click', step1);
+    sendBtn = h('button', { type: 'submit', class: 'ae-btn', text: 'Consultar' });
+    body.appendChild(h('div', { class: 'ae-wizard__foot' }, [privacy(), h('div', { class: 'ae-wizard__actions' }, [back, sendBtn])]));
+    body.dataset.total = qs.length;
+    refresh();
+    if (opts.limit) startCountdown(opts.limit);
+  }
+  function refresh() {
+    if (!countEl) return;
+    var n = answered(), total = +body.dataset.total || 1;
+    [].forEach.call(barEl.children, function (i, k) { i.classList.toggle('is-on', k < n); });
+    countEl.textContent = 'Respondiste ' + n + ' de ' + total + ' · más respuestas, más precisión';
+    if (!sendBtn.dataset.wait) sendBtn.disabled = n === 0;
+  }
+  function startCountdown(secs) {
+    sendBtn.dataset.wait = '1'; sendBtn.disabled = true;
+    (function tick() {
+      sendBtn.textContent = 'Consultar (' + secs + ' s)';
+      var c = body.querySelector('.ae-countdown'); if (c) c.textContent = secs + ' s';
+      if (secs-- <= 0) { delete sendBtn.dataset.wait; sendBtn.textContent = 'Consultar'; refresh(); return; }
+      setTimeout(tick, 1000);
+    })();
+  }
+
+  /* Enviar */
+  document.getElementById('wz').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var t = tipoActual(), falta = t && (t.preguntas.length ? t.preguntas : FORM.tipos[0].preguntas).filter(function (q) { return q.obligatoria && !state.resp[q.id]; });
+    if (falta && falta.length) return showValidation();
+    loading(); setTimeout(function () { result(RESP); }, 1600);
+  });
+
+  function loading() {
+    setStep(2); body.replaceChildren();
+    C.render(curru, { state: 'think', px: 2, decorative: true });
+    body.appendChild(h('div', { 'aria-live': 'polite' }, [h('h2', { class: 'ae-h2', tabindex: '-1', text: 'Buscando técnicas…' }), h('p', { class: 'ae-lead', text: 'Comparo tus respuestas con ATT&CK. Tarda unos segundos.' })]));
+    var l = h('div', { 'aria-busy': 'true', class: 'ae-hits' });
+    for (var i = 0; i < 3; i++) l.appendChild(h('div', { class: 'ae-hit' }, [h('span', { class: 'ae-skel' }), h('span', { class: 'ae-skel' })]));
+    body.appendChild(l);
+  }
+
+  /* Paso 3 */
+  function result(r) {
+    setStep(2); body.replaceChildren();
+    C.render(curru, { state: 'watch', px: 2, idle: false, decorative: true });
+    if (!r.candidatas.length) return empty();
+    C.react(curru, 'feliz');
+    var title = h('h2', { class: 'ae-h2', tabindex: '-1', id: 'resultado', text: 'Encontré ' + r.candidatas.length + ' técnicas que encajan' });
+    body.appendChild(h('div', { 'aria-live': 'polite' }, [title, h('p', { class: 'ae-lead', text: 'De la más probable a la menos. Los nombres vienen de MITRE ATT&CK, en inglés.' })]));
+    var change = h('button', { type: 'button', class: 'ae-link', text: 'Cambiar respuestas' }); change.addEventListener('click', function () { C.render(curru, { state: 'watch', px: 2, idle: false, decorative: true }); step2(); });
+    var ans = h('div', { class: 'ae-answers' }, [h('span', { class: 'ae-h3', text: 'Por tus respuestas:' })]);
+    r.por_tus_respuestas.forEach(function (a) { ans.appendChild(h('span', { class: 'ae-answer', text: a })); });
+    ans.appendChild(change); body.appendChild(ans);
+    var ol = h('ol', { class: 'ae-hits' });
+    r.candidatas.slice(0, 3).forEach(function (c) {
+      var why = h('ul', { class: 'ae-why', 'aria-label': 'Por qué salió' }); c.por_que.forEach(function (w) { why.appendChild(h('li', { text: w })); });
+      var tac = h('div', { class: 'ae-tactics' }); c.tacticas.forEach(function (t) { tac.appendChild(h('span', { class: 'ae-tag', lang: 'en', text: t })); });
+      ol.appendChild(h('li', { class: 'ae-hit' }, [
+        h('div', { class: 'ae-hit__head' }, [h('span', { class: 'ae-hit__id', text: c.id }), h('span', { class: 'ae-hit__name', lang: 'en', text: c.nombre }),
+          h('span', { class: 'ae-conf ae-conf--' + c.confianza }, [h('span', { class: 'ae-conf__bar', 'aria-hidden': 'true' }, [h('i'), h('i'), h('i')]), 'Confianza ' + c.confianza])]),
+        tac, why, h('div', { class: 'ae-hit__actions' }, [h('a', { href: '#', class: 'ae-link ae-link--brand', text: 'Ver en el grafo' }), h('a', { href: '#', class: 'ae-link', text: 'Cómo se mitiga' })])
+      ]));
+    });
+    body.appendChild(ol);
+    if (r.candidatas.length > 3) body.appendChild(h('a', { href: '#', class: 'ae-link', text: 'Ver las ' + r.candidatas.length + ' técnicas' }));
+    if (r.incidentes_relacionados.length) {
+      var ul = h('ul', { class: 'ae-related' });
+      r.incidentes_relacionados.forEach(function (i) {
+        ul.appendChild(h('li', {}, [h('a', { href: '#', class: 'lvl-' + i.nivel }, [h('span', { class: 'ae-related__risk', text: String(i.riesgo) }), h('span', { class: 'ae-related__text' }, [h('span', { class: 'ae-related__title', text: i.titulo }), h('span', { class: 'ae-related__why', text: i.motivo || 'Ya hay un incidente con la misma cuenta, IP o equipo' })]), h('span', { class: 'ae-related__go', text: 'Abrir el ' + i.id })])]));
+      });
+      body.appendChild(h('section', { class: 'ae-qlist' }, [h('h3', { class: 'ae-h3', text: 'Ya hay algo abierto con esto' }), ul]));
+    }
+    if (r.preguntas_siguientes.length) {
+      var all = FORM.tipos.reduce(function (a, t) { return a.concat(t.preguntas); }, []);
+      var f = h('section', { class: 'ae-followup' }, [h('div', {}, [h('h3', { class: 'ae-h3', text: r.preguntas_siguientes.length === 1 ? 'Para afinar, una pregunta más' : 'Para afinar, dos preguntas más' }), h('p', { class: 'ae-q__help', text: 'Si las respondes, vuelvo a buscar con más precisión.' })])]);
+      r.preguntas_siguientes.slice(0, 2).forEach(function (p) {
+        var q = all.filter(function (x) { return x.id === p.id; })[0] || { id: p.id, etiqueta: p.etiqueta, tipo: 'unica' };
+        f.appendChild(question(q));
+      });
+      var again = h('button', { type: 'submit', class: 'ae-btn', text: 'Volver a consultar' });
+      var reset = h('button', { type: 'button', class: 'ae-link', text: 'Empezar de nuevo' }); reset.addEventListener('click', function () { state = { step: 0, tipo: null, resp: {} }; step1(); focusTitle(); });
+      f.appendChild(h('div', { class: 'ae-hit__actions' }, [again, reset, h('a', { href: '#', class: 'ae-link', text: 'Preguntar a AEGIS sobre esto' })]));
+      body.appendChild(f);
+    }
+    title.focus();
+  }
+  function empty() {
+    var more = h('button', { type: 'button', class: 'ae-btn', text: 'Responder más preguntas' }); more.addEventListener('click', function () { step2(); focusTitle(); });
+    var tipo = h('button', { type: 'button', class: 'ae-link', text: 'Cambiar el tipo' }); tipo.addEventListener('click', function () { step1(); focusTitle(); });
+    var box = h('div', { class: 'ae-empty' }, [h('h2', { class: 'ae-h2', tabindex: '-1', text: 'No encontré técnicas que encajen' }), h('span', { class: 'ae-muted', text: 'Prueba a responder más preguntas: con dos o tres respuestas más suelo encontrar algo.' }), h('div', { class: 'ae-hit__actions' }, [more, tipo])]);
+    body.appendChild(box); focusTitle();
+  }
+  function banner(kind, strong, rest, action) {
+    var d = h('div', {}, [h('strong', { text: strong }), ' ' + rest]);
+    if (action) d.appendChild(h('div', { class: 'ae-banner__actions' }, [action]));
+    return h('div', { class: 'ae-banner ae-banner--' + kind, role: kind === 'error' ? 'alert' : 'status' }, [d]);
+  }
+  function showValidation() {
+    step2({ invalid: true, banner: banner('error', 'Falta una respuesta obligatoria.', 'Elige en qué sistema lo viste y vuelve a consultar.') });
+    var first = body.querySelector('.ae-q.is-invalid input'); if (first) first.focus();
+  }
+
+  /* Botones de estados */
+  [].forEach.call(document.querySelectorAll('[data-s]'), function (b) {
+    b.addEventListener('click', function () {
+      if (!state.tipo) state.tipo = 'ejecucion';
+      C.render(curru, { state: 'watch', px: 2, idle: false, decorative: true });
+      var s = b.dataset.s;
+      if (s === 'cargando') loading();
+      if (s === 'vacio') result({ candidatas: [], por_tus_respuestas: [], preguntas_siguientes: [], incidentes_relacionados: [] });
+      if (s === 'validacion') { delete state.resp.so; showValidation(); }
+      if (s === 'limite') { var b2 = banner('warn', 'Hiciste muchas consultas seguidas.', ''); b2.firstChild.appendChild(document.createTextNode('Espera ')); b2.firstChild.appendChild(h('span', { class: 'ae-countdown', text: '30 s' })); b2.firstChild.appendChild(document.createTextNode(' y vuelve a intentarlo; tus respuestas siguen aquí.')); step2({ banner: b2, limit: 30 }); }
+      if (s === 'red') { var retry = h('button', { type: 'button', class: 'ae-link ae-link--brand', text: 'Reintentar' }); retry.addEventListener('click', function () { step2(); }); step2({ banner: banner('error', 'Sin conexión con AEGIS.', 'Tus respuestas siguen aquí. Revisa la red o que la API esté arriba, y vuelve a intentarlo.', retry) }); }
+    });
+  });
+
+  step1();
+})();
+</script>

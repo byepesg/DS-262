@@ -1,0 +1,91 @@
+\section{Pruebas}
+\label{sec:pruebas}
+
+265 pruebas automatizadas con \texttt{pytest} en total (tabla~\ref{tab:pruebas}),
+sin necesitar Modal, Wazuh ni Qdrant/Neo4j levantados para las 255 que no
+dependen de ellos. Las 10 de \texttt{grafo/} sí requieren un Neo4j real
+(Sección~\ref{sec:diseno}).
+
+\begin{table}[t]
+\caption{Pruebas automatizadas por categoría}
+\label{tab:pruebas}
+\centering\footnotesize
+\begin{tabular}{p{0.45\columnwidth}r}
+\toprule
+Archivo / módulo & Pruebas \\
+\midrule
+\texttt{tests/ds/} (las 11 estructuras) & 72 \\
+\quad \texttt{test\_vector\_graph.py} & 14 \\
+\quad \texttt{test\_hashtable\_lru.py} & 13 \\
+\quad \texttt{test\_avl\_trie.py} & 13 \\
+\quad \texttt{test\_heap.py} & 9 \\
+\quad \texttt{test\_linked\_queue\_stack.py} & 8 \\
+\quad \texttt{test\_unionfind.py} & 4 \\
+\texttt{tests/} (resto de la aplicación) & 183 \\
+\quad \texttt{test\_wazuh.py} & 21 \\
+\quad \texttt{test\_intencion.py} & 14 \\
+\quad \texttt{test\_front\_api.py} & 14 \\
+\quad \texttt{test\_similares.py} & 9 \\
+\quad \texttt{test\_incidentes.py} & 8 \\
+\quad \texttt{test\_wazuh\_api.py}, \texttt{test\_analisis.py} & 7 c/u \\
+\quad otros (\texttt{ids}, \texttt{fusion}, \texttt{sparse}, \texttt{redaccion}, \texttt{grafo\_neo4j}, \texttt{expansion}) & 24 \\
+\texttt{grafo/tests/} (carga de ATT\&CK) & 10 \\
+\midrule
+Total & 265 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Unitarias por estructura}, con casos límite explícitos: heap
+vacío y con prioridades repetidas; AVL vacío, con claves duplicadas, y
+borrando un nodo con dos hijos o la raíz; \emph{trie} con tildes y
+podando tras borrar; \texttt{top\_k} con bordes ($k=0$, $k \geq n$);
+cola de prioridad con \texttt{NaN} (debe rechazarlo, no producir un orden
+corrupto); Dijkstra con pesos negativos o cero; DFS sobre una cadena de
+100\,000 nodos para confirmar que no usa recursión.
+
+\textbf{Diferenciales contra una referencia independiente}, con entrada
+aleatoria de semilla fija: \texttt{BinaryHeap} contra \texttt{heapq};
+\texttt{top\_k} contra \texttt{sorted}; \texttt{HashTable} contra
+\texttt{dict}; \texttt{LRUCache} contra \texttt{OrderedDict}; \texttt{AVL.range}
+contra un diccionario ordenado filtrado a mano, para todos los rangos
+abiertos, cerrados y sin límite; \emph{trie} contra un filtro lineal;
+\texttt{Graph.all\_paths} contra una enumeración recursiva de referencia;
+\texttt{dijkstra} contra Bellman--Ford (que sí admite pesos negativos,
+útil para confirmar que ambos coinciden con pesos en cero).
+
+\textbf{Pruebas que verifican a las propias pruebas.} \texttt{AVL} incluye
+\texttt{validate()} (revisa orden BST, alturas, balance y conteo) y
+\texttt{test\_avl\_validate\_detecta\_corrupcion} corrompe el árbol a
+propósito para confirmar que \texttt{validate()} detecta cada tipo de
+falla --si siempre respondiera ``bien'', ninguna otra prueba del AVL
+valdría nada.
+
+\textbf{Entradas inválidas y casos de la aplicación}, no solo de las
+estructuras: \texttt{test\_intencion.py} cubre consultas dudosas con
+puntaje bajo que se rechazan (mitigable forzando), ids de técnica que dan
+contexto sin necesidad de buscar, y seguimiento de conversación que
+reutiliza la técnica anterior; \texttt{test\_incidentes.py} cubre fechas
+sin zona horaria (se tratan como UTC), fallos que no se unen por usuario
+pero sí por IP, y equipos o usuarios genéricos que no deben fusionar
+incidentes no relacionados; \texttt{test\_wazuh.py} (21 pruebas) cubre el
+esquema real de Wazuh~5.0 con documentos de ejemplo y casos donde faltan
+campos.
+
+\textbf{Integración.} \texttt{test\_front\_api.py} prueba la API completa
+con un cliente de pruebas de FastAPI (\texttt{TestClient}), incluyendo el
+chat con y sin LLM disponible (debe degradar a un resumen, nunca fallar,
+y no nombrar atacantes si no se piden); \texttt{test\_wazuh\_api.py}
+prueba el webhook firmado de punta a punta.
+
+\textbf{Pruebas manuales documentadas.} \texttt{scripts/generar\_demo.py}
+y \texttt{scripts/sembrar\_laboratorio.py} producen escenarios
+reproducibles para la sustentación; \texttt{scripts/comparar\_grafos.py}
+compara Neo4j contra el grafo local técnica por técnica (resultado en
+\texttt{docs/PARA\_ESTEBAN.md}).
+
+\textbf{Tamaños de entrada.} Las pruebas unitarias usan entradas pequeñas
+(correctitud); el tamaño y la escala se verifican aparte, en los
+\emph{benchmarks} (\texttt{benchmarks/bench\_ds.py}), con $n$ de cientos a
+640\,000 según la estructura (Sección~\ref{sec:resultados}) --una
+separación deliberada entre ``¿es correcto?'' y ``¿qué tan rápido es?''.

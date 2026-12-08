@@ -1,0 +1,10 @@
+## operador
+  top-1: 4B 69/120, 0.6B 59/120 | solo 4B acierta 17, solo 0.6B acierta 7 | McNemar exacto p=0.064 | dif +8.3 pts IC95 bloques [+0.8,+15.9]
+  top-10: 4B 108/120, 0.6B 103/120 | solo 4B acierta 8, solo 0.6B acierta 3 | McNemar exacto p=0.227 | dif +4.2 pts IC95 bloques [-2.5,+10.8]
+  fallos top-10 del 4B: 12 ; de ellos tambien falla el 0.6B: 9
+  MRR@10 4B 0.688 0.6B 0.618
+## alertas
+  top-1: 4B 42/120, 0.6B 25/120 | solo 4B acierta 23, solo 0.6B acierta 6 | McNemar exacto p=0.002 | dif +14.2 pts IC95 bloques [+5.8,+22.5]
+  top-10: 4B 107/120, 0.6B 89/120 | solo 4B acierta 18, solo 0.6B acierta 0 | McNemar exacto p=0.000 | dif +15.0 pts IC95 bloques [+8.3,+21.7]
+  fallos top-10 del 4B: 13 ; de ellos tambien falla el 0.6B: 13
+  MRR@10 4B 0.538 0.6B 0.374

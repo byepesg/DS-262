@@ -1,0 +1,18 @@
+
+### operador, pool=alertas  sin correccion: top1 0.575 top10 0.900 MRR 0.688
+  k=2 a=0.5: plana top1 0.592 top10 0.883 MRR 0.700 | sin objetivo propio top1 0.567 top10 0.883 MRR 0.686
+  k=2 a=0.75: plana top1 0.600 top10 0.883 MRR 0.700 | sin objetivo propio top1 0.567 top10 0.883 MRR 0.681
+  k=2 a=1.0: plana top1 0.575 top10 0.883 MRR 0.673 | sin objetivo propio top1 0.525 top10 0.858 MRR 0.642
+  k=5 a=0.5: plana top1 0.575 top10 0.892 MRR 0.688 | sin objetivo propio top1 0.567 top10 0.892 MRR 0.682
+  k=5 a=0.75: plana top1 0.592 top10 0.892 MRR 0.695 | sin objetivo propio top1 0.583 top10 0.883 MRR 0.687
+  k=5 a=1.0: plana top1 0.575 top10 0.892 MRR 0.685 | sin objetivo propio top1 0.542 top10 0.892 MRR 0.664
+  r_d medio (k=5) docs objetivo del pool: 0.340 ; no objetivo: 0.282
+
+### alertas, pool=operador  sin correccion: top1 0.350 top10 0.892 MRR 0.538
+  k=2 a=0.5: plana top1 0.325 top10 0.892 MRR 0.521 | sin objetivo propio top1 0.308 top10 0.883 MRR 0.507
+  k=2 a=0.75: plana top1 0.292 top10 0.850 MRR 0.485 | sin objetivo propio top1 0.292 top10 0.842 MRR 0.476
+  k=2 a=1.0: plana top1 0.258 top10 0.800 MRR 0.436 | sin objetivo propio top1 0.258 top10 0.800 MRR 0.430
+  k=5 a=0.5: plana top1 0.367 top10 0.892 MRR 0.551 | sin objetivo propio top1 0.358 top10 0.892 MRR 0.545
+  k=5 a=0.75: plana top1 0.333 top10 0.875 MRR 0.529 | sin objetivo propio top1 0.317 top10 0.867 MRR 0.516
+  k=5 a=1.0: plana top1 0.317 top10 0.842 MRR 0.499 | sin objetivo propio top1 0.308 top10 0.842 MRR 0.487
+  r_d medio (k=5) docs objetivo del pool: 0.363 ; no objetivo: 0.286

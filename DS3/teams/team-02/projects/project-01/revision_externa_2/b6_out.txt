@@ -1,0 +1,23 @@
+Loading weights:   0%|          | 0/310 [00:00<?, ?it/s]Loading weights:  33%|███▎      | 103/310 [00:00<00:00, 1016.59it/s]Loading weights:  66%|██████▌   | 205/310 [00:00<00:00, 981.55it/s] Loading weights: 100%|██████████| 310/310 [00:00<00:00, 1030.07it/s]
+r_d(k=5) medio: docs entrenados (586) 0.510 ; docs de examen (120) 0.477 ; diferencia 0.033
+con exclusion de objetivo propio: entrenados 0.484 ; examen 0.477 ; dif 0.006
+
+### operador 0.6B enr sin correccion: top1 0.492 top10 0.858 MRR 0.618
+  CSLS k=5 a=0.5: real top1 0.567 top10 0.858 MRR 0.661 | sin objetivo propio top1 0.475 top10 0.842 MRR 0.595
+  CSLS k=5 a=0.75: real top1 0.517 top10 0.867 MRR 0.628 | sin objetivo propio top1 0.458 top10 0.817 MRR 0.571
+  CSLS k=5 a=1.0: real top1 0.467 top10 0.875 MRR 0.589 | sin objetivo propio top1 0.417 top10 0.767 MRR 0.528
+  CSLS k=10 a=0.5: real top1 0.558 top10 0.867 MRR 0.657 | sin objetivo propio top1 0.500 top10 0.858 MRR 0.612
+  CSLS k=10 a=0.75: real top1 0.533 top10 0.883 MRR 0.639 | sin objetivo propio top1 0.475 top10 0.842 MRR 0.592
+  CSLS k=10 a=1.0: real top1 0.508 top10 0.858 MRR 0.619 | sin objetivo propio top1 0.442 top10 0.808 MRR 0.564
+  oraculo delta=0.02: top1 0.617 top10 0.883 MRR 0.707
+  oraculo delta=0.05: top1 0.675 top10 0.933 MRR 0.757
+
+### alertas 0.6B enr sin correccion: top1 0.208 top10 0.742 MRR 0.374
+  CSLS k=5 a=0.5: real top1 0.300 top10 0.750 MRR 0.454 | sin objetivo propio top1 0.258 top10 0.717 MRR 0.409
+  CSLS k=5 a=0.75: real top1 0.325 top10 0.758 MRR 0.472 | sin objetivo propio top1 0.258 top10 0.742 MRR 0.407
+  CSLS k=5 a=1.0: real top1 0.342 top10 0.758 MRR 0.478 | sin objetivo propio top1 0.275 top10 0.742 MRR 0.407
+  CSLS k=10 a=0.5: real top1 0.292 top10 0.750 MRR 0.446 | sin objetivo propio top1 0.258 top10 0.717 MRR 0.413
+  CSLS k=10 a=0.75: real top1 0.292 top10 0.767 MRR 0.454 | sin objetivo propio top1 0.258 top10 0.750 MRR 0.412
+  CSLS k=10 a=1.0: real top1 0.333 top10 0.758 MRR 0.475 | sin objetivo propio top1 0.267 top10 0.750 MRR 0.411
+  oraculo delta=0.02: top1 0.300 top10 0.767 MRR 0.456
+  oraculo delta=0.05: top1 0.425 top10 0.825 MRR 0.565

@@ -1,0 +1,9 @@
+*
+!aegis/
+!app/
+!web/
+!docker/
+!requirements.txt
+!colab/bundle_q/ents.json
+!data/raw/enterprise-attack-20.1.json
+**/__pycache__

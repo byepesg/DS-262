@@ -1,183 +1,56 @@
-# Sistema de Priorización de Atención (SPA)
+# AEGIS
 
-Proyecto semestral, **Entrega 1** (Propuesta, Diseño e Implementación Inicial).
-Asignatura Estructuras de Datos, Universidad Nacional de Colombia, semestre
-2026-2. Grupo DS3, equipo 02.
+Asistente de triaje para un **SOC** (centro de operaciones de seguridad). Recibe los hallazgos de **Wazuh 5.0**, los agrupa en **incidentes con riesgo acumulado** (lo que Wazuh 5.0 no hace: sus reglas juzgan un evento a la vez), y ayuda a entenderlos con **MITRE ATT&CK**: qué técnica encaja, qué etapa del ataque es, qué hacer ahora y si ya pasó algo parecido antes. Proyecto semestral del equipo 02, materia **Estructuras de Datos** (UNAL) — el equipo decidió hacerlo más ambicioso de lo habitual, por lo que usa bases de datos reales (Neo4j, Qdrant, MongoDB, Redis) como infraestructura, además de las estructuras propias que exige la materia.
 
-## Integrantes
+> **Documento técnico de la entrega:** [docs/main.pdf](docs/main.pdf) (fuente en `docs/main.tex` y `docs/sections/`, compilable con pdfLaTeX en Overleaf). Documento de entrada. Si vienes a estudiar el grafo (Neo4j), ve directo a [docs/PARA_ESTEBAN.md](docs/PARA_ESTEBAN.md). Índice de todo: [docs/INDICE.md](docs/INDICE.md). Cifras medidas y sus límites: [docs/RESULTADOS.md](docs/RESULTADOS.md).
 
-| Integrante | Usuario GitHub | Correo |
-| --- | --- | --- |
-| Johan Adrian Torres Robles | jotorresro | jotorresro@unal.edu.co |
-| Esteban Mora Lopez | emoritax | emoral@unal.edu.co |
-| Miguel Angel Rodriguez Bohorquez | Maracuya4263 | mrodriguezbo@unal.edu.co |
+## Qué hace
+- **Incidentes** (`app/incidentes.py`): une hallazgos por IP y por cuenta con Union-Find, calcula un riesgo explicable (0 a 100) y una cadena de etapas ATT&CK. Probado con datos sucios que mezclan ataques, trabajos legítimos y pentests autorizados.
+- **Análisis por hallazgo** (`app/analisis.py`): resumen en una línea, cadena **agrupada por etapa** (un incidente de 110 pasos se lee como 9 etapas), acciones inmediatas, qué más buscar. Solo nombra a un grupo de ATT&CK si hay cadena larga y evidencia clara (`app/relevancia.py`).
+- **Buscador de técnicas** (`app/buscador.py`): consulta en lenguaje natural → embeddings (Qwen3-Embedding-4B afinado, en Modal) → Qdrant (706 técnicas de ATT&CK 20.1) → candidatas con grafo de contexto.
+- **Consulta asistida** (`app/asistida.py`): cuestionario guiado para comportamientos que **ninguna alerta cubrió**; más preciso que el texto libre. Ver [docs/CONSULTA_ASISTIDA.md](docs/CONSULTA_ASISTIDA.md).
+- **Memoria de incidentes** (`app/memoria.py`, `app/similares.py`): al cerrar un incidente (falso positivo, confirmado, mitigado) se guarda su estructura en Qdrant; cuando llega otro parecido, AEGIS avisa y deja abrir el caso pasado. Solo sugiere. Ver [docs/MEMORIA_INCIDENTES.md](docs/MEMORIA_INCIDENTES.md).
+- **Filtro de intención** (`app/intencion.py`): sin LLM y en ~0,25 ms separa saludos, texto fuera de tema y descripciones reales **antes** de gastar un embedding. Ver [docs/FILTRO_INTENCION.md](docs/FILTRO_INTENCION.md).
+- **Integración con Wazuh 5.0** (`app/wazuh.py`, `integraciones/`): lee hallazgos del indexer (con usuario de solo lectura y verificando el certificado) o por webhook firmado. Ver [docs/WAZUH.md](docs/WAZUH.md) y [docs/WAZUH_DOCKER.md](docs/WAZUH_DOCKER.md).
+- **Consola web** (`web/`): HTML, CSS y JS puros, sin CDN, con CSP estricta; diseñada en Claude Design (ver [docs/diseno/](docs/diseno/)). Incluye a **Curru**, la mascota (un búho en pixel art que muestra el estado de AEGIS).
 
-### Aportes
+## Estructuras de datos propias (`aegis/ds/`)
+Hechas desde cero, sin `collections`, `heapq` ni librerías de grafos: `DoublyLinkedList`, `Queue`, `Stack`, `BinaryHeap` / `PriorityQueue` / `top_k`, `HashTable`, `LRUCache`, `AVLTree`, `Trie`, `Vector` (coseno y `top_k_cosine`), `Graph` (BFS, DFS, Dijkstra), `UnionFind`. **72 pruebas, 100 % de cobertura** (`pytest tests/ds --cov=aegis`). Dónde se usa cada una y qué se midió contra la librería estándar (pierde contra C, y se dice): [docs/ESTRUCTURAS_DATOS.md](docs/ESTRUCTURAS_DATOS.md) y [docs/BENCHMARKS_DS.md](docs/BENCHMARKS_DS.md).
 
-| Integrante | Aporte |
-| --- | --- |
-| Johan Adrian Torres Robles (jotorresro) | Coordinación del proyecto; diseño de la cola de prioridad por niveles; implementación de `LinkedQueue`, `LevelPriorityQueue`, `TriageSystem` y la cancelación; redacción de la metodología y del pseudocódigo; integración y publicación en el repositorio. |
-| Esteban Mora Lopez (emoritax) | Participó en la definición del problema, el alcance y los requerimientos; implementación de la pila y el historial (`LinkedStack`, `ServiceHistory`); redacción de la introducción y el trabajo relacionado. |
-| Miguel Angel Rodriguez Bohorquez (Maracuya4263) | Participó en el diseño del menú de consola (`Main`) y en las pruebas (`BasicTests`) con sus casos borde; redacción del estado de la implementación, la discusión y las conclusiones; revisión general del documento. |
+## Bases de datos y por qué cada una
+| Base | Para qué | Dónde |
+|---|---|---|
+| **MongoDB** | Alertas, conversaciones, auditoría (solo inserción, TTL 90 días), casos cerrados, frecuencias de rasgos. Usuario de mínimo privilegio. | `mongo/schema.js`, `app/almacen.py` |
+| **Qdrant** | Dos colecciones **separadas** con tokens JWT por colección: `aegis_tecnicas` (catálogo público de MITRE, vectores densos) y `aegis_incidentes` (memoria de la organización, vectores dispersos). | `app/buscador.py`, `app/memoria.py` |
+| **Neo4j** | Grafo de ATT&CK: tácticas, técnicas, grupos, software, mitigaciones. Lo construye Esteban. | `grafo/`, `app/grafo.py` |
+| **Redis** | Caché de consultas, límite de peticiones. | `app/cache.py` |
 
-El proyecto se desarrolló en sesiones de trabajo conjunto, por lo que los
-commits aparecen desde una sola cuenta; todos los integrantes conocen el
-proyecto completo.
-
-## Descripción del proyecto
-
-Sistema que registra, prioriza, atiende, busca, cancela y consulta
-solicitudes de atención (por ejemplo, una fila de urgencias o una mesa de
-ayuda técnica), atendiendo siempre primero la solicitud de mayor urgencia en
-lugar de la que llegó primero.
-
-- **Cola de prioridad por niveles**: un arreglo con una cola FIFO por nivel
-  de urgencia (1 a 5), cada una implementada con una lista enlazada con
-  referencias a la cabeza y a la cola. Decide el orden de atención y resuelve
-  el desempate por orden de llegada.
-- **Búsqueda y cancelación por identificador**: recorren las listas de los
-  cinco niveles; la cancelación elimina el nodo de su lista.
-- **Pila** (lista enlazada de encabezado único): registra el historial de
-  atenciones y deja preparada la operación de deshacer.
-
-El documento técnico, con la justificación de cada decisión de diseño, está
-en `docs/main.pdf` (fuente en `docs/main.tex`, compilable con pdfLaTeX).
-
-## Complejidad de las operaciones
-
-`n` es el número de solicitudes pendientes, `k = 5` el número de niveles de
-urgencia y `h` el número de atenciones registradas.
-
-| Operación | Costo | Supuesto |
-| --- | --- | --- |
-| Registrar solicitud | `Θ(n)` | Encolar cuesta `Θ(1)` gracias a la referencia a la cola de la lista; la verificación de identificador repetido recorre las pendientes. |
-| Atender siguiente | `Θ(1)` | Se revisan como máximo `k = 5` niveles, una constante, y desencolar cuesta `Θ(1)`. |
-| Buscar por identificador | `Θ(n)` peor caso | Recorrido lineal de las listas de los cinco niveles. |
-| Cancelar solicitud | `Θ(n)` peor caso | Búsqueda lineal más desenlace del nodo en `Θ(1)`. |
-| Consultar historial | `Θ(h)` | Recorre la pila completa sin modificarla. |
-| Cantidad de pendientes | `Θ(1)` | Se mantiene un contador. |
-
-## Estructura del repositorio
-
-```
-.
-├── README.md
-├── docs/
-│   ├── main.tex
-│   ├── main.pdf
-│   └── sections/
-│       ├── 01-introduccion.tex
-│       ├── 02-trabajo-relacionado.tex
-│       ├── 03-metodologia.tex
-│       ├── 04-resultados.tex
-│       ├── 05-discusion.tex
-│       └── 06-conclusiones.tex
-└── src/
-    └── triage/
-        ├── Ticket.java
-        ├── LinkedQueue.java
-        ├── LevelPriorityQueue.java
-        ├── LinkedStack.java
-        ├── ServiceHistory.java
-        ├── TriageSystem.java
-        ├── Main.java
-        └── BasicTests.java
-```
-
-## Cómo compilar y ejecutar
-
-Requiere **Java 17** o superior (JDK). No tiene dependencias externas.
-
-Desde la carpeta raíz del proyecto, compilar:
-
+## Cómo correrlo
+Requisitos: Docker con Compose, Python 3.12, ~10 GB libres (sin los pesos del modelo).
 ```bash
-javac -d out src/triage/*.java
+git clone <este repo> && cd aegis
+sh scripts/gen-secrets.sh                         # genera claves de Qdrant, Mongo, Redis y Neo4j en secrets/ (nunca se versionan)
+python -m venv .venv && .venv/bin/pip install -r requirements.txt pytest pytest-cov
+bash grafo/scripts/download_attack.sh && cp grafo/data/raw/*.json data/raw/   # STIX de ATT&CK 20.1, se necesita en ambos lados
+docker compose -f compose.yml -f compose.dev.yml up -d qdrant mongo redis neo4j
+docker compose --profile tools run --rm graph-loader   # carga ATT&CK en Neo4j (15 tácticas, 706 técnicas, 178 grupos, 842 software, 44 mitigaciones)
+.venv/bin/python -m pytest tests -q               # 180 pruebas; no necesitan Modal ni Wazuh
+.venv/bin/python -I -c "import sys; sys.path.insert(0,'.'); import uvicorn; uvicorn.run('app.api:app', host='127.0.0.1', port=8000)"
+# abre http://127.0.0.1:8000
 ```
+**Lo que NO se puede reproducir solo con este repo:** el buscador semántico necesita (1) una cuenta de Modal con el modelo afinado y (2) la colección `aegis_tecnicas` en Qdrant, hecha con embeddings que no se versionan (los pesos pesan 26 GB). Sin eso, la API arranca pero `/chat` y `/buscar` no devuelven candidatas. Todo lo demás (incidentes, análisis, grafo, memoria, intención, estructuras de datos y las 180 pruebas) corre sin ellos.
 
-Ejecutar el menú de consola:
+## API
+`GET /salud`, `GET /incidentes`, `GET /incidentes/{id}/analisis`, `GET /incidentes/{id}/parecidos`, `POST /incidentes/{id}/cerrar` y `/reabrir`, `GET /avisos/parecidos`, `GET /casos/{id}`, `POST /chat`, `POST /buscar`, `GET /contexto/{tecnica}`, `GET /autocompletar`, `GET /consulta-asistida/formulario`, `POST /consulta-asistida`, `GET /alertas`, `POST /wazuh/webhook` (firma HMAC). Documentación interactiva en `/docs` con la API en marcha.
 
-```bash
-java -cp out triage.Main
-```
+## Seguridad
+Secretos solo en `secrets/` (ignorado por git). CSP estricta (`style-src 'self'`, sin estilos en línea). Puertos de las bases solo en `127.0.0.1`. Qdrant con `jwt_rbac`: la clave maestra es solo administración. El webhook de Wazuh exige firma HMAC. El texto de las consultas sale hacia Modal (embedding) y, si hay LLM, hacia Gemini/NVIDIA/Groq: ver [docs/LLM_GRATIS.md](docs/LLM_GRATIS.md) para las implicaciones de privacidad.
 
-## Pruebas
+## Estado honesto
+- Las cifras de precisión y eficiencia son con **datos sintéticos** hechos por nosotros (más perfiles reales de MITRE); prueban la mecánica y la escala, no el mundo real. Cada documento dice sus límites.
+- La memoria de incidentes arranca vacía: hasta que se cierren incidentes reales no hay nada que encontrar.
+- Wazuh 5.0 se probó en su versión candidata `5.0.0-rc2` (no hay versión final todavía).
+- No están: login con roles, TLS (Nginx), CI/CD, ni el contenedor de la API probado de punta a punta.
 
-```bash
-java -cp out triage.BasicTests
-```
-
-Es un programa de prueba manual: cada línea imprime el resultado esperado
-junto al obtenido. Salida esperada:
-
-```
---- Escenario principal ---
-Pendientes tras registrar 4 solicitudes (esperado 4): 4
-1ra atencion (esperado: A2, urgencia 1): Ticket{id=A2, nombre=Ana Gomez, urgencia=1, llegada=1}
-2da atencion (esperado: A4, urgencia 1, llego despues de A2): Ticket{id=A4, nombre=Eva Leon, urgencia=1, llegada=3}
-Cancelar A3 (esperado true): true
-Buscar A3 tras cancelar (esperado null): null
-Pendientes tras cancelar A3 (esperado 1): 1
-3ra atencion (esperado: A1; A3 ya no esta): Ticket{id=A1, nombre=Juan Perez, urgencia=3, llegada=0}
-4to intento (esperado: null, no quedan pendientes): null
-Historial (esperado: A1, A4, A2):
-  Ticket{id=A1, nombre=Juan Perez, urgencia=3, llegada=0}
-  Ticket{id=A4, nombre=Eva Leon, urgencia=1, llegada=3}
-  Ticket{id=A2, nombre=Ana Gomez, urgencia=1, llegada=1}
-
---- Casos borde ---
-Urgencia 9 (esperado: error): La urgencia debe estar entre 1 y 5
-Id repetido pendiente (esperado: error): Ya existe una solicitud con el id: C1
-Cancelar id inexistente (esperado false): false
-Reusar id ya atendido (esperado: Sofia Mora): Ticket{id=C1, nombre=Sofia Mora, urgencia=4, llegada=1}
-Atender dos veces (esperado: C1 y luego null): C1, null
-```
-
-## Ejemplo básico de uso
-
-```
-Opcion: 1
-ID: A1
-Nombre: Juan Perez
-Urgencia (1 = mas urgente, 5 = menos urgente): 3
-Solicitud registrada.
-
-Opcion: 2
-Atendiendo: Ticket{id=A1, nombre=Juan Perez, urgencia=3, llegada=0}
-```
-
-## Estado de la implementación
-
-- **Implementado:** registrar, atender por prioridad, buscar por
-  identificador, cancelar, consultar el historial de atenciones y menú de
-  consola.
-- **Parcial:** validación de entradas (el nombre no se valida) y pruebas
-  (manuales, sin aserciones automáticas).
-- **Pendiente:** deshacer la última atención, índice por identificador en
-  tiempo constante, pruebas automatizadas y análisis experimental de
-  desempeño.
-
-El detalle está en la sección "Estado de la implementación" de
-`docs/main.pdf`.
-
-## Limitaciones conocidas
-
-- La búsqueda, la cancelación y la verificación de identificadores repetidos
-  cuestan `Θ(n)`.
-- El costo constante de la cola de prioridad depende de que la urgencia tome
-  solo cinco valores.
-- Los datos existen solo durante la ejecución; no hay persistencia.
-- No se valida el nombre de la solicitud.
-
-## Referencias y declaración de ayudas
-
-- T. H. Cormen, C. E. Leiserson, R. L. Rivest y C. Stein, *Introduction to
-  Algorithms*, 4th ed. MIT Press, 2022.
-- M. T. Goodrich, R. Tamassia y M. H. Goldwasser, *Data Structures and
-  Algorithms in Java*, 6th ed. Wiley, 2014.
-- Las colas, la cola de prioridad y la pila son implementación propia; de la
-  biblioteca estándar de Java solo se usa `ArrayList` para devolver el
-  historial como lista.
-- **Declaración de ayudas:** se utilizó Claude (Anthropic), un asistente de
-  inteligencia artificial, como apoyo en la implementación del código y en la
-  redacción del documento técnico. El equipo revisó, probó y comprende todo
-  el código y las decisiones de diseño presentadas.
+## Autoría
+Miguel: buscador vectorial, resto de las estructuras de datos, API, Mongo/Redis/Qdrant, integración con Wazuh. Johan: `aegis/ds/heap.py` y la consola web (`web/`, incluida Curru). Esteban: grafo en Neo4j (`grafo/`). Diseño visual con Claude Design; el código se escribió con asistencia de Claude (Anthropic) y se revisó con pruebas y mediciones.

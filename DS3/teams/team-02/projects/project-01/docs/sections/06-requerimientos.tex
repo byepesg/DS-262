@@ -1,0 +1,39 @@
+\section{Requerimientos principales}
+
+Cada requerimiento corresponde a un endpoint real de \texttt{app/api.py},
+ya implementado y accesible hoy.
+
+\begin{itemize}
+  \item RF1 \textbf{Listar incidentes} (\texttt{GET /incidentes}): incidentes
+    abiertos, ordenados por riesgo descendente.
+  \item RF2 \textbf{Analizar un incidente} (\texttt{GET
+    /incidentes/\{id\}/analisis}): resumen, cadena agrupada por etapa,
+    acciones inmediatas, y nombre de grupo de ATT\&CK solo si hay evidencia
+    suficiente (Sección~\ref{sec:estado}).
+  \item RF3 \textbf{Cerrar o reabrir un incidente} (\texttt{POST
+    /incidentes/\{id\}/cerrar}, \texttt{/reabrir}): con motivo (falso
+    positivo, confirmado, mitigado); al cerrar, se guarda su estructura en
+    la memoria de casos.
+  \item RF4 \textbf{Casos parecidos} (\texttt{GET
+    /incidentes/\{id\}/parecidos}, \texttt{GET /avisos/parecidos}): avisa
+    si un incidente abierto se parece a uno ya cerrado.
+  \item RF5 \textbf{Buscar una técnica por descripción libre}
+    (\texttt{POST /buscar}): consulta en lenguaje natural a candidatas de
+    ATT\&CK con contexto del grafo.
+  \item RF6 \textbf{Chat} (\texttt{POST /chat}): igual que RF5 pero con
+    redacción conversacional y memoria de la conversación.
+  \item RF7 \textbf{Consulta asistida} (\texttt{GET
+    /consulta-asistida/formulario}, \texttt{POST /consulta-asistida}):
+    cuestionario guiado para comportamientos que ninguna alerta cubrió.
+  \item RF8 \textbf{Contexto de una técnica} (\texttt{GET
+    /contexto/\{id\}}): táctica, grupos, software y mitigaciones.
+  \item RF9 \textbf{Autocompletar} (\texttt{GET /autocompletar}): técnicas,
+    grupos y software por prefijo mientras se escribe.
+  \item RF10 \textbf{Recibir hallazgos de Wazuh} (\texttt{POST
+    /wazuh/webhook}, firmado con HMAC) y consultarlos
+    (\texttt{GET /alertas}).
+  \item RNF1: agrupar, priorizar, indexar por id, cachear y autocompletar
+    deben costar, en el caso esperado, tiempo constante o logarítmico en
+    el número de incidentes/entidades, no lineal --verificado en la
+    Sección~\ref{sec:estructuras} contra alternativas ingenuas.
+\end{itemize}

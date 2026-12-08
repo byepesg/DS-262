@@ -1,0 +1,34 @@
+# Ajustes de AEGIS sobre el compose oficial de Wazuh 5.0.0-rc2 (no se edita el compose original):
+#  - puertos solo en 127.0.0.1 (el oficial los publica en todas las interfaces),
+#  - el indexer expone 9200 en 127.0.0.1 para que AEGIS lea hallazgos y eventos,
+#  - los datos del indexer van al disco grande (~/sdd), no a / (que esta al 96 %),
+#  - topes de memoria.
+services:
+  wazuh.manager:
+    ports: !override
+      - "127.0.0.1:1517:1517"
+      - "127.0.0.1:1514:1514"
+      - "127.0.0.1:1515:1515"
+      - "127.0.0.1:55000:55000"
+    mem_limit: 2g
+  wazuh.indexer:
+    ports:
+      - "127.0.0.1:9200:9200"
+    # Ademas de su red propia, el indexer se une a la red INTERNA aegis_wazuh (la crea el compose.yml de AEGIS): asi la API de AEGIS, en contenedor, lo lee como
+    # https://wazuh.indexer:9200 con el certificado y el nombre correctos, sin salir al host. Arranca AEGIS primero (o: docker network create --internal aegis_wazuh).
+    networks: [default, aegis_wazuh]
+    mem_limit: 3g
+  wazuh.dashboard:
+    ports: !override
+      - "127.0.0.1:443:443"
+    mem_limit: 2g
+networks:
+  aegis_wazuh:
+    external: true
+volumes:
+  wazuh-indexer-data:
+    driver: local
+    driver_opts:
+      type: none
+      o: bind
+      device: /home/maracuyaa/sdd/wazuh-aegis/data/indexer

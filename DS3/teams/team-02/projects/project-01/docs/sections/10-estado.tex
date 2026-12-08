@@ -1,0 +1,78 @@
+\section{Estado actual y trabajo pendiente}
+\label{sec:estado}
+
+\textbf{Porcentaje completado.} El equipo estima terminado alrededor del
+75\,\% del proyecto: el núcleo algorítmico (las once estructuras), el
+grafo de amenazas, la agrupación de incidentes, el filtro de intención y
+la consola web están completos y probados. El 25\,\% restante es,
+principalmente, conectar datos reales de CVE/Sigma/D3FEND y el despliegue
+en producción del buscador semántico --no desarrollo algorítmico nuevo,
+sino integración y carga de datos.
+
+\textbf{Implementado y verificado.} Las once estructuras de
+\texttt{aegis.ds} (Sección~\ref{sec:estructuras}): 72 pruebas, 100\,\% de
+cobertura de línea sobre las 1\,047 líneas del paquete. El resto del
+sistema (incidentes, análisis, buscador, grafo, memoria, intención,
+consulta asistida, integración con Wazuh, API): 183 pruebas adicionales
+pasan sin necesitar Modal ni un Wazuh real levantado. El grafo de Neo4j
+está cargado y verificado: 706 técnicas, 178 grupos, 842 software, 44
+mitigaciones de ATT\&CK~20.1, y su réplica local (\texttt{aegis.ds.Graph})
+da la misma forma de respuesta en las 11 técnicas probadas, con las
+mismas mitigaciones y actores al 100\,\% (Sección~\ref{sec:diseno}).
+
+\textbf{Parcialmente implementado.} El filtro de intención, la memoria de
+incidentes y la atribución a grupos de ATT\&CK funcionan y están medidos
+(\texttt{docs/RESULTADOS.md}), pero sobre datos sintéticos hechos por el
+equipo --no tráfico real de un SOC. La atribución, en particular, se
+diseñó para abstenerse la mayoría de las veces a propósito: con 12
+técnicas y 20\,\% de ruido acierta 95\,\% de las veces que se atreve a
+nombrar un grupo, pero solo se atreve en 23\,\% de los casos; con 8
+técnicas, nunca nombra a nadie. Es una limitación deliberada, no un
+defecto: nombrar siempre al grupo más parecido acierta solo 38\,\% con 8
+técnicas y 20\,\% de ruido.
+
+\textbf{Pendiente.}
+\begin{itemize}
+  \item El AVL de CVEs está implementado y probado, pero sin CVE reales
+    cargados (ni CWE, ni la relación \texttt{EXPLOITS} grupo/software~$\to$~CVE);
+    es la pieza con mejor relación esfuerzo/valor para la siguiente etapa
+    (también lo señala \texttt{docs/PARA\_ESTEBAN.md}).
+  \item Estrategias de detección de ATT\&CK (\texttt{x-mitre-detection-strategy},
+    706 en el STIX~20.1) y reglas Sigma/D3FEND: permitirían responder
+    ``¿cómo detecto esta técnica?'', que hoy el sistema no sabe.
+  \item El buscador semántico necesita una cuenta de Modal con el modelo
+    afinado y la colección \texttt{aegis\_tecnicas} en Qdrant (embeddings
+    de 26~GB, no versionados); sin eso, \texttt{/chat} y \texttt{/buscar}
+    no devuelven candidatas, aunque el resto del sistema (incidentes,
+    grafo, estructuras de datos) corre completo.
+  \item Autenticación con roles, TLS y CI/CD, contemplados en el diseño
+    original, no se han implementado todavía.
+\end{itemize}
+
+\textbf{Problemas técnicos abiertos.} Un actor recurrente y legítimo
+(p.~ej. un respaldo nocturno automatizado) puede formar un incidente de
+cientos de eventos si su patrón de acceso se parece al de un ataque
+lento; las IP compartidas (NAT, VPN corporativa) unen o fragmentan
+incidentes según cómo se configure la ventana de agrupación --documentado
+con honestidad en \texttt{docs/DISENO\_CORRELACION.md}, sin una solución
+cerrada todavía. El LRU propio pierde contra una lista ingenua bajo carga
+muy sesgada (Sección~\ref{sec:resultados}): si en producción el tráfico
+real resulta muy concentrado en pocas claves, convendría reevaluar esa
+estructura para el caché de consultas.
+
+\textbf{Actividades para la entrega final.}
+\begin{enumerate}
+  \item Cargar CVE/CWE reales y conectar el AVL a datos reales; construir
+    la relación \texttt{EXPLOITS} (grupo/software~$\to$~CVE), pendiente
+    desde el contrato de IDs del grafo.
+  \item Desplegar el modelo de embeddings afinado en Modal y poblar la
+    colección \texttt{aegis\_tecnicas} de Qdrant, para que el buscador
+    semántico responda en el ambiente de demostración.
+  \item Incorporar estrategias de detección de ATT\&CK (Sigma/D3FEND)
+    para responder ``¿cómo detecto esta técnica?''.
+  \item Medir el filtro de intención, la memoria de incidentes y la
+    atribución sobre datos del laboratorio con Wazuh real (Atomic Red
+    Team), no solo sintéticos.
+  \item Preparar la demostración final: escenario reproducible de punta a
+    punta con \texttt{scripts/generar\_demo.py}.
+\end{enumerate}

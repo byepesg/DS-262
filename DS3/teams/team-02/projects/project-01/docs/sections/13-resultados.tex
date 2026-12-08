@@ -1,0 +1,73 @@
+\section{Resultados preliminares}
+\label{sec:resultados}
+
+Todos los números de esta sección están medidos con scripts del
+repositorio (se indica cuál) sobre datos \textbf{sintéticos} hechos por
+el equipo o perfiles \textbf{reales} de MITRE ATT\&CK; prueban que la
+mecánica funciona y cómo escala, no que funcione igual sobre tráfico real
+de un SOC --cada afirmación se reporta con su límite, no solo su cifra
+favorable.
+
+\textbf{Costo de las estructuras.} La Sección~\ref{sec:estructuras} ya
+presentó, por estructura, el costo medido contra una alternativa ingenua
+y contra la biblioteca estándar (tablas~\ref{tab:topk}--\ref{tab:dijkstra}).
+Resumen de aceleraciones máximas medidas: tabla hash $804\times$ más
+rápida que lista de pares ($n{=}32\,000$); \emph{trie} $261\times$ más
+rápido que recorrer nombres ($n{=}80\,000$); AVL por rango $165\times$
+más rápido que filtro lineal ($n{=}160\,000$); Dijkstra con heap
+$35\times$ más rápido que $O(V^2)$ ($V{=}4\,000$); cola propia
+$14\times$ más rápida que \texttt{list.pop(0)} ($n{=}80\,000$); LRU
+propio hasta $84\times$ más rápido que una lista bajo carga uniforme
+($capacidad{=}6\,400$), pero \textbf{más lento} que esa misma lista
+ingenua bajo carga muy sesgada (14{,}9~ms contra 5{,}3~ms) --la única
+estructura de las once cuya ventaja no es universal, y se reporta así.
+
+\textbf{Incidentes y riesgo} (\texttt{scripts/evaluar\_incidentes.py},
+datos sucios con verdad conocida, semilla 1 para ajustar y 2025 para
+reportar): el riesgo acumulado \textbf{no supera} a tomar solo la
+severidad máxima (AUC 0,978/0,967 contra 0,993/0,989; precisión@k
+56/38\,\% contra 81/76\,\%). Se probaron cinco variantes del factor de
+etapas y ninguna lo mejora; por eso el riesgo no se ajustó más y las
+etapas se muestran como una cadena informativa, no como un sumando de
+gravedad. Es un resultado negativo reportado con la misma franqueza que
+los positivos.
+
+\textbf{Memoria de incidentes parecidos} (\texttt{scripts/prueba\_carga\_memoria.py}):
+hasta 1 millón de puntos en Qdrant, la consulta tarda 5 a 28~ms (mediana;
+$\sim$12~ms con caché caliente); el vecino correcto queda primero en
+94--97\,\% de los escenarios repetidos pero solo 59--63\,\% cuando la
+familia de ataque es al azar (el caso difícil). El umbral de aviso se
+calibra solo con consultas nulas: con un umbral fijo en 0{,}75 las falsas
+alarmas suben de 0 a 15\,\% al crecer la memoria.
+
+\textbf{Filtro de intención} (\texttt{scripts/evaluar\_intencion.py},
+250 consultas reales en español + 161 frases de control): 0 de 125
+descripciones reales bloqueadas por error en el conjunto de reporte;
+111 de 111 saludos/ruido frenados antes de gastar un embedding; frases
+engañosas (``mi cuenta bancaria\ldots'') solo las frena 4 de 50 en la
+primera capa, pero el puntaje mínimo rechaza $\sim$87\,\% de las que
+pasan --queda 13--22\,\% como el costo aceptado de no perder descripciones
+reales. El tiempo de un saludo baja de 1--2,6~s a $\sim$3~ms.
+
+\textbf{Atribución a grupos de ATT\&CK} (\texttt{scripts/evaluar\_atribucion.py},
+perfiles reales de 174 grupos): nombrar siempre al grupo más parecido
+acierta solo 38\,\% con 8 técnicas y 20\,\% de ruido. La regla adoptada
+(abstenerse salvo evidencia fuerte) acierta 95\,\% de las veces que se
+atreve, pero solo se atreve en 23\,\% de los casos con 12 técnicas; con 8
+técnicas, nunca nombra a nadie. Es el ejemplo más claro del proyecto de
+``preferir no responder a responder mal''.
+
+\textbf{Buscador de técnicas} (\texttt{scripts/evaluar\_patrones\_mitre.py},
+perfiles reales de MITRE): con 3, 5 y 8 técnicas visibles, el perfil
+correcto queda primero en 66, 86 y 97\,\% si la consulta sale del perfil
+conocido del grupo, y 38, 56 y 76\,\% si la memoria solo conoce el 60\,\%
+del perfil (el azar sería 0,8\,\%). Ponderar por rareza (IDF) mejora 3 a
+7 puntos sobre conteo binario; un espacio latente aprendido (SVD) no
+mejora nada, así que no se entrenó ninguno extra.
+
+\textbf{Limitación transversal.} Ninguno de estos resultados usa tráfico
+real de Wazuh en producción; son la evidencia de que el diseño funciona
+sobre datos controlados y de que las decisiones (abstenerse, no sumar
+etapas como gravedad, calibrar el umbral solo con negativos) están
+tomadas con datos, no por intuición --queda para la entrega final medir
+sobre incidentes reales una vez el laboratorio produzca suficientes.

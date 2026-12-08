@@ -1,0 +1,16 @@
+operador  top-1   69/120 =  57.5%  Wilson [48.6-66.0]  bloques-por-tecnica [46.7-67.5]
+operador  top-3   93/120 =  77.5%  Wilson [69.2-84.1]  bloques-por-tecnica [68.3-85.8]
+operador  top-10  108/120 =  90.0%  Wilson [83.3-94.2]  bloques-por-tecnica [83.3-95.8]
+operador  MRR@10 0.688
+alertas   top-1   42/120 =  35.0%  Wilson [27.1-43.9]  bloques-por-tecnica [25.0-45.0]
+alertas   top-3   84/120 =  70.0%  Wilson [61.3-77.5]  bloques-por-tecnica [60.0-79.2]
+alertas   top-10  107/120 =  89.2%  Wilson [82.3-93.6]  bloques-por-tecnica [82.5-95.0]
+alertas   MRR@10 0.538
+operador margen cobertura 50% (60): top-1 47/60=78.3% Wilson [66.4-86.9]
+operador margen cobertura 35% (42): top-1 37/42=88.1% Wilson [75.0-94.8]
+operador margen cobertura 25% (30): top-1 27/30=90.0% Wilson [74.4-96.5]
+umbral de operador -> alertas: umbral al 35% cobertura -> cobertura real 19%, top-1 11/23=47.8% Wilson [29.2-67.0]
+umbral de operador -> alertas: umbral al 50% cobertura -> cobertura real 42%, top-1 23/51=45.1% Wilson [32.3-58.6]
+umbral de alertas -> operador: umbral al 35% cobertura -> cobertura real 45%, top-1 43/54=79.6% Wilson [67.1-88.2]
+umbral de alertas -> operador: umbral al 50% cobertura -> cobertura real 58%, top-1 51/70=72.9% Wilson [61.5-81.9]
+operador top-1 equivalente padre/hijo: 77 /120 64.2% Wilson [55.3, 72.2]

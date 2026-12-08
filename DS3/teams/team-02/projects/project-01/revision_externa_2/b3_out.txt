@@ -1,0 +1,47 @@
+AMBOS (n=240)
+  EN=0 ejemplos                      fallo top10 7/32 (22%) vs resto 18/208 (9%)  Fisher p=0.055
+  0 procedimientos en el doc         fallo top10 7/40 (18%) vs resto 18/200 (9%)  Fisher p=0.151
+  descripcion en el 25% mas corto    fallo top10 3/60 (5%) vs resto 22/180 (12%)  Fisher p=0.145
+  EN=0 o 0 proc                      fallo top10 7/40 (18%) vs resto 18/200 (9%)  Fisher p=0.151
+   Spearman(rango, EN) -0.095 p=0.144 | (rango, desc) -0.186 p=0.004
+operador
+  EN=0 ejemplos                      fallo top10 5/16 (31%) vs resto 7/104 (7%)  Fisher p=0.010
+  0 procedimientos en el doc         fallo top10 5/18 (28%) vs resto 7/102 (7%)  Fisher p=0.018
+  descripcion en el 25% mas corto    fallo top10 2/34 (6%) vs resto 10/86 (12%)  Fisher p=0.506
+  EN=0 o 0 proc                      fallo top10 5/18 (28%) vs resto 7/102 (7%)  Fisher p=0.018
+   Spearman(rango, EN) -0.145 p=0.115 | (rango, desc) -0.230 p=0.011
+alertas
+  EN=0 ejemplos                      fallo top10 2/16 (12%) vs resto 11/104 (11%)  Fisher p=0.684
+  0 procedimientos en el doc         fallo top10 2/22 (9%) vs resto 11/98 (11%)  Fisher p=1.000
+  descripcion en el 25% mas corto    fallo top10 1/26 (4%) vs resto 12/94 (13%)  Fisher p=0.294
+  EN=0 o 0 proc                      fallo top10 2/22 (9%) vs resto 11/98 (11%)  Fisher p=1.000
+   Spearman(rango, EN) -0.052 p=0.572 | (rango, desc) -0.141 p=0.124
+
+Solape EN=0 / proc=0 entre las 120 tecnicas del examen: Counter({(0, 0): 200, (1, 1): 32, (0, 1): 8})
+
+fallos top10 con EN y proc:
+   ('op', 'T1041', np.int64(12), 6, 5, 37)
+   ('op', 'T1056.004', np.int64(12), 6, 5, 150)
+   ('op', 'T1102.001', np.int64(26), 6, 5, 150)
+   ('op', 'T1204.003', np.int64(17), 0, 0, 135)
+   ('op', 'T1204.003', np.int64(31), 0, 0, 135)
+   ('op', 'T1213.002', np.int64(14), 2, 2, 107)
+   ('op', 'T1499', np.int64(23), 2, 2, 150)
+   ('op', 'T1550.002', np.int64(19), 9, 5, 150)
+   ('op', 'T1574.013', np.int64(13), 1, 1, 150)
+   ('op', 'T1583', np.int64(38), 0, 0, 140)
+   ('op', 'T1583', np.int64(17), 0, 0, 140)
+   ('op', 'T1650', np.int64(107), 0, 0, 150)
+   ('al', 'T1027', np.int64(15), 18, 5, 150)
+   ('al', 'T1078', np.int64(21), 37, 5, 150)
+   ('al', 'T1110.002', np.int64(38), 2, 1, 133)
+   ('al', 'T1548.003', np.int64(39), 6, 5, 150)
+   ('al', 'T1559', np.int64(69), 6, 5, 143)
+   ('al', 'T1559', np.int64(43), 6, 5, 143)
+   ('al', 'T1572', np.int64(15), 10, 5, 150)
+   ('al', 'T1572', np.int64(102), 10, 5, 150)
+   ('al', 'T1574', np.int64(18), 9, 5, 126)
+   ('al', 'T1574', np.int64(23), 9, 5, 126)
+   ('al', 'T1583.007', np.int64(12), 0, 0, 108)
+   ('al', 'T1588.007', np.int64(52), 1, 1, 150)
+   ('al', 'T1593.002', np.int64(18), 0, 0, 132)

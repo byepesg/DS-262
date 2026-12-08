@@ -1,0 +1,12 @@
+# Dependencias de la API (versiones exactas probadas en el venv de desarrollo, 2026-11-27).
+# Embedding "local" (CPU) necesita ademas torch + sentence-transformers + peft: NO van en la imagen (pesan GB); ver docs/DESPLIEGUE.md.
+fastapi==0.165.0
+uvicorn==0.54.0
+pydantic==2.14.4
+qdrant-client==1.20.0
+redis==8.2.0
+pymongo==4.20.2
+httpx==0.29.0
+modal==1.6.4
+neo4j==6.4.1
+numpy==2.5.5

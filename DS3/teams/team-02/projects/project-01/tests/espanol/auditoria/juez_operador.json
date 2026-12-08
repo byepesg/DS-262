@@ -1,0 +1,1387 @@
+[
+ {
+  "i": 0,
+  "principal": [
+   "T1003.002",
+   "T1685.005"
+  ],
+  "alternativas": [
+   "T1087.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Lee archivo de cuentas locales (SAM) y borra rastro del visor de eventos."
+ },
+ {
+  "i": 1,
+  "principal": [
+   "T1003.002"
+  ],
+  "alternativas": [
+   "T1087.001",
+   "T1021.002",
+   "T1078"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consola desde cuenta de servicio tocando la base de cuentas locales, luego acceso a recurso compartido."
+ },
+ {
+  "i": 2,
+  "principal": [
+   "T1003.005"
+  ],
+  "alternativas": [
+   "T1003"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consulta de credenciales de dominio guardadas en caché."
+ },
+ {
+  "i": 3,
+  "principal": [
+   "T1003.005"
+  ],
+  "alternativas": [
+   "T1003",
+   "T1078"
+  ],
+  "ambiguo": false,
+  "justificacion": "Actividad sobre el almacén de credenciales de dominio en caché y luego autenticación en otro equipo."
+ },
+ {
+  "i": 4,
+  "principal": [
+   "T1005",
+   "T1560.001"
+  ],
+  "alternativas": [
+   "T1074.001",
+   "T1119"
+  ],
+  "ambiguo": false,
+  "justificacion": "Lee muchos documentos del perfil y los comprime en carpeta temporal."
+ },
+ {
+  "i": 5,
+  "principal": [
+   "T1074.001",
+   "T1560.001"
+  ],
+  "alternativas": [
+   "T1005",
+   "T1039",
+   "T1119"
+  ],
+  "ambiguo": false,
+  "justificacion": "Abre archivos de escritorio y descargas, crea paquete en Temp y lo mueve a directorio compartido."
+ },
+ {
+  "i": 6,
+  "principal": [
+   "T1027.002"
+  ],
+  "alternativas": [
+   "T1071"
+  ],
+  "ambiguo": false,
+  "justificacion": "Binario con secciones raras y alta entropía, indica empaquetado."
+ },
+ {
+  "i": 7,
+  "principal": [
+   "T1027.002"
+  ],
+  "alternativas": [
+   "T1027",
+   "T1071"
+  ],
+  "ambiguo": false,
+  "justificacion": "Ejecutable con secciones empaquetadas y poca información de firma que contacta una IP."
+ },
+ {
+  "i": 8,
+  "principal": [
+   "T1027.010"
+  ],
+  "alternativas": [
+   "T1027",
+   "T1140",
+   "T1059.003"
+  ],
+  "ambiguo": true,
+  "justificacion": "Línea larga con variables y caracteres escapados ilegible, sugiere ofuscación de comandos."
+ },
+ {
+  "i": 9,
+  "principal": [
+   "T1027.010",
+   "T1140"
+  ],
+  "alternativas": [
+   "T1204.002",
+   "T1027"
+  ],
+  "ambiguo": false,
+  "justificacion": "Comando partido en pedazos con codificación extraña lanzado por un documento."
+ },
+ {
+  "i": 10,
+  "principal": [
+   "T1029"
+  ],
+  "alternativas": [
+   "T1053.005",
+   "T1048"
+  ],
+  "ambiguo": false,
+  "justificacion": "Tarea programada mueve archivos a carpeta externa siempre a la misma hora."
+ },
+ {
+  "i": 11,
+  "principal": [
+   "T1029"
+  ],
+  "alternativas": [
+   "T1053.005",
+   "T1048"
+  ],
+  "ambiguo": false,
+  "justificacion": "Transferencias salientes repetidas cada noche ligadas a una tarea creada días antes."
+ },
+ {
+  "i": 12,
+  "principal": [
+   "T1030"
+  ],
+  "alternativas": [
+   "T1041"
+  ],
+  "ambiguo": false,
+  "justificacion": "Salida de datos en bloques pequeños y constantes hacia destino externo."
+ },
+ {
+  "i": 13,
+  "principal": [
+   "T1030"
+  ],
+  "alternativas": [
+   "T1041",
+   "T1048"
+  ],
+  "ambiguo": false,
+  "justificacion": "Muchos paquetes de tamaño similar durante horas sin picos grandes hacia una IP."
+ },
+ {
+  "i": 14,
+  "principal": [
+   "T1036.006",
+   "T1036.007"
+  ],
+  "alternativas": [
+   "T1036.008"
+  ],
+  "ambiguo": false,
+  "justificacion": "Nombre con espacio al final y doble extensión haciéndose pasar por PDF."
+ },
+ {
+  "i": 15,
+  "principal": [
+   "T1036.006"
+  ],
+  "alternativas": [
+   "T1036.008",
+   "T1036.007",
+   "T1204.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Documento con nombre terminado en espacio e icono de PDF que lanza un proceso."
+ },
+ {
+  "i": 16,
+  "principal": [
+   "T1039"
+  ],
+  "alternativas": [
+   "T1135",
+   "T1005"
+  ],
+  "ambiguo": false,
+  "justificacion": "Recorre carpetas compartidas de finanzas y copia archivos."
+ },
+ {
+  "i": 17,
+  "principal": [
+   "T1039"
+  ],
+  "alternativas": [
+   "T1135",
+   "T1052.001",
+   "T1021.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Acceso a recurso SMB, lista archivos y los mueve a disco externo."
+ },
+ {
+  "i": 18,
+  "principal": [
+   "T1041"
+  ],
+  "alternativas": [
+   "T1567"
+  ],
+  "ambiguo": false,
+  "justificacion": "Mismo proceso del servidor externo sube documentos por la misma conexión."
+ },
+ {
+  "i": 19,
+  "principal": [
+   "T1041"
+  ],
+  "alternativas": [
+   "T1567"
+  ],
+  "ambiguo": false,
+  "justificacion": "Sesión HTTPS con trozos de archivos locales saliendo por el mismo canal."
+ },
+ {
+  "i": 20,
+  "principal": [
+   "T1053.005"
+  ],
+  "alternativas": [
+   "T1036.004",
+   "T1053"
+  ],
+  "ambiguo": false,
+  "justificacion": "Tarea programada con nombre genérico que ejecuta script desde Temp cada hora."
+ },
+ {
+  "i": 21,
+  "principal": [
+   "T1053.005"
+  ],
+  "alternativas": [
+   "T1036.004",
+   "T1078"
+  ],
+  "ambiguo": false,
+  "justificacion": "Tarea nueva repetida cada hora hacia ruta de usuario, creada por cuenta de servicio fuera de ventana."
+ },
+ {
+  "i": 22,
+  "principal": [
+   "T1056.002",
+   "T1056.001"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Ventana de login falsa y luego captura de teclas."
+ },
+ {
+  "i": 23,
+  "principal": [
+   "T1056.002"
+  ],
+  "alternativas": [
+   "T1056.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Ventana emergente pidiendo credenciales y proceso escuchando entrada del teclado."
+ },
+ {
+  "i": 24,
+  "principal": [
+   "T1056.004"
+  ],
+  "alternativas": [
+   "T1055"
+  ],
+  "ambiguo": false,
+  "justificacion": "Proceso inyectado en el navegador interceptando llamadas de autenticación."
+ },
+ {
+  "i": 25,
+  "principal": [
+   "T1056.004"
+  ],
+  "alternativas": [
+   "T1055",
+   "T1176"
+  ],
+  "ambiguo": false,
+  "justificacion": "Módulo cargado en el navegador accediendo a funciones de credenciales."
+ },
+ {
+  "i": 26,
+  "principal": [
+   "T1057"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Comando que lista todos los procesos en varios hosts."
+ },
+ {
+  "i": 27,
+  "principal": [
+   "T1057",
+   "T1033"
+  ],
+  "alternativas": [
+   "T1087.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Enumeración de procesos y consulta de quién está conectado por SSH."
+ },
+ {
+  "i": 28,
+  "principal": [
+   "T1078.004"
+  ],
+  "alternativas": [
+   "T1578",
+   "T1580"
+  ],
+  "ambiguo": false,
+  "justificacion": "Identidad de nube llamando APIs de administración desde IP extranjera y creando recursos."
+ },
+ {
+  "i": 29,
+  "principal": [
+   "T1078.004"
+  ],
+  "alternativas": [
+   "T1580",
+   "T1578",
+   "T1526"
+  ],
+  "ambiguo": false,
+  "justificacion": "Cuenta de servicio listando y modificando recursos en varios proyectos de nube."
+ },
+ {
+  "i": 30,
+  "principal": [
+   "T1069.002"
+  ],
+  "alternativas": [
+   "T1098.007",
+   "T1069"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consulta de grupos y permisos de dominio y luego intenta añadirse."
+ },
+ {
+  "i": 31,
+  "principal": [
+   "T1069.002",
+   "T1098.007"
+  ],
+  "alternativas": [
+   "T1069"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consultas de grupos y membresías de varios equipos y luego modificación de un grupo."
+ },
+ {
+  "i": 32,
+  "principal": [
+   "T1070.007"
+  ],
+  "alternativas": [
+   "T1070"
+  ],
+  "ambiguo": false,
+  "justificacion": "Limpia historial de conexiones y reglas de red tras actividad sospechosa."
+ },
+ {
+  "i": 33,
+  "principal": [
+   "T1070.007"
+  ],
+  "alternativas": [
+   "T1070"
+  ],
+  "ambiguo": false,
+  "justificacion": "Se borraron registros de conexiones recientes y configuraciones de red tras sesión remota."
+ },
+ {
+  "i": 34,
+  "principal": [
+   "T1071.001"
+  ],
+  "alternativas": [
+   "T1041"
+  ],
+  "ambiguo": false,
+  "justificacion": "HTTP POST periódicos a un dominio nuevo con contenido distinto a navegación."
+ },
+ {
+  "i": 35,
+  "principal": [
+   "T1071.001"
+  ],
+  "alternativas": [
+   "T1573",
+   "T1029"
+  ],
+  "ambiguo": false,
+  "justificacion": "Peticiones web periódicas del mismo tamaño a dominio nuevo con navegador cerrado."
+ },
+ {
+  "i": 36,
+  "principal": [
+   "T1102.001"
+  ],
+  "alternativas": [
+   "T1102"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consulta de perfil público en sitio legítimo y luego conexión a otra IP, patrón de dead drop."
+ },
+ {
+  "i": 37,
+  "principal": [
+   "T1102.001"
+  ],
+  "alternativas": [
+   "T1102"
+  ],
+  "ambiguo": false,
+  "justificacion": "Revisa página pública con mucho texto y luego contacta IP, repitiéndose cada hora."
+ },
+ {
+  "i": 38,
+  "principal": [
+   "T1110.003"
+  ],
+  "alternativas": [
+   "T1110.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Muchas cuentas con la misma contraseña común desde una sola IP."
+ },
+ {
+  "i": 39,
+  "principal": [
+   "T1110.003"
+  ],
+  "alternativas": [
+   "T1110.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Intentos contra decenas de usuarios con una clave sencilla variando solo el usuario."
+ },
+ {
+  "i": 40,
+  "principal": [
+   "T1137",
+   "T1574.001"
+  ],
+  "alternativas": [
+   "T1137.006",
+   "T1129"
+  ],
+  "ambiguo": true,
+  "justificacion": "Word carga un componente desde ruta de usuario no habitual; no basta para distinguir complemento o secuestro de DLL."
+ },
+ {
+  "i": 41,
+  "principal": [
+   "T1574.001",
+   "T1137"
+  ],
+  "alternativas": [
+   "T1137.006",
+   "T1129",
+   "T1204.002"
+  ],
+  "ambiguo": true,
+  "justificacion": "Word lanzó un módulo desde carpeta de perfil en lugar de Program Files."
+ },
+ {
+  "i": 42,
+  "principal": [
+   "T1137.006"
+  ],
+  "alternativas": [
+   "T1137",
+   "T1534"
+  ],
+  "ambiguo": false,
+  "justificacion": "Complemento nuevo en Outlook que envía correos sin configuración del usuario."
+ },
+ {
+  "i": 43,
+  "principal": [
+   "T1137.006"
+  ],
+  "alternativas": [
+   "T1534",
+   "T1137"
+  ],
+  "ambiguo": false,
+  "justificacion": "Cliente de correo cargó complemento desde ruta temporal y generó mensajes a contactos internos."
+ },
+ {
+  "i": 44,
+  "principal": [
+   "T1550.004"
+  ],
+  "alternativas": [
+   "T1539"
+  ],
+  "ambiguo": false,
+  "justificacion": "Sesión de navegador reutilizada desde otro equipo con la misma cookie sin pedir contraseña."
+ },
+ {
+  "i": 45,
+  "principal": [
+   "T1550.004"
+  ],
+  "alternativas": [
+   "T1539"
+  ],
+  "ambiguo": false,
+  "justificacion": "Misma sesión web activa desde dos estaciones en ciudades distintas y token con huella distinta."
+ },
+ {
+  "i": 46,
+  "principal": [
+   "T1195.002"
+  ],
+  "alternativas": [
+   "T1195",
+   "T1071"
+  ],
+  "ambiguo": false,
+  "justificacion": "Instalador firmado de proveedor conocido contacta dominios raros tras actualizarse."
+ },
+ {
+  "i": 47,
+  "principal": [
+   "T1195.002"
+  ],
+  "alternativas": [
+   "T1195",
+   "T1553.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Misma actualización del repositorio en varios hosts y conexiones nuevas pese a firma válida."
+ },
+ {
+  "i": 48,
+  "principal": [
+   "T1036.008",
+   "T1204.002"
+  ],
+  "alternativas": [
+   "T1036.007"
+  ],
+  "ambiguo": false,
+  "justificacion": "Imagen que en realidad lanzó una consola y descargó algo, tipo de archivo enmascarado."
+ },
+ {
+  "i": 49,
+  "principal": [
+   "T1036.008",
+   "T1204.002"
+  ],
+  "alternativas": [
+   "T1036.007"
+  ],
+  "ambiguo": false,
+  "justificacion": "Archivo con extensión de imagen que al abrirse ejecuta un proceso desde Temp."
+ },
+ {
+  "i": 50,
+  "principal": [
+   "T1213.002"
+  ],
+  "alternativas": [
+   "T1530",
+   "T1213"
+  ],
+  "ambiguo": false,
+  "justificacion": "Descarga masiva de documentos de un sitio de colaboración fuera de horario."
+ },
+ {
+  "i": 51,
+  "principal": [
+   "T1213.002"
+  ],
+  "alternativas": [
+   "T1530",
+   "T1213"
+  ],
+  "ambiguo": false,
+  "justificacion": "Acceso a muchas bibliotecas de un sitio interno bajando archivos de varios proyectos."
+ },
+ {
+  "i": 52,
+  "principal": [
+   "T1213.003"
+  ],
+  "alternativas": [
+   "T1560.001",
+   "T1074.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Clonó repositorios privados y los empaquetó para sacarlos."
+ },
+ {
+  "i": 53,
+  "principal": [
+   "T1213.003"
+  ],
+  "alternativas": [
+   "T1560.001",
+   "T1074.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Cuenta clonando proyectos ajenos en el servidor de repositorios y creando archivo comprimido."
+ },
+ {
+  "i": 54,
+  "principal": [
+   "T1213.005"
+  ],
+  "alternativas": [
+   "T1567",
+   "T1530"
+  ],
+  "ambiguo": false,
+  "justificacion": "Exportó historiales y archivos de un chat corporativo a destino externo."
+ },
+ {
+  "i": 55,
+  "principal": [
+   "T1213.005"
+  ],
+  "alternativas": [
+   "T1567",
+   "T1119"
+  ],
+  "ambiguo": false,
+  "justificacion": "Descarga masiva de conversaciones y adjuntos de mensajería e intento de compartir enlace externo."
+ },
+ {
+  "i": 56,
+  "principal": [
+   "T1480.002"
+  ],
+  "alternativas": [
+   "T1480"
+  ],
+  "ambiguo": false,
+  "justificacion": "Dos procesos del mismo binario no corren a la vez, el segundo sale sin error."
+ },
+ {
+  "i": 57,
+  "principal": [
+   "T1480.002"
+  ],
+  "alternativas": [
+   "T1480"
+  ],
+  "ambiguo": false,
+  "justificacion": "Ejecutable lanzado dos veces solo deja uno activo, evita duplicados."
+ },
+ {
+  "i": 58,
+  "principal": [
+   "T1489",
+   "T1685"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Se detuvo un servicio de seguridad y el equipo dejó de reportar al servidor central."
+ },
+ {
+  "i": 59,
+  "principal": [
+   "T1489"
+  ],
+  "alternativas": [
+   "T1685"
+  ],
+  "ambiguo": false,
+  "justificacion": "Pararon un servicio crítico desde consola remota y lo deshabilitaron, luego perdió telemetría."
+ },
+ {
+  "i": 60,
+  "principal": [
+   "T1497.001"
+  ],
+  "alternativas": [
+   "T1497"
+  ],
+  "ambiguo": false,
+  "justificacion": "Ejecutable se cierra al detectar máquina virtual o entorno de análisis."
+ },
+ {
+  "i": 61,
+  "principal": [
+   "T1497.001"
+  ],
+  "alternativas": [
+   "T1497"
+  ],
+  "ambiguo": false,
+  "justificacion": "Binario revisa indicios de virtualización y termina en entorno de pruebas."
+ },
+ {
+  "i": 62,
+  "principal": [
+   "T1499.001"
+  ],
+  "alternativas": [
+   "T1499.003",
+   "T1499.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Un proceso abre miles de conexiones y deja el equipo sin responder."
+ },
+ {
+  "i": 63,
+  "principal": [
+   "T1499.001"
+  ],
+  "alternativas": [
+   "T1499.003",
+   "T1499.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Aumento repentino de conexiones desde un proceso y equipo lento."
+ },
+ {
+  "i": 64,
+  "principal": [
+   "T1543.001"
+  ],
+  "alternativas": [
+   "T1037"
+  ],
+  "ambiguo": false,
+  "justificacion": "Archivo de inicio automático en carpeta de agentes de Mac que lanza binario desconocido."
+ },
+ {
+  "i": 65,
+  "principal": [
+   "T1543.001"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "En macOS un agente nuevo se ejecuta al iniciar sesión llamando archivo en ruta de usuario."
+ },
+ {
+  "i": 66,
+  "principal": [
+   "T1546.001"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Cambió la aplicación predeterminada para abrir archivos de texto y lanza un proceso raro."
+ },
+ {
+  "i": 67,
+  "principal": [
+   "T1546.001"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Asociación de tipo de archivo apunta a ejecutable fuera de Program Files."
+ },
+ {
+  "i": 68,
+  "principal": [
+   "T1546.004"
+  ],
+  "alternativas": [
+   "T1037"
+  ],
+  "ambiguo": false,
+  "justificacion": "Modificó el inicio del shell de un usuario con línea nueva que ejecuta algo al abrir sesión."
+ },
+ {
+  "i": 69,
+  "principal": [
+   "T1546.004"
+  ],
+  "alternativas": [
+   "T1037"
+  ],
+  "ambiguo": false,
+  "justificacion": "Cambio en configuración del shell de cuenta de servicio llamando script en /tmp."
+ },
+ {
+  "i": 70,
+  "principal": [
+   "T1547.001"
+  ],
+  "alternativas": [
+   "T1547"
+  ],
+  "ambiguo": false,
+  "justificacion": "Binario desconocido se lanza al iniciar sesión desde entrada de arranque no inventariada."
+ },
+ {
+  "i": 71,
+  "principal": [
+   "T1547.001"
+  ],
+  "alternativas": [
+   "T1547"
+  ],
+  "ambiguo": false,
+  "justificacion": "Proceso aparece en cada inicio de sesión, entrada apunta a carpeta temporal."
+ },
+ {
+  "i": 72,
+  "principal": [
+   "T1547.014"
+  ],
+  "alternativas": [
+   "T1547.001",
+   "T1037"
+  ],
+  "ambiguo": false,
+  "justificacion": "Entrada de configuración activa que ejecuta script en el primer inicio de cada usuario (Active Setup)."
+ },
+ {
+  "i": 73,
+  "principal": [
+   "T1547.014"
+  ],
+  "alternativas": [
+   "T1547.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Clave de configuración activa con comando hacia Temp, ejecutada al iniciar sesión de dos usuarios."
+ },
+ {
+  "i": 74,
+  "principal": [
+   "T1548.002"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Elevó privilegios sin aviso habitual y abrió consola administrativa."
+ },
+ {
+  "i": 75,
+  "principal": [
+   "T1548.002"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Intentó elevarse con ruta de confianza evitando confirmación y lanzó shell con permisos altos."
+ },
+ {
+  "i": 76,
+  "principal": [
+   "T1550.002"
+  ],
+  "alternativas": [
+   "T1078"
+  ],
+  "ambiguo": false,
+  "justificacion": "Autenticación en varios servidores usando un hash en vez de contraseña."
+ },
+ {
+  "i": 77,
+  "principal": [
+   "T1550.002"
+  ],
+  "alternativas": [
+   "T1078",
+   "T1021.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Inicio de sesión que no requiere contraseña en varios hosts desde una estación de usuario."
+ },
+ {
+  "i": 78,
+  "principal": [
+   "T1552.001"
+  ],
+  "alternativas": [
+   "T1552",
+   "T1083"
+  ],
+  "ambiguo": false,
+  "justificacion": "Busca contraseñas en archivos de configuración y scripts en carpeta compartida."
+ },
+ {
+  "i": 79,
+  "principal": [
+   "T1552.001"
+  ],
+  "alternativas": [
+   "T1552",
+   "T1078"
+  ],
+  "ambiguo": false,
+  "justificacion": "Lee archivos de texto y configuración buscando cadenas con aspecto de credenciales."
+ },
+ {
+  "i": 80,
+  "principal": [
+   "T1036.001",
+   "T1553.002"
+  ],
+  "alternativas": [
+   "T1587.002",
+   "T1588.003"
+  ],
+  "ambiguo": false,
+  "justificacion": "Binario con firma que no coincide con el proveedor y certificado raro."
+ },
+ {
+  "i": 81,
+  "principal": [
+   "T1036.001",
+   "T1553.002"
+  ],
+  "alternativas": [
+   "T1587.002",
+   "T1588.003"
+  ],
+  "ambiguo": false,
+  "justificacion": "Ejecutable dice estar firmado por proveedor conocido pero certificado con fechas extrañas."
+ },
+ {
+  "i": 82,
+  "principal": [
+   "T1555.001"
+  ],
+  "alternativas": [
+   "T1555"
+  ],
+  "ambiguo": false,
+  "justificacion": "Aplicación desconocida lee el llavero de un Mac para extraer credenciales."
+ },
+ {
+  "i": 83,
+  "principal": [
+   "T1555.001"
+  ],
+  "alternativas": [
+   "T1555"
+  ],
+  "ambiguo": false,
+  "justificacion": "Proceso sin interfaz accede al llavero del usuario en macOS."
+ },
+ {
+  "i": 84,
+  "principal": [
+   "T1555.002"
+  ],
+  "alternativas": [
+   "T1003"
+  ],
+  "ambiguo": false,
+  "justificacion": "Lee la memoria del servicio de credenciales en macOS (securityd)."
+ },
+ {
+  "i": 85,
+  "principal": [
+   "T1555.002"
+  ],
+  "alternativas": [
+   "T1003",
+   "T1555.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Binario abre la memoria de un servicio del sistema en Mac buscando cadenas."
+ },
+ {
+  "i": 86,
+  "principal": [
+   "T1558.005"
+  ],
+  "alternativas": [
+   "T1558"
+  ],
+  "ambiguo": false,
+  "justificacion": "Copia archivos de caché de credenciales Kerberos desde servidor Linux."
+ },
+ {
+  "i": 87,
+  "principal": [
+   "T1558.005"
+  ],
+  "alternativas": [
+   "T1558",
+   "T1560.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Lee archivos de caché de tickets en /tmp y los comprime."
+ },
+ {
+  "i": 88,
+  "principal": [
+   "T1561.002"
+  ],
+  "alternativas": [
+   "T1561",
+   "T1561.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Sobrescribió sectores del disco dejando el equipo sin arrancar."
+ },
+ {
+  "i": 89,
+  "principal": [
+   "T1561.002"
+  ],
+  "alternativas": [
+   "T1561",
+   "T1561.001",
+   "T1006"
+  ],
+  "ambiguo": false,
+  "justificacion": "Escritura directa al disco por binario desconocido y sistema que no arranca."
+ },
+ {
+  "i": 90,
+  "principal": [
+   "T1567.004"
+  ],
+  "alternativas": [
+   "T1567",
+   "T1071.001"
+  ],
+  "ambiguo": false,
+  "justificacion": "Datos enviados a un webhook externo con mensajes periódicos JSON."
+ },
+ {
+  "i": 91,
+  "principal": [
+   "T1567.004"
+  ],
+  "alternativas": [
+   "T1567",
+   "T1041"
+  ],
+  "ambiguo": false,
+  "justificacion": "POST a URL de webhook fuera de la empresa con información de usuarios."
+ },
+ {
+  "i": 92,
+  "principal": [
+   "T1568.002"
+  ],
+  "alternativas": [
+   "T1071.004"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consulta de varios dominios generados y solo uno responde."
+ },
+ {
+  "i": 93,
+  "principal": [
+   "T1568.002"
+  ],
+  "alternativas": [
+   "T1071.004"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consultas DNS a muchos nombres parecidos y solo uno resuelve, seguido de conexión."
+ },
+ {
+  "i": 94,
+  "principal": [
+   "T1574.009"
+  ],
+  "alternativas": [
+   "T1574"
+  ],
+  "ambiguo": false,
+  "justificacion": "Servicio con ruta sin comillas ejecuta binario desde carpeta escribible."
+ },
+ {
+  "i": 95,
+  "principal": [
+   "T1574.009"
+  ],
+  "alternativas": [
+   "T1574"
+  ],
+  "ambiguo": false,
+  "justificacion": "Servicio arranca ejecutable de ruta inesperada porque la configuración no tenía comillas."
+ },
+ {
+  "i": 96,
+  "principal": [
+   "T1574.012"
+  ],
+  "alternativas": [
+   "T1574"
+  ],
+  "ambiguo": false,
+  "justificacion": "Variable de perfilado para que proceso .NET cargue una DLL desde Temp."
+ },
+ {
+  "i": 97,
+  "principal": [
+   "T1574.012"
+  ],
+  "alternativas": [
+   "T1574"
+  ],
+  "ambiguo": false,
+  "justificacion": "Variable de entorno de perfilado apuntando a una DLL de usuario cargada por app .NET."
+ },
+ {
+  "i": 98,
+  "principal": [
+   "T1574.013"
+  ],
+  "alternativas": [
+   "T1055"
+  ],
+  "ambiguo": false,
+  "justificacion": "Modifica la tabla de callbacks para redirigir una función a código en memoria."
+ },
+ {
+  "i": 99,
+  "principal": [
+   "T1574.013"
+  ],
+  "alternativas": [
+   "T1055",
+   "T1106"
+  ],
+  "ambiguo": true,
+  "justificacion": "Escribe en estructuras del proceso y llama función que no coincide con el módulo; texto vago."
+ },
+ {
+  "i": 100,
+  "principal": [
+   "T1583.001"
+  ],
+  "alternativas": [
+   "T1583"
+  ],
+  "ambiguo": false,
+  "justificacion": "Registro de varios dominios nuevos desde la misma cuenta usados para enviar correos."
+ },
+ {
+  "i": 101,
+  "principal": [
+   "T1583.001"
+  ],
+  "alternativas": [
+   "T1583"
+  ],
+  "ambiguo": false,
+  "justificacion": "Cuenta creando dominios que imitan servicios internos y configurando correo."
+ },
+ {
+  "i": 102,
+  "principal": [
+   "T1588.003"
+  ],
+  "alternativas": [
+   "T1553.002",
+   "T1587.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Solicitud de certificado de firma de código para proyecto inexistente."
+ },
+ {
+  "i": 103,
+  "principal": [
+   "T1588.003"
+  ],
+  "alternativas": [
+   "T1553.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Solicitud de certificado de firma desde identidad de desarrollo sin repositorios asociados."
+ },
+ {
+  "i": 104,
+  "principal": [
+   "T1588.006",
+   "T1588.005"
+  ],
+  "alternativas": [
+   "T1593"
+  ],
+  "ambiguo": false,
+  "justificacion": "Busca exploits y pruebas de concepto de un servicio expuesto en foros públicos."
+ },
+ {
+  "i": 105,
+  "principal": [
+   "T1588.006",
+   "T1588.005"
+  ],
+  "alternativas": [
+   "T1595.002",
+   "T1190"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consultas a sitios de vulnerabilidades sobre versión específica de un servidor."
+ },
+ {
+  "i": 106,
+  "principal": [
+   "T1596.003"
+  ],
+  "alternativas": [
+   "T1590"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consulta certificados públicos de la empresa y luego conexión a servicio interno."
+ },
+ {
+  "i": 107,
+  "principal": [
+   "T1596.003"
+  ],
+  "alternativas": [
+   "T1590.002"
+  ],
+  "ambiguo": false,
+  "justificacion": "Consultas a registros públicos de certificados con dominios de la organización."
+ },
+ {
+  "i": 108,
+  "principal": [
+   "T1650"
+  ],
+  "alternativas": [
+   "T1078",
+   "T1199"
+  ],
+  "ambiguo": true,
+  "justificacion": "Cuenta nueva con acceso comprado a panel interno y login desde otra IP."
+ },
+ {
+  "i": 109,
+  "principal": [
+   "T1078"
+  ],
+  "alternativas": [
+   "T1136",
+   "T1650",
+   "T1199"
+  ],
+  "ambiguo": true,
+  "justificacion": "Identidad recién creada entra al portal administrativo coincidiendo con cambio de contraseña."
+ },
+ {
+  "i": 110,
+  "principal": [
+   "T1654"
+  ],
+  "alternativas": [
+   "T1119",
+   "T1530"
+  ],
+  "ambiguo": false,
+  "justificacion": "Revisó registros de auditoría de servicios de nube y los exportó."
+ },
+ {
+  "i": 111,
+  "principal": [
+   "T1654"
+  ],
+  "alternativas": [
+   "T1530",
+   "T1119"
+  ],
+  "ambiguo": false,
+  "justificacion": "Identidad consulta eventos de auditoría de varios proyectos y descarga un resumen."
+ },
+ {
+  "i": 112,
+  "principal": [
+   "T1671"
+  ],
+  "alternativas": [
+   "T1528",
+   "T1114"
+  ],
+  "ambiguo": false,
+  "justificacion": "Integración de aplicación en la nube que lee correo y archivos sin aprobación."
+ },
+ {
+  "i": 113,
+  "principal": [
+   "T1671"
+  ],
+  "alternativas": [
+   "T1528",
+   "T1114"
+  ],
+  "ambiguo": false,
+  "justificacion": "Integración OAuth con app externa que pide lectura de correo y accede a buzones."
+ },
+ {
+  "i": 114,
+  "principal": [
+   "T1564.012"
+  ],
+  "alternativas": [
+   "T1685"
+  ],
+  "ambiguo": false,
+  "justificacion": "Exclusión de antivirus para carpeta de usuario que empieza a recibir binarios."
+ },
+ {
+  "i": 115,
+  "principal": [
+   "T1564.012"
+  ],
+  "alternativas": [
+   "T1685"
+  ],
+  "ambiguo": false,
+  "justificacion": "Política de exclusión nueva en ruta Temp y luego aparecen ejecutables."
+ },
+ {
+  "i": 116,
+  "principal": [
+   "T1070.003",
+   "T1690"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Desactivó historial de comandos y borró el archivo de historial del shell."
+ },
+ {
+  "i": 117,
+  "principal": [
+   "T1070.003",
+   "T1690"
+  ],
+  "alternativas": [],
+  "ambiguo": false,
+  "justificacion": "Sesión SSH que cambia variables para no guardar comandos y elimina el historial."
+ },
+ {
+  "i": 118,
+  "principal": [
+   "T1698"
+  ],
+  "alternativas": [
+   "T1685.007",
+   "T1700"
+  ],
+  "ambiguo": false,
+  "justificacion": "Asistente lee documento con instrucciones ocultas y ejecuta acción no pedida."
+ },
+ {
+  "i": 119,
+  "principal": [
+   "T1698"
+  ],
+  "alternativas": [
+   "T1700",
+   "T1685.007"
+  ],
+  "ambiguo": false,
+  "justificacion": "Agente de IA procesa archivo con texto oculto y consulta datos de otro usuario."
+ }
+]
