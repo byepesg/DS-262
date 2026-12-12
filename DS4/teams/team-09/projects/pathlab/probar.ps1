@@ -7,3 +7,5 @@ if ($LASTEXITCODE -ne 0) { throw "No se pudieron compilar las pruebas" }
 if ($LASTEXITCODE -ne 0) { throw "Pruebas base fallidas" }
 & java -cp out pathlab.DifferentialTest
 if ($LASTEXITCODE -ne 0) { throw "Pruebas diferenciales fallidas" }
+& java -cp out pathlab.FinalTest
+if ($LASTEXITCODE -ne 0) { throw "Pruebas finales fallidas" }
