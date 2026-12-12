@@ -9,6 +9,7 @@ public final class BinaryMinHeap<T extends Comparable<? super T>> {
 
     public boolean isEmpty() { return size == 0; }
     public int size() { return size; }
+    public int capacity() { return heap.length; }
 
     public void add(T item) {
         if (item == null) throw new IllegalArgumentException("No se permiten nulos.");

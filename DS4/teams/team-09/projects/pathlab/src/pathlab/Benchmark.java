@@ -17,7 +17,7 @@ public final class Benchmark {
         if (repetitions < 1 || repetitions > 100000) {
             throw new IllegalArgumentException("Repeticiones entre 1 y 100000.");
         }
-        System.out.println("algoritmo,filas,columnas,repeticiones,ruta,pasos,costo,explorados,tiempo_medio_ms");
+        System.out.println("algoritmo,filas,columnas,repeticiones,ruta,pasos,costo,explorados,frontera_maxima,capacidad_frontera,tiempo_medio_ms");
         for (String name : new String[]{"BFS", "Dijkstra", "A*"}) {
             try {
                 for (int warmup = 0; warmup < Math.min(repetitions, 10); warmup++) run(map, name);
@@ -27,9 +27,9 @@ public final class Benchmark {
                     last = run(map, name);
                     nanos += last.elapsedNanos();
                 }
-                System.out.printf(Locale.US, "%s,%d,%d,%d,%s,%d,%d,%d,%.6f%n",
+                System.out.printf(Locale.US, "%s,%d,%d,%d,%s,%d,%d,%d,%d,%d,%.6f%n",
                         name, map.rows(), map.columns(), repetitions, last.found(),
-                        last.steps(), last.totalCost(), last.explored(), nanos / repetitions / 1e6);
+                        last.steps(), last.totalCost(), last.explored(), last.peakFrontier(), last.frontierCapacity(), nanos / repetitions / 1e6);
             } catch (IllegalArgumentException error) {
                 System.err.println("Se omite " + name + ": " + error.getMessage());
             }
