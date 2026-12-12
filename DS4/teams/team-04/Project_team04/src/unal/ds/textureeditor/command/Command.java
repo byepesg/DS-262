@@ -1,5 +1,9 @@
 package unal.ds.textureeditor.command;
 
-public class Command {
-    
+/** Acción reversible sobre el bloque (patrón Command). */
+public interface Command {
+    /** Aplica (o reaplica) la acción. */
+    void execute();
+    /** Revierte la acción. */
+    void undo();
 }

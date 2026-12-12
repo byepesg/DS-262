@@ -11,13 +11,20 @@ import java.awt.Shape;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
+import java.util.EnumMap;
 import javax.swing.JComponent;
 import javax.swing.SwingUtilities;
 import unal.ds.textureeditor.EditorState;
 import unal.ds.textureeditor.model.BlockModel;
 import unal.ds.textureeditor.model.Face;
+import unal.ds.textureeditor.tools.BrushSelectTool;
+import unal.ds.textureeditor.tools.BucketTool;
+import unal.ds.textureeditor.tools.PencilTool;
+import unal.ds.textureeditor.tools.PickerTool;
+import unal.ds.textureeditor.tools.Tool;
+import unal.ds.textureeditor.tools.WandTool;
 
-/** Lienzo 2D: las seis caras desplegadas en cruz, con zoom y pan. */
+/** Lienzo 2D: las seis caras desplegadas en cruz, con zoom y pan. Delega el dibujo en las herramientas. */
 public class Canvas2DPanel extends JComponent {
     private final EditorState state;
     private double zoom = 1, panX, panY;   // zoom = píxeles de pantalla por texel
@@ -27,17 +34,28 @@ public class Canvas2DPanel extends JComponent {
     private boolean selecting;
     private int selFace, selX0, selY0, selX1, selY1;
 
+    private final EnumMap<EditorState.Tool, Tool> tools = new EnumMap<>(EditorState.Tool.class);
+    private Tool activeTool;   // herramienta que recibió el clic actual (para drag/release)
+
     public Canvas2DPanel(EditorState state) {
         this.state = state;
         setPreferredSize(new Dimension(640, 520));
+        tools.put(EditorState.Tool.PAINT, new PencilTool(false));
+        tools.put(EditorState.Tool.ERASER, new PencilTool(true));
+        tools.put(EditorState.Tool.BUCKET, new BucketTool());
+        tools.put(EditorState.Tool.WAND, new WandTool());
+        tools.put(EditorState.Tool.PICKER, new PickerTool());
+        tools.put(EditorState.Tool.BRUSH_SELECT, new BrushSelectTool());
+
         MouseAdapter ma = new MouseAdapter() {
             @Override public void mousePressed(MouseEvent e) {
+                requestFocusInWindow();   // saca el foco de los campos de texto para que funcionen los atajos
                 lastMx = e.getX();
                 lastMy = e.getY();
                 panning = SwingUtilities.isMiddleMouseButton(e) || e.isAltDown();
                 if (panning) return;
                 if (state.tool == EditorState.Tool.RECT_SELECT) beginSelect(e);
-                else handle(e);
+                else pressTool(e);
             }
 
             @Override public void mouseDragged(MouseEvent e) {
@@ -50,12 +68,17 @@ public class Canvas2DPanel extends JComponent {
                 } else if (state.tool == EditorState.Tool.RECT_SELECT) {
                     updateSelect(e);
                 } else {
-                    handle(e);
+                    dragTool(e);
                 }
             }
 
             @Override public void mouseReleased(MouseEvent e) {
                 if (selecting) finishSelect(e);
+                if (activeTool != null) {
+                    activeTool.release(state);
+                    activeTool = null;
+                    state.fireChanged();
+                }
                 panning = false;
             }
             @Override public void mouseWheelMoved(MouseWheelEvent e) {
@@ -102,12 +125,24 @@ public class Canvas2DPanel extends JComponent {
         return new int[]{f, x, y};
     }
 
-    private void handle(MouseEvent e) {
+    // ---- herramientas ----
+    private void pressTool(MouseEvent e) {
+        if (!SwingUtilities.isLeftMouseButton(e)) return;
+        int[] h = hit(e.getX(), e.getY());
+        Tool t = tools.get(state.tool);
+        if (h == null || t == null) return;
+        state.currentFace = h[0];
+        activeTool = t;
+        t.press(state, h[0], h[1], h[2], e.isShiftDown(), e.isControlDown());
+        state.fireChanged();
+    }
+
+    private void dragTool(MouseEvent e) {
+        if (activeTool == null) return;
         int[] h = hit(e.getX(), e.getY());
         if (h == null) return;
         state.currentFace = h[0];
-        // TEMPORAL: pinta directo. En el paso de herramientas se reemplaza por state.tool.
-        if (SwingUtilities.isLeftMouseButton(e)) state.block.set(h[0], h[1], h[2], state.colorArgb());
+        activeTool.drag(state, h[0], h[1], h[2]);
         state.fireChanged();
     }
 
