@@ -1,0 +1,154 @@
+[gd_scene format=3 uid="uid://dn33hnled668m"]
+
+[ext_resource type="Script" path="res://scripts/core/audio_settings.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://bge3cdwhwx1l6" path="res://assets/fonts/alagard.ttf" id="2_font"]
+[ext_resource type="StyleBox" uid="uid://bq1pkk72px4od" path="res://assets/fonts/tree_labels.tres" id="3_panel"]
+[ext_resource type="StyleBox" uid="uid://h821nv0bc655" path="res://assets/fonts/tree_button.tres" id="4_normal"]
+[ext_resource type="StyleBox" uid="uid://d36q20kgjxpau" path="res://assets/fonts/tree_button_press.tres" id="5_pressed"]
+[ext_resource type="StyleBox" uid="uid://y3pqvxcdqxhy" path="res://assets/fonts/tree_button_hover.tres" id="6_hover"]
+
+[sub_resource type="Theme" id="SettingsTheme"]
+default_font = ExtResource("2_font")
+default_font_size = 10
+
+[sub_resource type="StyleBoxFlat" id="SliderTrack"]
+bg_color = Color(0.08, 0.08, 0.12, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.25, 0.44, 0.5, 1)
+
+[sub_resource type="StyleBoxFlat" id="SliderFill"]
+bg_color = Color(0.25, 0.44, 0.5, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.93, 0.55, 1)
+
+[node name="AudioSettings" type="Control" unique_id=310462637]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = SubResource("SettingsTheme")
+script = ExtResource("1_script")
+
+[node name="Dim" type="ColorRect" parent="." unique_id=8491204]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.03, 0.04, 0.07, 0.94)
+
+[node name="Panel" type="Panel" parent="." unique_id=1840756686]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -145.0
+offset_top = -88.0
+offset_right = 145.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = ExtResource("3_panel")
+
+[node name="Title" type="Label" parent="Panel" unique_id=421597199]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 11.0
+offset_right = 274.0
+offset_bottom = 29.0
+theme_override_colors/font_color = Color(0.95, 0.93, 0.55, 1)
+theme_override_font_sizes/font_size = 13
+text = "VOLUMEN"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MusicLabel" type="Label" parent="Panel" unique_id=1913041795]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 44.0
+offset_right = 190.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.91, 0.87, 0.75, 1)
+text = "Música"
+
+[node name="MusicValue" type="Label" parent="Panel" unique_id=1925714592]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 224.0
+offset_top = 44.0
+offset_right = 270.0
+offset_bottom = 58.0
+theme_override_colors/font_color = Color(0.95, 0.93, 0.55, 1)
+text = "65%"
+horizontal_alignment = 2
+
+[node name="MusicSlider" type="HSlider" parent="Panel" unique_id=1643496930]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 18.0
+offset_top = 60.0
+offset_right = 272.0
+offset_bottom = 78.0
+tooltip_text = "Ajustar música"
+theme_override_styles/slider = SubResource("SliderTrack")
+theme_override_styles/grabber_area = SubResource("SliderFill")
+theme_override_styles/grabber_area_highlight = SubResource("SliderFill")
+value = 65.0
+
+[node name="SFXLabel" type="Label" parent="Panel" unique_id=1638424496]
+layout_mode = 0
+offset_left = 18.0
+offset_top = 89.0
+offset_right = 190.0
+offset_bottom = 103.0
+theme_override_colors/font_color = Color(0.91, 0.87, 0.75, 1)
+text = "Efectos"
+
+[node name="SFXValue" type="Label" parent="Panel" unique_id=1657088469]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 224.0
+offset_top = 89.0
+offset_right = 270.0
+offset_bottom = 103.0
+theme_override_colors/font_color = Color(0.95, 0.93, 0.55, 1)
+text = "80%"
+horizontal_alignment = 2
+
+[node name="SFXSlider" type="HSlider" parent="Panel" unique_id=1823423525]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 18.0
+offset_top = 105.0
+offset_right = 272.0
+offset_bottom = 123.0
+tooltip_text = "Ajustar efectos"
+theme_override_styles/slider = SubResource("SliderTrack")
+theme_override_styles/grabber_area = SubResource("SliderFill")
+theme_override_styles/grabber_area_highlight = SubResource("SliderFill")
+value = 80.0
+
+[node name="BackButton" type="Button" parent="Panel" unique_id=622175713]
+layout_mode = 0
+offset_left = 100.0
+offset_top = 142.0
+offset_right = 190.0
+offset_bottom = 162.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.95, 0.93, 0.55, 1)
+theme_override_font_sizes/font_size = 9
+theme_override_styles/normal = ExtResource("4_normal")
+theme_override_styles/pressed = ExtResource("5_pressed")
+theme_override_styles/hover = ExtResource("6_hover")
+text = "Volver"

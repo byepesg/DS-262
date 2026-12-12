@@ -28,31 +28,22 @@ const SFX_PATHS := {
 	"combat_defeat": "res://assets/audio/sfx/combat/combat_defeat.wav",
 	"skill_unlock": "res://assets/audio/sfx/skills/skill_unlock.wav",
 	"skill_locked": "res://assets/audio/sfx/skills/skill_locked.wav",
+	"power_cast": "res://assets/audio/sfx/skills/power_cast.wav",
 }
 
-const MUSIC_PATHS := {
-	"menu": "res://assets/audio/music/menu.wav",
-	"exploration": "res://assets/audio/music/exploration.wav",
-	"combat": "res://assets/audio/music/combat.wav",
-	"victory": "res://assets/audio/music/victory.wav",
-	"defeat": "res://assets/audio/music/defeat.wav",
-}
+const MIN_BUS_VOLUME_DB := -80.0
+const VOLUME_CONFIG: AudioVolumeConfig = preload(
+		"res://resources/audio/audio_volume_config.tres")
 
-var music_player: AudioStreamPlayer
 var sfx_players: Array[AudioStreamPlayer] = []
 var _streams: Dictionary = {}
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	_ensure_bus("Music")
 	_ensure_bus("SFX")
 	_ensure_bus("UI")
-
-	music_player = AudioStreamPlayer.new()
-	music_player.name = "MusicPlayer"
-	music_player.bus = "Music"
-	music_player.process_mode = Node.PROCESS_MODE_ALWAYS
-	add_child(music_player)
+	_ensure_bus("Music")
+	_apply_bus_volume("Music", VOLUME_CONFIG.music_volume_percent)
 
 	for i in 12:
 		var player := AudioStreamPlayer.new()
@@ -70,6 +61,23 @@ func _ensure_bus(bus_name: String) -> void:
 	AudioServer.set_bus_name(index, bus_name)
 	AudioServer.set_bus_send(index, "Master")
 
+func _apply_bus_volume(bus_name: String, percent: float) -> void:
+	var index := AudioServer.get_bus_index(bus_name)
+	if index < 0:
+		push_error("No existe el bus de audio: " + bus_name)
+		return
+	var linear_volume := clampf(percent, 0.0, 100.0) / 100.0
+	var volume_db := MIN_BUS_VOLUME_DB if linear_volume <= 0.0 \
+			else linear_to_db(linear_volume)
+	AudioServer.set_bus_volume_db(index, volume_db)
+
+func get_sfx_volume_db(effect: String, base_volume_db: float = 0.0) -> float:
+	var percent := clampf(float(VOLUME_CONFIG.sfx_volume_percent.get(effect, 100.0)),
+			0.0, 200.0)
+	if percent <= 0.0:
+		return MIN_BUS_VOLUME_DB
+	return base_volume_db + linear_to_db(percent / 100.0)
+
 func _get_stream(path: String) -> AudioStream:
 	if _streams.has(path):
 		return _streams[path]
@@ -78,36 +86,9 @@ func _get_stream(path: String) -> AudioStream:
 		return null
 	var stream := load(path) as AudioStream
 	if stream is AudioStreamWAV:
-		if path.begins_with("res://assets/audio/music/"):
-			stream.loop_mode = AudioStreamWAV.LOOP_FORWARD
-		else:
-			stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
+		stream.loop_mode = AudioStreamWAV.LOOP_DISABLED
 	_streams[path] = stream
 	return stream
-
-func play_music(track: String, fade_in: float = 0.8, volume_db: float = -12.0) -> void:
-	if not MUSIC_PATHS.has(track):
-		push_warning("Música desconocida: " + track)
-		return
-	var stream := _get_stream(MUSIC_PATHS[track])
-	if stream == null:
-		return
-	if music_player.playing and music_player.stream == stream:
-		return
-	music_player.stop()
-	music_player.stream = stream
-	music_player.volume_db = -60.0
-	music_player.play()
-	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_property(music_player, "volume_db", volume_db, fade_in)
-
-func stop_music(fade_out: float = 0.5) -> void:
-	if not music_player.playing:
-		return
-	var tween := create_tween().set_pause_mode(Tween.TWEEN_PAUSE_PROCESS)
-	tween.tween_property(music_player, "volume_db", -60.0, fade_out)
-	await tween.finished
-	music_player.stop()
 
 func play_sfx(effect: String, volume_db: float = 0.0, pitch_scale: float = 1.0) -> void:
 	if not SFX_PATHS.has(effect):
@@ -119,7 +100,7 @@ func play_sfx(effect: String, volume_db: float = 0.0, pitch_scale: float = 1.0) 
 	for player in sfx_players:
 		if not player.playing:
 			player.stream = stream
-			player.volume_db = volume_db
+			player.volume_db = get_sfx_volume_db(effect, volume_db)
 			player.pitch_scale = pitch_scale
 			player.play()
 			return

@@ -23,6 +23,17 @@ Los efectos deben conservar sus rutas y nombres para que el juego los encuentre.
 | `music/victory.wav` | 8–12 s | No | −12 dB | Resolución victoriosa corta |
 | `music/defeat.wav` | 6–10 s | Sí o no | −12 dB | Tono grave y melancólico |
 
+`scripts/audio/music_manager.gd` administra las cinco pistas: `menu.wav` para el menú, `exploration.wav` durante la exploración, `combat.wav` al entrar en combate, `victory.wav` al completar el juego y `defeat.wav` en la pantalla de derrota. Todas se reproducen en bucle excepto `victory.wav`, que suena una sola vez. La música usa el bus `Music` y los efectos usan `SFX`.
+
+### Ajustar volúmenes en Godot
+
+1. En el panel **FileSystem**, abre `resources/audio/audio_volume_config.tres`.
+2. En el **Inspector**, edita `music_volume_percent` para el nivel general de las pistas.
+3. Expande `sfx_volume_percent` y edita la entrada del efecto que quieras cambiar (`player_attack`, `enemy_attack_rat`, `power_cast`, etc.).
+4. Guarda el recurso con Ctrl+S. No hace falta cambiar el menú ni modificar los archivos WAV.
+
+Los valores de efectos son porcentajes de la ganancia ya indicada en el código que llama al efecto: 100 % deja el nivel actual, 50 % reduce su amplitud a la mitad, 150 % la aumenta un 50 % y 0 % silencia únicamente ese efecto. El rango aplicado es 0–200 %. La configuración inicial está a 100 % para mantener el balance existente; ajusta solo los sonidos que necesiten corrección.
+
 ## Interfaz
 
 | Archivo | Duración | Volumen relativo | Descripción |
@@ -84,6 +95,7 @@ Los efectos deben conservar sus rutas y nombres para que el juego los encuentre.
 |---|---:|---:|---|
 | `sfx/skills/skill_unlock.wav` | 0.70–1.20 s | −6 dB | Chime ascendente o chispa mágica |
 | `sfx/skills/skill_locked.wav` | 0.25–0.45 s | −10 dB | Respuesta negativa breve |
+| `sfx/skills/power_cast.wav` | 0.80 s | −7 dB | Estallido arcano ascendente al completar y lanzar un poder |
 
 ## Reemplazo
 

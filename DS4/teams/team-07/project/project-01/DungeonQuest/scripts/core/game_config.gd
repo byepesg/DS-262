@@ -26,7 +26,7 @@ const BOSS_ENGAGE_RADIUS := 56.0
 # Player exploration movement and turn-based combat stats
 const PLAYER_MOVE_SPEED := 75.0
 const PLAYER_STATS := {
-	"name": "Jugador",
+	"name": "Claudio",
 	"max_hp": 60,
 	"attack": 10,
 	"speed": 10.0,

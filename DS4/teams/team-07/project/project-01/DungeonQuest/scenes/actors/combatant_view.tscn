@@ -20,7 +20,7 @@ script = ExtResource("1_view")
 
 [node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1579901051]
 unique_name_in_owner = true
-position = Vector2(0, -28)
+position = Vector2(0, -24)
 scale = Vector2(2, 2)
 sprite_frames = ExtResource("2_frames")
 animation = &"idle"

@@ -161,9 +161,9 @@ La variedad de enemigos posibles aumenta con la distancia de la sala desde la en
 
 ## Audio
 
-El proyecto incluye `AudioManager` como autoload central. Administra música, efectos de interfaz, combate, puertas, enemigos y habilidades mediante buses de `Music`, `SFX` y `UI`.
+El proyecto incluye `AudioManager` para los efectos y `MusicManager` para las pistas musicales. La música se enruta por `Music` y los efectos por `SFX`. El volumen se configura en `resources/audio/audio_volume_config.tres`, sin un menú en el juego. En Godot, abre ese recurso desde el panel **FileSystem**; en el **Inspector**, modifica `music_volume_percent` o el valor del efecto concreto dentro de `sfx_volume_percent`. 100 % conserva el nivel que ya tenía esa llamada de sonido, 50 % lo reduce a la mitad y 0 % lo silencia. Guarda el recurso para conservar los cambios.
 
-Los archivos temporales están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
+Los archivos de audio están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. El lanzamiento de poderes reproduce `sfx/skills/power_cast.wav`. Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
 
 Las transiciones entre escenas incluyen `scene_transition.wav`; al entrar o salir del combate se utiliza `combat_transition.wav`. El botón de inicio y otras acciones principales reproducen `ui_confirm.wav`.
 

@@ -7,9 +7,9 @@ func _ready() -> void:
 	$MenuButton.mouse_entered.connect(_on_button_hover)
 	$ExitButton.pressed.connect(_on_exit_confirmed)
 	$MenuButton.pressed.connect(_on_menu_confirmed)
-	var audio := get_node_or_null("/root/AudioManager")
-	if audio != null:
-		audio.play_music("victory", 0.8, -12.0)
+	var music := get_node_or_null("/root/MusicManager")
+	if music != null:
+		music.play_music("victory")
 
 func _on_button_hover() -> void:
 	_play_ui_sound("ui_hover", -16.0)

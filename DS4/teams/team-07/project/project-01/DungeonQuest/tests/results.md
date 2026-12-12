@@ -18,11 +18,13 @@ Generado con `tests/run_tests.gd` (Godot 4.7.2-stable (official)).
 | Encuentro del jefe | 3 | 3 |
 | Enemigo jefe | 5 | 5 |
 | Configuración del juego | 3 | 3 |
-| Audio | 9 | 9 |
+| Música | 20 | 20 |
+| Configuración de volumen | 10 | 10 |
+| Audio | 13 | 13 |
 | SkillTree | 30 | 30 |
 | SkillTree (guardado) | 7 | 7 |
 | Integración | 7 | 7 |
-| **Total** | **131** | **131** |
+| **Total** | **165** | **165** |
 
 ## Generación procedural (n = 8 salas, 16 combinaciones de paredes de entrada/salida, 150 semillas c/u)
 
@@ -39,31 +41,31 @@ Generado con `tests/run_tests.gd` (Godot 4.7.2-stable (official)).
 
 | n | tiempo total (ms) | µs por operación | µs/op ÷ log₂(n) |
 |---|---|---|---|
-| 1000 | 107.7 | 53.87 | 5.406 |
-| 10000 | 940.8 | 47.04 | 3.540 |
-| 100000 | 7869.1 | 39.35 | 2.369 |
+| 1000 | 76.2 | 38.11 | 3.824 |
+| 10000 | 610.5 | 30.53 | 2.297 |
+| 100000 | 5996.0 | 29.98 | 1.805 |
 
 ### CircularQueue: n encolados seguidos de n desencolados
 
 | n | tiempo total (ms) | µs por operación |
 |---|---|---|
-| 1000 | 3.6 | 1.807 |
-| 10000 | 79.6 | 3.982 |
-| 100000 | 304.7 | 1.523 |
+| 1000 | 1.6 | 0.802 |
+| 10000 | 17.5 | 0.876 |
+| 100000 | 196.2 | 0.981 |
 
 ### DungeonGraph: generación (Kruskal + Union-Find) y BFS según el número de salas
 
 | Salas | generación (ms) | aristas | BFS entrada→salida (µs, promedio de 20) | salas en el camino |
 |---|---|---|---|---|
-| 8 | 0.46 | 8 | 64.0 | 5 |
-| 32 | 3.35 | 39 | 85.8 | 10 |
-| 128 | 27.70 | 159 | 638.0 | 25 |
-| 512 | 361.61 | 639 | 2336.8 | 46 |
+| 8 | 0.39 | 8 | 27.2 | 5 |
+| 32 | 1.58 | 39 | 66.8 | 10 |
+| 128 | 18.48 | 159 | 645.2 | 25 |
+| 512 | 381.65 | 639 | 2795.9 | 46 |
 
 ### SkillTree: n habilidades (cadena de dos ramas)
 
 | n | n inserciones (ms) | find del último (µs) | levels() (ms) |
 |---|---|---|---|
-| 100 | 19.3 | 148 | 0.52 |
-| 500 | 614.2 | 757 | 2.05 |
-| 2000 | 18646.1 | 12249 | 21.02 |
+| 100 | 28.4 | 145 | 0.66 |
+| 500 | 834.3 | 1005 | 2.67 |
+| 2000 | 6104.8 | 5663 | 9.97 |

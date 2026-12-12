@@ -7,9 +7,9 @@ func _ready() -> void:
 	_setup_button_motion($StartButton)
 	_setup_button_motion($SkillsButton)
 	_setup_button_motion($ExitButton)
-	var audio := get_node_or_null("/root/AudioManager")
-	if audio != null:
-		audio.play_music("menu")
+	var music := get_node_or_null("/root/MusicManager")
+	if music != null:
+		music.play_music("menu")
 
 func _setup_button_motion(button: TextureButton) -> void:
 	button.pivot_offset = button.size / 2.0

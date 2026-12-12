@@ -22,9 +22,9 @@ var transitioning: bool = false
 var player_hp: int = Combat.PLAYER_STATS["max_hp"]
 
 func _ready() -> void:
-	var audio := get_node_or_null("/root/AudioManager")
-	if audio != null:
-		audio.play_music("exploration")
+	var music := get_node_or_null("/root/MusicManager")
+	if music != null:
+		music.play_music("exploration")
 	fx = ScreenFX.new()
 	add_child(fx)
 
@@ -90,10 +90,11 @@ func _on_enemy_caught(enemy: Enemy) -> void:
 	transitioning = true
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.stop_music(0.35)
 		audio.play_sfx("enemy_alert", -4.0)
-		audio.play_music("combat", 0.25, -10.0)
 		audio.play_sfx("combat_transition", -8.0)
+	var music := get_node_or_null("/root/MusicManager")
+	if music != null:
+		music.play_music("combat")
 	player.can_move = false
 	player.velocity = Vector2.ZERO
 
@@ -119,7 +120,9 @@ func _on_combat_finished(player_won: bool, hp_left: int, group: Array,
 		var audio := get_node_or_null("/root/AudioManager")
 		if audio != null:
 			audio.play_sfx("combat_victory", -4.0)
-			audio.play_music("exploration", 0.8, -12.0)
+		var music := get_node_or_null("/root/MusicManager")
+		if music != null:
+			music.play_music("exploration")
 		await fx.close_transition(0.52, 0.026, 0.22)
 		combat.queue_free()
 		spawner.remove_group(group)
@@ -138,7 +141,9 @@ func _game_over() -> void:
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_sfx("combat_defeat", -3.0)
-		audio.play_music("defeat", 0.5, -12.0)
+	var music := get_node_or_null("/root/MusicManager")
+	if music != null:
+		music.play_music("defeat")
 	_transition_to_scene("res://scenes/ui/screens/game_over.tscn", true)
 
 # ---------- Cruce de puertas ----------

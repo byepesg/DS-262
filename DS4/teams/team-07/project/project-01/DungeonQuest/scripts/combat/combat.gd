@@ -423,7 +423,7 @@ func _cast_power(id: String) -> void:
 
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.play_sfx("ui_confirm", -8.0)
+		audio.play_sfx("power_cast", -7.0)
 
 	combo_mode = false
 	combo_bar.value = KEY_TIME_LIMIT

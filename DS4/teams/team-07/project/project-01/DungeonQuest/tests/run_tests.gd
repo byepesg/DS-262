@@ -38,6 +38,8 @@ func _run_tests() -> void:
 	test_boss_standoff()
 	test_boss_enemy()
 	test_game_config()
+	test_music_manager()
+	test_audio_volume_config()
 	test_audio_feedback()
 	test_player_step_audio()
 	test_skill_tree()
@@ -191,28 +193,154 @@ func test_game_config() -> void:
 			"movimiento del jugador y distancia de activación del jefe son configurables")
 	player.free()
 
+func test_music_manager() -> void:
+	_suite = "Música"
+	var music_manager := get_root().get_node_or_null("MusicManager")
+	check(music_manager != null, "el gestor de música está disponible como autoload")
+	if music_manager == null:
+		return
+
+	var music_script := music_manager.get_script() as GDScript
+	var track_paths: Dictionary = music_script.get_script_constant_map().get(
+			"TRACK_PATHS", {})
+	var expected_tracks := ["menu", "exploration", "combat", "victory", "defeat"]
+	check(track_paths.size() == expected_tracks.size(),
+			"el gestor registra todas las pistas disponibles")
+	for track in expected_tracks:
+		var music_path: String = track_paths.get(track, "")
+		var stream := load(music_path) as AudioStreamWAV if not music_path.is_empty() else null
+		check(stream != null and stream.get_length() > 0.0 and stream.data.size() > 0,
+				"la pista %s carga con datos de audio" % track)
+		var configured_stream := music_manager.call("_load_track", track) as AudioStreamWAV
+		var should_loop: bool = track != "victory"
+		check(configured_stream != null
+				and configured_stream.loop_mode == (
+						AudioStreamWAV.LOOP_FORWARD if should_loop
+						else AudioStreamWAV.LOOP_DISABLED),
+				"la pista %s tiene el modo de reproducción esperado" % track)
+		if should_loop and configured_stream != null:
+			check(configured_stream.loop_begin == 0
+					and configured_stream.loop_end == roundi(
+							configured_stream.get_length() * configured_stream.mix_rate),
+					"la pista %s configura el rango completo como bucle" % track)
+
+	var music_player := music_manager.get("music_player") as AudioStreamPlayer
+	check(music_player != null, "el gestor crea un reproductor persistente")
+	if music_player == null:
+		return
+
+	music_manager.call("play_music", "exploration")
+	check(music_manager.get("current_track") == "exploration"
+			and music_player.bus == "Music" and music_player.playing
+			and is_equal_approx(music_player.volume_db, -3.0),
+			"la exploración se reproduce en Music con su nivel de pista")
+	music_manager.call("play_music", "combat")
+	check(music_manager.get("current_track") == "combat"
+			and music_player.playing
+			and music_player.stream.resource_path == track_paths["combat"],
+			"el combate cambia a su pista y mantiene reproducción")
+	music_manager.call("play_music", "victory")
+	var victory_stream := music_player.stream as AudioStreamWAV
+	check(music_manager.get("current_track") == "victory"
+			and music_player.playing
+			and victory_stream.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+			"la victoria se reproduce una sola vez, sin bucle")
+	music_player.stop()
+
+func test_audio_volume_config() -> void:
+	_suite = "Configuración de volumen"
+	var audio := get_root().get_node_or_null("AudioManager")
+	check(audio != null, "el gestor de audio está disponible para los volúmenes configurables")
+	if audio == null:
+		return
+
+	var volume_config: AudioVolumeConfig = audio.get_script().get_script_constant_map() \
+			.get("VOLUME_CONFIG") as AudioVolumeConfig
+	check(volume_config != null,
+			"el gestor usa el recurso editable de configuración de volumen")
+	if volume_config == null:
+		return
+
+	var music_bus := AudioServer.get_bus_index("Music")
+	var sfx_bus := AudioServer.get_bus_index("SFX")
+	check(music_bus >= 0 and sfx_bus >= 0 and music_bus != sfx_bus,
+			"música y efectos mantienen buses independientes")
+	var music_manager := get_root().get_node_or_null("MusicManager")
+	var music_player := music_manager.get("music_player") as AudioStreamPlayer \
+			if music_manager != null else null
+	check(music_player != null and music_player.bus == "Music",
+			"el reproductor musical usa el bus ajustable de música")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(music_bus),
+			linear_to_db(volume_config.music_volume_percent / 100.0)),
+			"el recurso controla el volumen general de música")
+
+	var sfx_paths: Dictionary = audio.get_script().get_script_constant_map().get(
+			"SFX_PATHS", {})
+	var sfx_volumes: Dictionary = volume_config.sfx_volume_percent
+	check(sfx_volumes.size() == sfx_paths.size(),
+			"el recurso define un nivel individual para cada efecto")
+	var all_effects_configured := true
+	for effect in sfx_paths:
+		if not sfx_volumes.has(effect):
+			all_effects_configured = false
+	check(all_effects_configured,
+			"todas las claves de volumen coinciden con el catálogo de efectos")
+
+	sfx_volumes["player_attack"] = 50.0
+	var lowered_attack_volume: float = audio.call("get_sfx_volume_db",
+			"player_attack", -4.0)
+	sfx_volumes["player_attack"] = 100.0
+	check(is_equal_approx(lowered_attack_volume, -4.0 + linear_to_db(0.5)),
+			"ajustar un efecto modifica su ganancia sin cambiar los demás")
+	sfx_volumes["player_attack"] = 0.0
+	var muted_attack_volume: float = audio.call("get_sfx_volume_db",
+			"player_attack", -4.0)
+	sfx_volumes["player_attack"] = 100.0
+	check(muted_attack_volume <= -80.0,
+			"un efecto con volumen cero queda silenciado")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(sfx_bus), 0.0),
+			"los ajustes individuales conservan la ganancia base del bus SFX")
+
 func test_audio_feedback() -> void:
 	_suite = "Audio"
+	var audio_manager := get_root().get_node_or_null("AudioManager")
+	var sfx_players: Array = audio_manager.get("sfx_players") if audio_manager != null else []
+	var audio_constants: Dictionary = audio_manager.get_script().get_script_constant_map() \
+			if audio_manager != null else {}
+	var sfx_paths: Dictionary = audio_constants.get("SFX_PATHS", {})
+	check(not sfx_players.is_empty() and sfx_players[0].bus == "SFX",
+			"el enrutamiento existente de efectos se mantiene")
+
 	const ENEMY_HURT_PATH := "res://assets/audio/sfx/enemies/enemy_hurt.wav"
-	check(AudioManager.SFX_PATHS.get("enemy_hurt", "") == ENEMY_HURT_PATH,
+	check(sfx_paths.get("enemy_hurt", "") == ENEMY_HURT_PATH,
 			"el gestor registra el efecto de daño de enemigo")
 	var enemy_hurt := load(ENEMY_HURT_PATH) as AudioStreamWAV
 	check(enemy_hurt != null and enemy_hurt.get_length() > 0.0,
 			"el efecto de daño de enemigo carga como recurso reproducible")
-	var boss_sounds := {
-		"boss_entrance": 0.90,
-		"boss_attack": 0.55,
-		"boss_hurt": 0.30,
-		"boss_defeat": 1.10,
-	}
+	const POWER_CAST_PATH := "res://assets/audio/sfx/skills/power_cast.wav"
+	check(sfx_paths.get("power_cast", "") == POWER_CAST_PATH,
+			"el gestor registra el nuevo efecto de lanzamiento de poder")
+	var power_cast := load(POWER_CAST_PATH) as AudioStreamWAV
+	check(power_cast != null and power_cast.get_length() > 0.0
+			and power_cast.data.size() > 0,
+			"el efecto de poder contiene audio reproducible")
+	if audio_manager != null and power_cast != null:
+		audio_manager.call("play_sfx", "power_cast", -7.0)
+		var power_is_playing := false
+		for player in sfx_players:
+			if player.playing and player.stream.resource_path == POWER_CAST_PATH:
+				power_is_playing = true
+				break
+		check(power_is_playing, "activar el efecto de poder lo reproduce en el bus SFX")
+	var boss_sounds := ["boss_entrance", "boss_attack", "boss_hurt", "boss_defeat"]
 	for sound_name in boss_sounds:
-		var sound_path: String = AudioManager.SFX_PATHS.get(sound_name, "")
+		var sound_path: String = sfx_paths.get(sound_name, "")
 		if sound_path.is_empty():
-			check(false, "%s está registrado y carga con su duración de placeholder" % sound_name)
+			check(false, "%s está registrado y carga como WAV" % sound_name)
 			continue
 		var sound := load(sound_path) as AudioStreamWAV
-		check(sound != null and is_equal_approx(sound.get_length(), boss_sounds[sound_name]),
-				"%s está registrado y carga con su duración de placeholder" % sound_name)
+		check(sound != null and sound.get_length() > 0.0 and sound.data.size() > 0,
+				"%s está registrado y carga como WAV reproducible" % sound_name)
 
 func test_player_step_audio() -> void:
 	_suite = "Audio"
@@ -223,7 +351,10 @@ func test_player_step_audio() -> void:
 			and not PlayerActor.should_play_step(&"idle_down", 0, true)
 			and not PlayerActor.should_play_step(&"move_up", 0, false),
 			"no se generan pisadas en cuadros intermedios, quieto o bloqueado")
-	check(AudioManager.SFX_PATHS.has("player_step"),
+	var audio_manager := get_root().get_node_or_null("AudioManager")
+	var sfx_paths: Dictionary = audio_manager.get_script().get_script_constant_map() \
+			.get("SFX_PATHS", {}) if audio_manager != null else {}
+	check(sfx_paths.has("player_step"),
 			"el gestor registra el efecto de pisada del jugador")
 
 func _print_summary() -> void:
