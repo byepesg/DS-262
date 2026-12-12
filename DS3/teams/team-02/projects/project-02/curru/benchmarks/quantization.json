@@ -1,0 +1,45 @@
+{
+ "hardware": "8 threads, AVX2+FMA only (no AVX512/bf16), CPU inference with llama.cpp (llama-server /v1/embeddings), no GPU",
+ "model": "Qwen3-Embedding-4B fine-tuned (merged), reference vectors computed in bf16 on GPU",
+ "queries": "240 (120 operator, 120 alert) from the Spanish exam",
+ "size_gb": {
+  "f16": 8.05,
+  "Q8_0": 4.28,
+  "Q4_K_M": 2.5
+ },
+ "results": [
+  {
+   "model": "Q8_0",
+   "queries": 240,
+   "load_s": 16.2,
+   "latency_ms_median": 4475,
+   "latency_ms_p95": 7368,
+   "cosine_vs_reference_mean": 1.00079,
+   "cosine_min": 0.9972,
+   "top10_overlap_with_reference": 0.985,
+   "top1_quant": 0.483,
+   "top1_reference": 0.483,
+   "top3_quant": 0.767,
+   "top3_reference": 0.767,
+   "top10_quant": 0.904,
+   "top10_reference": 0.904
+  },
+  {
+   "model": "Q4_K_M",
+   "queries": 240,
+   "load_s": 2.1,
+   "latency_ms_median": 3813,
+   "latency_ms_p95": 6140,
+   "cosine_vs_reference_mean": 0.98112,
+   "cosine_min": 0.9656,
+   "top10_overlap_with_reference": 0.935,
+   "top1_quant": 0.454,
+   "top1_reference": 0.483,
+   "top3_quant": 0.762,
+   "top3_reference": 0.767,
+   "top10_quant": 0.9,
+   "top10_reference": 0.904
+  }
+ ],
+ "note": "Single run, 240 queries: a 2.9-point top-1 difference is within the noise of this sample size (about +-3 points), but the vector similarity (0.981) shows Q4_K_M does change the vectors."
+}

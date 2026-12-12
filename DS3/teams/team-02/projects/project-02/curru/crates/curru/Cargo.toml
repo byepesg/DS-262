@@ -1,0 +1,39 @@
+[package]
+name = "curru"
+description = "Curru: SOC triage assistant. Searches MITRE ATT&CK techniques, correlates Wazuh findings into incidents, and (optionally) explains them with an LLM."
+authors.workspace = true
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[lib]
+name = "curru"
+path = "src/lib.rs"
+
+[[bin]]
+name = "curru"
+path = "src/main.rs"
+
+[dependencies]
+curru-core = { path = "../curru-core" }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+reqwest = { version = "0.12", default-features = false, features = ["blocking", "json", "rustls-tls"] }
+rpassword = "7"
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+toml = "0.8"
+regex = "1"
+rayon = "1"
+unicode-normalization = "0.1"
+chrono = { version = "0.4", default-features = false, features = ["std", "clock"] }
+rusqlite = { version = "0.43", features = ["bundled"] }
+axum = { version = "0.8", features = ["macros"] }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "net", "signal", "time"] }
+tower-http = { version = "0.6", features = ["fs"] }
+hmac = "0.12"
+sha2 = "0.10"
+sha1 = "0.10"
+argon2 = "0.5"
+base64 = "0.22"

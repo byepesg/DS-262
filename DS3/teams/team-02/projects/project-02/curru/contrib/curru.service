@@ -1,0 +1,50 @@
+# Install: copy to /etc/systemd/system/, create the user (`useradd -r -s /usr/sbin/nologin curru`), put the binary in /usr/local/bin and the web console in /usr/share/curru/web,
+# the configuration and its secrets in /etc/curru (owned by root, group curru, mode 750), then `systemctl enable --now curru`. Bind to 127.0.0.1 and put a TLS proxy in front (docs/DEPLOYMENT.md).
+[Unit]
+Description=Curru SOC triage assistant
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=curru
+Group=curru
+Environment=CURRU_CONFIG=/etc/curru/config.toml
+ExecStart=/usr/local/bin/curru serve
+Restart=on-failure
+RestartSec=5
+
+# state: the SQLite store lives in /var/lib/curru; everything else is read-only
+StateDirectory=curru
+ReadWritePaths=/var/lib/curru
+UMask=0077
+
+# sandbox
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+PrivateUsers=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectKernelLogs=yes
+ProtectControlGroups=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+
+[Install]
+WantedBy=multi-user.target

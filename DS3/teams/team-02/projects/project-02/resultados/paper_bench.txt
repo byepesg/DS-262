@@ -1,0 +1,41 @@
+hilos rayon: 8
+
+== E-DSU: n elementos, m=1.5n uniones aleatorias (ms, mediana de 7) ==
+        n | halving+rango |      halving |      ingenuo | componentes
+    10000 |         0.14 |         0.26 |        25.33 |      522  (saltos medios ingenuo por union: 660.8)
+   100000 |         3.20 |         4.40 |      4661.72 |     5397  (saltos medios ingenuo por union: 6704.4)
+  1000000 |       154.07 |       141.21 |          NaN |    54189  (saltos medios ingenuo por union: 0.0)
+  4000000 |       838.60 |      1481.59 |          NaN |   216634  (saltos medios ingenuo por union: 0.0)
+-- cadena adversa: uniones (i,i+1) en orden, n elementos --
+     2000 | con rango+halving    0.015 ms | ingenuo     0.005 ms | saltos 0
+     4000 | con rango+halving    0.030 ms | ingenuo     0.010 ms | saltos 0
+     8000 | con rango+halving    0.058 ms | ingenuo     0.022 ms | saltos 0
+    16000 | con rango+halving    0.114 ms | ingenuo     0.044 ms | saltos 0
+
+== E-AUTO: vector ordenado+partition_point vs trie (cadenas aleatorias, 20 ids por clave) ==
+   claves |  build vec build trie |  consulta vec consulta trie |    iguales
+     1000 |      0.1ms      1.5ms |       0.14 us       0.43 us |       true
+    10000 |      1.5ms     20.0ms |       0.25 us       1.09 us |       true
+   100000 |     28.9ms    230.8ms |       0.81 us       4.57 us |       true
+  1000000 |    684.4ms   2686.2ms |       3.40 us      14.34 us |       true
+
+== E-RANK: top-20 por riesgo entre n incidentes (ms, mediana de 7); riesgo = u64 pseudoaleatorio ==
+        n |       sort   par_sort heap top20 select_nth  AVL build  AVL top20 | altura  log2n
+     1000 |      0.025      0.048      0.025      0.003      0.150   0.00051 |     12   10.0 
+    10000 |      0.349      0.325      0.256      0.029      2.061   0.00054 |     16   13.3 
+   100000 |      6.679      1.817      2.536      0.496     39.771   0.00052 |     20   16.6 
+  1000000 |     86.455     25.336     25.551      6.655   1244.007   0.00060 |     24   19.9 
+-- actualizacion incremental: n incidentes ya ordenados + 1000 altas, lista siempre ordenada (ms total) --
+     1000 | re-sort cada alta       2.81 | vector+insertar binario     0.20 | AVL (construir 1000+1000)     0.32
+    10000 | re-sort cada alta      19.08 | vector+insertar binario     1.54 | AVL (construir 10000+1000)     2.29
+   100000 | re-sort cada alta     186.95 | vector+insertar binario    16.61 | AVL (construir 100000+1000)    41.12
+
+== E-GRAFO: catalogo ATT&CK (data/enterprise-attack.json) ==
+carga+construccion: 624 ms | tecnicas con nombre: 706 
+expand() sobre todas: tecnicas con ruta Dijkstra a mitigacion = 106; alcance medio a 2 saltos (BFS) = 298, maximo = 1078
+expand() para las 706 tecnicas: 414.2 ms en total = 586.6 us por consulta
+autocomplete("pow", 8): 7.45 us (8 resultados)
+autocomplete("t1", 8): 7.48 us (8 resultados)
+autocomplete("cred", 8): 7.31 us (8 resultados)
+autocomplete("lateral", 8): 0.81 us (1 resultados)
+autocomplete("a", 8): 7.10 us (8 resultados)

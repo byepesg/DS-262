@@ -1,0 +1,36 @@
+# Curru + Qdrant (+ an optional local embedding server). Only the console is published, on 127.0.0.1. Tested with Docker 29: build, init, login, search.
+name: curru
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.2
+    networks: [backend]
+    volumes: [qdrant:/qdrant/storage]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  embeddings:
+    profiles: [local-embeddings]
+    image: ghcr.io/ggml-org/llama.cpp:server
+    command: ["-m", "/models/q4b-Q8_0.gguf", "--embedding", "--pooling", "last", "-c", "1024", "--host", "0.0.0.0", "--port", "8097", "--no-webui"]
+    networks: [backend]
+    volumes: ["./models:/models:ro"]
+    healthcheck: { test: ["CMD", "curl", "-f", "http://localhost:8097/health"], interval: 15s, timeout: 5s, retries: 10, start_period: 60s }   # the image's own check looks at port 8080
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+  curru:
+    build: .
+    command: ["serve"]
+    networks: [backend, front]
+    ports: ["127.0.0.1:8000:8000"]
+    user: "${CURRU_UID:-10001}:${CURRU_GID:-10001}"   # the bind-mounted ./data belongs to YOU: run as your user (see .env in docs/DEPLOYMENT.md)
+    volumes: ["./data:/data"]
+    depends_on: [qdrant]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+networks:
+  backend: { internal: true }   # Qdrant and the embedding server cannot reach the internet or the host
+  front: {}                     # the console's published port; Curru also needs it to reach an external LLM or Wazuh
+volumes:
+  qdrant:

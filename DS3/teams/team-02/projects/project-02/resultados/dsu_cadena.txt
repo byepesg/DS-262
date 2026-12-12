@@ -1,0 +1,6 @@
+hilos rayon: 8
+-- cadena adversa: uniones (0,i) para i=1..n, n elementos --
+     2000 | con rango+halving    0.010 ms | ingenuo     2.814 ms | saltos 1997001
+     4000 | con rango+halving    0.020 ms | ingenuo    12.317 ms | saltos 7994001
+     8000 | con rango+halving    0.039 ms | ingenuo    44.819 ms | saltos 31988001
+    16000 | con rango+halving    0.078 ms | ingenuo   179.753 ms | saltos 127976001

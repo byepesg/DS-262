@@ -1,0 +1,28 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: ATT&CK bundle (pinned to v20.1, verified by SHA-256)
+        run: |
+          mkdir -p data
+          curl -fsSL -o data/enterprise-attack.json https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack-20.1.json
+          echo "539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5  data/enterprise-attack.json" | sha256sum -c -
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --release --workspace
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Known vulnerabilities in dependencies (a vulnerability fails the job; an "unmaintained" notice does not)
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit

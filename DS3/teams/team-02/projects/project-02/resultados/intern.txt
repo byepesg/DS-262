@@ -1,0 +1,7 @@
+hilos rayon: 8
+
+== E-INTERN: pasada de enlace por clave (ms, 1 hilo). a) texto directo: HashMap<&str,u32>; b) interning previo + Vec<u32>; c) solo la pasada de b sin contar el interning ==
+  alertas    claves |   a) texto  b) intern     c) vec |      pares a      pares b
+   100000     10000 |       7.93       4.64       0.28 |         5748         5748
+  1000000    100000 |     252.28     154.33       6.96 |         5865         5865
+  1000000      1000 |      68.54      37.02       2.33 |       451580       451580
