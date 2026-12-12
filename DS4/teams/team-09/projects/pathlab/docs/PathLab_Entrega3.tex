@@ -1,0 +1,137 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot]{babel}
+\usepackage{lmodern,microtype,cite,booktabs,graphicx,balance}
+\graphicspath{{../resultados/}{resultados/}}
+\title{PathLab: evaluación experimental de algoritmos de búsqueda de rutas en cuadrículas}
+\author{\IEEEauthorblockN{Alfrek Arthur Pinto García}
+\IEEEauthorblockA{Universidad Nacional de Colombia, Sede Bogotá\\Bogotá D. C., Colombia\\Correo institucional: \texttt{abadillop@unal.edu.co}}}
+\begin{document}
+\maketitle
+\begin{abstract}
+PathLab es una aplicación de consola en Java para comparar BFS, Dijkstra y A* en cuadrículas con obstáculos y costos positivos. Se implementaron una representación matricial, una cola circular y un heap binario mínimo, junto con mecanismos de reconstrucción de rutas e instrumentación. La evaluación final comprende 200 configuraciones experimentales en cuatro tamaños y cinco familias de mapas, con 8400 mediciones de búsqueda. Se analizaron tiempo, costo, exploración y capacidad de la frontera. En cuadrículas de $200\times200$ con probabilidad inicial de obstáculos del 30\%, A* redujo la mediana de celdas exploradas de 20797,5 a 2897,5 frente a Dijkstra; en mapas ponderados del mismo tamaño, la reducción fue del 32,9\%. Los resultados muestran que la utilidad de la heurística depende de la distribución de los costos y que una menor exploración no implica necesariamente menor memoria o tiempo. El código, los datos y los procedimientos se incluyen para reproducir la evaluación.
+\end{abstract}
+\begin{IEEEkeywords}
+estructuras de datos, grafos, BFS, Dijkstra, A*, evaluación experimental.
+\end{IEEEkeywords}
+
+\section{Introducción}
+La búsqueda de rutas en entornos discretos aparece en navegación, robótica y videojuegos. En presencia de obstáculos o costos de movimiento diferentes, minimizar el número de pasos no equivale necesariamente a minimizar el costo total. Además, algoritmos que encuentran soluciones igualmente óptimas pueden requerir cantidades muy diferentes de trabajo computacional.
+
+El objetivo general de PathLab es implementar y comparar tres estrategias de búsqueda en un mismo entorno. Los objetivos específicos son representar y validar mapas, implementar estructuras auxiliares propias, recuperar caminos válidos, verificar su optimalidad y medir el comportamiento de los algoritmos con diferentes entradas. El aporte es una plataforma experimental reproducible, no la propuesta de un algoritmo nuevo.
+
+El alcance se limita a mapas rectangulares estáticos, movimientos ortogonales, costos enteros entre 1 y 9, un origen y un destino. No se incluye navegación geográfica, movimientos diagonales, interfaz gráfica ni replanteamiento dinámico de rutas. BFS se utiliza únicamente con costos unitarios.
+
+\section{Trabajo relacionado}
+BFS explora por niveles y obtiene caminos con el mínimo número de aristas en grafos no ponderados \cite{goodrich}. Dijkstra resuelve caminos mínimos con pesos no negativos mediante una frontera ordenada por distancia acumulada \cite{dijkstra}. A* agrega una estimación del costo restante para orientar la búsqueda \cite{astar}. PathLab permite contrastar estas estrategias con una representación común y estructuras de datos implementadas explícitamente, evitando que la comparación dependa de aplicaciones externas.
+
+\section{Metodología y diseño}
+\subsection{Evolución del proyecto}
+La primera entrega definió el problema y el diseño. La segunda incorporó carga de mapas, estructuras propias, búsquedas, pruebas y mediciones preliminares. La versión final conserva esos componentes y añade instrumentación de la frontera, un generador de escenarios, ejecución experimental intercalada y validación adicional. No se dispone de retroalimentación específica del docente para documentar otras correcciones.
+
+\subsection{Representación y arquitectura}
+Sea $N=FC$ el número de celdas de una cuadrícula de $F$ filas y $C$ columnas. El grafo implícito $G=(V,E)$ contiene un vértice por celda transitable y aristas dirigidas entre vecinos ortogonales transitables. El peso de una arista $(u,v)$ es el costo de entrar a $v$. El costo de un camino $P=(v_0,\ldots,v_k)$ se define por
+\begin{equation}
+ C(P)=\sum_{i=1}^{k} w(v_{i-1},v_i).
+\end{equation}
+El origen no aporta costo inicial. \texttt{GridMap} valida las dimensiones, símbolos y unicidad de los extremos. \texttt{PathFinder} consulta vecinos y ejecuta la búsqueda; \texttt{SearchResult} devuelve ruta, costo, pasos, explorados, tiempo y métricas de frontera. \texttt{Main} presenta el resultado en ASCII y \texttt{Experiment} automatiza la evaluación.
+
+\subsection{Estructuras y algoritmos}
+BFS emplea una cola circular FIFO de capacidad $N$. Al descubrir un vértice registra su predecesor y lo marca como visitado, evitando encolarlo de nuevo. La extracción por niveles garantiza la optimalidad en pasos para pesos unitarios.
+
+Dijkstra y A* utilizan un heap binario mínimo con crecimiento geométrico. Cuando mejora una distancia se inserta un nuevo estado; los estados antiguos se descartan al extraerlos si su distancia no coincide con la vigente. Se conservan matrices de distancias, predecesores y estados cerrados. Dijkstra ordena por $g(v)$, mientras A* ordena por
+\begin{equation}
+ f(v)=g(v)+h(v),\quad h(v)=|r_v-r_E|+|c_v-c_E|.
+\end{equation}
+Como cada movimiento cuesta al menos uno, $h$ es admisible. Además, para vecinos $u,v$, $h(u)\leq 1+h(v)\leq w(u,v)+h(v)$, por lo que es consistente. Así, al cerrar el destino se obtiene su costo óptimo. Los empates se resuelven por orden de inserción. La ruta se reconstruye recorriendo los predecesores desde el destino e invirtiendo la secuencia.
+
+\begin{table}[ht]
+\caption{Complejidad de las operaciones principales}
+\label{tab:complex}
+\centering\small
+\begin{tabular}{@{}lll@{}}\toprule
+Operación & Tiempo & Espacio$^a$\\\midrule
+Consulta / vecinos & $O(1)$ & $O(1)$\\
+Cola circular & $O(1)$ & $O(N)$\\
+Heap: insertar$^b$ & $O(\log H)$ & $O(H)$\\
+Heap: extraer & $O(\log H)$ & $O(H)$\\
+BFS & $O(N+V+E)$ & $O(N)$\\
+Dijkstra / A* & $O(N+E\log V)$ & $O(N+E)$\\\bottomrule
+\end{tabular}
+\par\smallskip\footnotesize $^a$ Para cola y heap se indica capacidad de la estructura; $H$ es el número máximo de entradas del heap. $^b$ Costo amortizado. Se usa $V\geq 2$ y $E=O(V)$; la exploración está acotada por $O(E+1)$ estados alcanzables.
+\end{table}
+
+La tabla \ref{tab:complex} considera la inicialización de matrices de tamaño $N$, incluso si muchas celdas están bloqueadas. En la cuadrícula $E\leq4V$. El heap puede almacenar entradas repetidas, hasta $O(E+1)$, y una inserción que redimensiona el arreglo puede costar $O(H)$ en ese caso particular. El crecimiento geométrico amortiza esa copia. La reconstrucción de una ruta de $k$ pasos requiere $O(k+1)$ tiempo y espacio, incluidos en las cotas anteriores. Una lista de adyacencia explícita también sería lineal en este grafo disperso, pero exigiría almacenar conexiones que pueden deducirse en tiempo constante.
+
+\subsection{Diseño experimental}
+Se probaron lados de 20, 50, 100 y 200 celdas. Para cada tamaño se generaron cinco familias: abierto, obstáculos con probabilidad inicial 15\% y 30\%, ponderado (15\% y pesos uniformemente elegidos de 1 a 9 para celdas transitables) y desconectado mediante una barrera horizontal. En las familias conectadas se garantiza un corredor por el borde superior y derecho. Los extremos varían con la semilla; en la familia desconectada también varía la fila de la barrera. Se utilizaron diez semillas (2622026 a 2622035), para un total de 200 configuraciones. Estas configuraciones pertenecen a cinco familias controladas y no son muestras de mapas del mundo real. Las probabilidades no son densidades exactas debido al corredor.
+
+Se ejecutaron ocho calentamientos por algoritmo y caso, además de un calentamiento global previo, y quince repeticiones medidas. El orden de los algoritmos rota en cada repetición. BFS se excluye de la familia ponderada. Se registraron 8400 muestras: tiempo interno de búsqueda (sin lectura, impresión ni prevalidación de pesos para BFS), costo, pasos, celdas expandidas, pico de entradas pendientes y capacidad del arreglo de frontera. Los datos se procesan tomando primero la mediana temporal por configuración y luego la mediana entre las diez semillas; para las métricas deterministas se usa una observación por configuración. Se guardan también los extremos de las medianas temporales por semilla.
+
+Las ejecuciones se realizaron en Windows 11 x64 con Java 27 y opciones JVM \texttt{-Xms256m -Xmx512m}. Los resultados corresponden a este entorno de preparación y no deben generalizarse a otras máquinas. El tiempo está sujeto a compilación JIT, recolección de basura y carga del sistema.
+
+\section{Implementación y validación}
+El núcleo requiere Java 17 o posterior y no depende de bibliotecas externas. Se conservaron las 120 comprobaciones base y 200 comparaciones con una implementación de referencia sobre 80 mapas aleatorios. Se añadieron 560 ejecuciones de validación sobre diez semillas, las nuevas familias y tamaños hasta $200\times200$, comprobando geometría, costos, conectividad e instrumentación. Todas pasaron en Windows 11 con Java 27. Durante el experimento se verificó adicionalmente la coincidencia de costos entre algoritmos aplicables.
+
+En el ejemplo ponderado \texttt{S9.E} sobre una segunda fila de cuatro celdas unitarias, la ruta directa tiene tres pasos y costo 11. Dijkstra y A* encuentran una alternativa de cinco pasos y costo 5. En un mapa bloqueado devuelven ausencia de ruta; BFS también lo hace cuando todos los costos son unitarios. Las pruebas incluyen rechazo de mapas mal formados y operaciones fundamentales de cola y heap.
+
+\section{Resultados}
+\begin{table}[ht]
+\caption{Mediana de celdas exploradas: lado 200}
+\label{tab:families}
+\centering\small
+\begin{tabular}{@{}lrrr@{}}\toprule
+Familia & BFS & Dijkstra & A*\\\midrule
+Abierto & 33710 & 33710 & 12698\\
+Obstáculos 15\% & 28460 & 28460 & 9016\\
+Obstáculos 30\% & 20798 & 20798 & 2898\\
+Ponderado & N/A & 20089 & 13486\\
+Desconectado & 26100 & 26100 & 26100\\\bottomrule
+\end{tabular}
+\end{table}
+En la tabla \ref{tab:families} A* reduce la exploración aproximadamente 86,1\% frente a Dijkstra para obstáculos al 30\% y 32,9\% en la familia ponderada. El corredor garantiza un camino unitario en las familias conectadas sin pesos. En el caso ponderado de lado 200, la mediana del costo es 693,5 para ambos algoritmos; A* usa una mediana de 202 pasos frente a 201 de Dijkstra.
+
+\begin{figure}[ht]
+\centering\includegraphics[width=\columnwidth]{explorados.png}
+\caption{Exploración según tamaño, obstáculos al 30\%. Mediana de diez semillas.}
+\label{fig:explored}
+\end{figure}
+\begin{figure}[ht]
+\centering\includegraphics[width=\columnwidth]{tiempos.png}
+\caption{Tiempo mediano de búsqueda para obstáculos al 30\%, mediana de diez semillas.}
+\label{fig:time}
+\end{figure}
+La Fig. \ref{fig:explored} muestra el crecimiento de la exploración. En lado 200, los tiempos medianos de BFS, Dijkstra y A* fueron 7,998, 22,158 y 3,036 ms, respectivamente (Fig. \ref{fig:time}). En mapas ponderados del mismo tamaño, Dijkstra y A* registraron 29,446 y 21,293 ms. El costo de mantener la frontera ordenada y calcular la heurística afecta el rendimiento real.
+
+\begin{table}[ht]
+\caption{Frontera: pico y capacidad mediana, lado 200 y obstáculos al 30\%}
+\label{tab:memory}
+\centering\small
+\begin{tabular}{@{}lrr@{}}\toprule
+Algoritmo & Pico de entradas & Capacidad (referencias)\\\midrule
+BFS & 148,5 & 40000\\
+Dijkstra & 148,5 & 256\\
+A* & 472,5 & 768\\\bottomrule
+\end{tabular}
+\end{table}
+La tabla \ref{tab:memory} distingue el máximo de elementos pendientes de la capacidad reservada. BFS preasigna espacio para toda la cuadrícula, aunque utiliza solo una pequeña fracción simultáneamente. A* mantiene más entradas pendientes que Dijkstra en esta familia a pesar de expandir menos vértices. Las cifras cuantifican memoria estructural de la frontera en referencias, no bytes totales del proceso: no incluyen cabeceras de objetos, matrices ni comportamiento del recolector.
+
+\section{Discusión}
+Los resultados concuerdan con el comportamiento esperado de BFS y las búsquedas prioritarias, pero no constituyen una demostración empírica de sus cotas asintóticas. En un mapa abierto con origen y destino en esquinas opuestas, muchos vértices tienen el mismo valor $f$ óptimo; el desempate FIFO favorece la exploración de una región extensa. En mapas ponderados, Manhattan ignora costos superiores a uno, lo que puede debilitar su capacidad de orientar la búsqueda. Cuando no existe ruta, los tres algoritmos deben agotar los vértices alcanzables.
+
+Las limitaciones principales son el conjunto todavía acotado de diez semillas, los extremos restringidos a bordes opuestos, el corredor artificial, la distribución particular de pesos y la ausencia de mediciones de memoria total de JVM. Los resultados temporales no deben generalizarse a cualquier máquina o mapa. El código y el CSV permiten repetir y ampliar el experimento. Como trabajo futuro se plantea comparar reglas de desempate, ampliar las familias de escenarios y medir memoria con herramientas de perfilado de JVM.
+
+\section{Conclusiones}
+PathLab satisface el alcance funcional planteado: carga y validación de mapas, búsqueda de rutas, reconstrucción, comparación y evaluación reproducible. BFS es una alternativa de bajo costo computacional para mapas unitarios; Dijkstra admite pesos positivos y sirve como referencia de optimalidad; A* puede reducir considerablemente la exploración cuando su heurística resulta informativa, pero su ventaja no es universal. La selección de la estructura de frontera y su política de priorización inciden tanto en el tiempo como en el espacio reservado. El análisis de estas diferencias constituye el resultado principal del proyecto.
+
+\section*{Asistencia y reproducibilidad}
+Se usaron herramientas de IA como apoyo durante el desarrollo. Las mediciones se conservan en \texttt{resultados/muestras.csv} y se pueden regenerar con los comandos descritos en el README.
+
+\balance
+\begin{thebibliography}{00}
+\bibitem{goodrich} M. T. Goodrich, R. Tamassia y M. H. Goldwasser, \textit{Data Structures and Algorithms in Java}, 6.a ed., Wiley, 2014.
+\bibitem{dijkstra} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \textit{Numerische Mathematik}, vol. 1, pp. 269--271, 1959.
+\bibitem{astar} P. E. Hart, N. J. Nilsson y B. Raphael, ``A formal basis for the heuristic determination of minimum cost paths,'' \textit{IEEE Trans. Systems Science and Cybernetics}, vol. 4, pp. 100--107, 1968.
+\end{thebibliography}
+\end{document}
