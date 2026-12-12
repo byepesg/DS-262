@@ -57,7 +57,7 @@ public class MainFrame extends JFrame {
         TOOL_HELP.put(EditorState.Tool.ERASER, "Borrador (E): clic o arrastre para dejar los píxeles transparentes.");
         TOOL_HELP.put(EditorState.Tool.BUCKET, "Bote (B): rellena la región de color parecido. Usa Tolerancia, Contiguo y Todo el bloque.");
         TOOL_HELP.put(EditorState.Tool.WAND, "Varita (W): selecciona la región de color parecido. Shift suma, Ctrl resta.");
-        TOOL_HELP.put(EditorState.Tool.PICKER, "Cuentagotas (I): clic en un píxel para copiar su color y su alfa.");
+        TOOL_HELP.put(EditorState.Tool.PICKER, "Cuentagotas (I): clic en un píxel para copiar su color y su alfa (los vacíos se ignoran). Si luego editas el color en el panel, vuelve solo al Lápiz.");
         TOOL_HELP.put(EditorState.Tool.RECT_SELECT, "Selección rectangular (R): arrastra un rectángulo. Shift suma, Ctrl resta.");
         TOOL_HELP.put(EditorState.Tool.BRUSH_SELECT, "Selección a mano alzada (S): arrastra y se seleccionan los píxeles por donde pasas (grosor = Pincel). Shift suma, Ctrl resta.");
         HOTKEYS.put(KeyEvent.VK_P, EditorState.Tool.PAINT);
@@ -82,7 +82,7 @@ public class MainFrame extends JFrame {
         row1.add(tip(button("Exportar PNG...", e -> exportPng()), "Guarda el bloque como PNG en cruz (4n x 3n)."));
         row1.add(tip(button("Deshacer", e -> state.undo()), "Deshace la última acción (Ctrl+Z)."));
         row1.add(tip(button("Rehacer", e -> state.redo()), "Rehace la acción deshecha (Ctrl+Y o Ctrl+Shift+Z)."));
-        row1.add(tip(button("Color...", e -> chooseColor()), "Elige el color con el que pintan el lápiz y el bote."));
+        row1.add(tip(button("Color...", e -> chooseColor()), "Abre el selector de colores del sistema. También puedes usar el panel de la derecha."));
         row1.add(tip(button("Filtros HSB...", e -> hsbDialog()), "Cambia matiz, saturación y brillo de la selección (o de la cara actual si no hay selección)."));
         row1.add(tip(button("Ajustar", e -> canvas.fit()), "Centra y ajusta el zoom para ver todo el bloque."));
         row1.add(tip(button("-", e -> canvas.zoomBy(1 / 1.25)), "Alejar (también: rueda del mouse)."));
@@ -109,9 +109,6 @@ public class MainFrame extends JFrame {
         row2.add(new JLabel("Tolerancia:"));
         row2.add(tip(spinner(state.tolerance, 0, 100, v -> state.tolerance = v),
                 "0 = solo colores idénticos; más alto = incluye colores más parecidos. Afecta bote y varita."));
-        row2.add(new JLabel("Alfa:"));
-        row2.add(tip(spinner(state.alpha, 0, 255, v -> { state.alpha = v; refreshStatus(); }),
-                "Opacidad del color actual: 255 = opaco, 0 = transparente."));
         JCheckBox contig = new JCheckBox("Contiguo", state.contiguous);
         contig.addActionListener(e -> state.contiguous = contig.isSelected());
         tip(contig, "Marcado: solo regiones conectadas (bote/varita). Desmarcado: todos los píxeles parecidos de la cara.");
@@ -129,6 +126,8 @@ public class MainFrame extends JFrame {
         setLayout(new BorderLayout());
         add(top, BorderLayout.NORTH);
         add(canvas, BorderLayout.CENTER);
+        add(new ColorPickerPanel(state, () -> { if (state.tool == EditorState.Tool.PICKER) selectTool(EditorState.Tool.PAINT); }),
+                BorderLayout.EAST);
         hint.setBorder(BorderFactory.createEmptyBorder(3, 8, 0, 8));
         hint.setForeground(new Color(0x2A5DB0));
         JPanel south = new JPanel(new GridLayout(2, 1));
@@ -219,6 +218,11 @@ public class MainFrame extends JFrame {
         });
     }
 
+    private void selectTool(EditorState.Tool t) {
+        toolButtons.get(t).setSelected(true);
+        setTool(t);
+    }
+
     private void deselect() {
         state.selection.clear();
         state.fireChanged();
@@ -229,7 +233,7 @@ public class MainFrame extends JFrame {
                 + "  P Lápiz · E Borrador · B Bote · W Varita · I Cuentagotas\n"
                 + "  R Selección rectangular · S Selección a mano alzada\n\n"
                 + "SELECCIÓN (rectangular, libre y varita)\n"
-                + "  Sin tecla: reemplaza · Shift: suma · Ctrl: resta\n"
+                + "  Sin tecla: reemplaza · Shift: suma · Ctrl: resta (Cmd en Mac)\n"
                 + "  Con selección activa, solo se edita DENTRO de ella. Ctrl+D la quita.\n\n"
                 + "OTROS ATAJOS\n"
                 + "  Ctrl+Z deshacer · Ctrl+Y rehacer · + / - cambian el pincel\n"
@@ -280,7 +284,9 @@ public class MainFrame extends JFrame {
         Color c = JColorChooser.showDialog(this, "Color", new Color(state.rgb));
         if (c != null) {
             state.rgb = c.getRGB() & 0xFFFFFF;
-            refreshStatus();
+            if (state.alpha == 0) state.alpha = 255;
+            if (state.tool == EditorState.Tool.PICKER) selectTool(EditorState.Tool.PAINT);
+            state.fireChanged();
         }
     }
 

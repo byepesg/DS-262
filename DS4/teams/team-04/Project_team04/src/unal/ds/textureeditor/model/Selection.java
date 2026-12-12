@@ -6,17 +6,20 @@ import java.util.Arrays;
 public class Selection {
     private final boolean[] sel;
     private int count;
+    private int version;   // sube con cada cambio real: permite cachear el dibujo de la selección
 
     public Selection(int totalPixels) { sel = new boolean[totalPixels]; }
 
     public boolean isSelected(int idx) { return sel[idx]; }
     public boolean hasAny() { return count > 0; }
     public int count() { return count; }
+    public int version() { return version; }
 
     public void set(int idx, boolean value) {
         if (sel[idx] == value) return;
         sel[idx] = value;
         count += value ? 1 : -1;
+        version++;
     }
 
     /** Aplica una región como máscara booleana: la agrega o la quita de la selección. */
@@ -34,8 +37,10 @@ public class Selection {
     }
 
     public void clear() {
+        if (count == 0) return;
         Arrays.fill(sel, false);
         count = 0;
+        version++;
     }
 
     public void selectRect(int face, int n, int x0, int y0, int x1, int y1, boolean add) {

@@ -12,6 +12,6 @@ public class BucketTool implements Tool {
         PixelChangeCommand cmd = new PixelChangeCommand(s.block);
         int argb = s.colorArgb();
         for (int idx : region) if (s.canEdit(idx)) cmd.record(idx, argb);
-        if (!cmd.isEmpty()) s.history.push(cmd);
+        if (!cmd.isEmpty()) { s.history.push(cmd); s.rememberColor(); }
     }
 }

@@ -13,6 +13,7 @@ public class PencilTool implements Tool {
 
     @Override public void press(EditorState s, int face, int x, int y, boolean shift, boolean ctrl) {
         stroke = new PixelChangeCommand(s.block);
+        if (!erase) s.rememberColor();
         stamp(s, face, x, y);
         lastFace = face; lastX = x; lastY = y;
     }

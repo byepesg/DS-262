@@ -1,16 +1,20 @@
 package unal.ds.textureeditor;
 
+import java.awt.Point;
 import java.io.File;
+import java.util.List;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.awt.image.BufferedImage;
 import javax.imageio.ImageIO;
 import unal.ds.textureeditor.command.Command;
+import unal.ds.textureeditor.command.PixelChangeCommand;
 import unal.ds.textureeditor.command.UndoRedoManager;
 import unal.ds.textureeditor.graph.IntQueue;
 import unal.ds.textureeditor.graph.RegionFinder;
 import unal.ds.textureeditor.io.TextureIO;
 import unal.ds.textureeditor.model.BlockModel;
+import unal.ds.textureeditor.model.ColorSpaceUtils;
 import unal.ds.textureeditor.model.Face;
 import unal.ds.textureeditor.model.Selection;
 import unal.ds.textureeditor.tools.BrushSelectTool;
@@ -45,8 +49,10 @@ public class TestRunner {
         System.out.println("== RegionFinder ==");        testRegionFinder();
         System.out.println("== UndoRedoManager ==");     testHistory();
         System.out.println("== Herramientas ==");        testTools();
+        System.out.println("== Colores recientes ==");    testRecent();
         System.out.println("== Filtros HSB ==");         testHsb();
         System.out.println("== Entrada/salida PNG ==");  testIO();
+        System.out.println("== Casos límite ==");        testEdgeCases();
         System.out.println();
         System.out.println("Resultado: " + pass + " pasaron, " + fail + " fallaron");
         System.exit(fail == 0 ? 0 : 1);
@@ -228,6 +234,29 @@ public class TestRunner {
         s5.block.set(0, 4, 4, 0x80123456);
         new PickerTool().press(s5, 0, 4, 4, false, false);
         check("cuentagotas copia color y alfa", s5.rgb == 0x123456 && s5.alpha == 0x80);
+        new PickerTool().press(s5, 1, 0, 0, false, false);   // píxel vacío
+        check("cuentagotas ignora un píxel totalmente transparente", s5.rgb == 0x123456 && s5.alpha == 0x80);
+    }
+
+    static void testRecent() {
+        EditorState s = new EditorState();
+        s.setColor(0xFFFF0000);
+        check("setColor fija rgb y alfa", s.rgb == 0xFF0000 && s.alpha == 255);
+        s.setColor(0x80123456);
+        check("setColor conserva el alfa", s.rgb == 0x123456 && s.alpha == 0x80);
+        s.setColor(0xFFFF0000); s.rememberColor();
+        s.setColor(0xFF00FF00); s.rememberColor();
+        s.setColor(0xFFFF0000); s.rememberColor();
+        check("sin repetidos: el rojo sube al frente (2 colores)", s.recentColors.size() == 2 && s.recentColors.peekFirst() == 0xFFFF0000);
+        for (int i = 0; i < 20; i++) { s.setColor(0xFF000000 | i); s.rememberColor(); }
+        check("máximo 12 recientes", s.recentColors.size() == EditorState.RECENT_MAX);
+        check("el más reciente va primero", s.recentColors.peekFirst() == (0xFF000000 | 19));
+        EditorState t = new EditorState();
+        new PencilTool(false).press(t, 0, 0, 0, false, false);
+        new PencilTool(false).release(t);
+        check("pintar registra el color como reciente", t.recentColors.size() == 1);
+        new PencilTool(true).press(t, 0, 1, 1, false, false);
+        check("borrar no registra color", t.recentColors.size() == 1);
     }
 
     static void testHsb() {
@@ -243,6 +272,128 @@ public class TestRunner {
         s2.block.set(0, 0, 0, 0x80FF0000);
         s2.applyHsb(120f, 0f, 0f);
         check("HSB conserva la transparencia", (s2.block.get(0, 0, 0) >>> 24) == 0x80);
+    }
+
+    static void testEdgeCases() throws IOException {
+        // Comando: un píxel escrito dos veces en el mismo trazo se revierte al valor ORIGINAL
+        BlockModel m = new BlockModel(4);
+        PixelChangeCommand c = new PixelChangeCommand(m);
+        c.record(5, 0xFF111111);
+        c.record(5, 0xFF222222);
+        c.undo();
+        check("undo de un píxel escrito dos veces vuelve al original", m.get(5) == 0);
+        c.execute();
+        check("execute reaplica el último valor", m.get(5) == 0xFF222222);
+        check("record con el mismo color no registra", !c.record(5, 0xFF222222) && c.size() == 2);
+
+        // Lápiz: diagonal, línea inclinada y pincel recortado en la esquina
+        EditorState s = new EditorState();
+        PencilTool pen = new PencilTool(false);
+        pen.press(s, 0, 0, 0, false, false); pen.drag(s, 0, 5, 5); pen.release(s);
+        check("diagonal (0,0)-(5,5) = 6 píxeles", countColor(s.block, 0, s.colorArgb()) == 6);
+        EditorState s2 = new EditorState();
+        pen.press(s2, 0, 0, 0, false, false); pen.drag(s2, 0, 10, 3); pen.release(s2);
+        check("línea (0,0)-(10,3) = 11 píxeles (max(dx,dy)+1)", countColor(s2.block, 0, s2.colorArgb()) == 11);
+        EditorState s3 = new EditorState();
+        s3.brushSize = 3;
+        pen.press(s3, 0, 0, 0, false, false); pen.release(s3);
+        check("pincel 3x3 en la esquina se recorta (4 píxeles)", countColor(s3.block, 0, s3.colorArgb()) == 4);
+        EditorState s4 = new EditorState();
+        pen.press(s4, 0, 15, 15, false, false); pen.drag(s4, 1, 0, 0); pen.release(s4);
+        check("arrastrar a otra cara no rompe y deja 2 píxeles", countColor(s4.block, 0, s4.colorArgb()) + countColor(s4.block, 1, s4.colorArgb()) == 2);
+
+        // Historial largo: el límite de 100 descarta los más antiguos
+        EditorState h = new EditorState();
+        for (int i = 0; i < 150; i++) {
+            h.setColor(0xFF000000 | (i + 1));
+            pen.press(h, 0, i % 16, (i / 16) % 16, false, false); pen.release(h);
+        }
+        check("150 trazos -> 100 acciones guardadas", h.history.undoSize() == 100);
+        int undone = 0;
+        while (h.history.undo()) undone++;
+        check("se pueden deshacer exactamente 100", undone == 100);
+        int redone = 0;
+        while (h.history.redo()) redone++;
+        check("y rehacer exactamente 100", redone == 100);
+
+        // Tamaños extremos
+        BlockModel one = new BlockModel(1);
+        EditorState e1 = new EditorState();
+        e1.setBlock(one);
+        new BucketTool().press(e1, 5, 0, 0, false, false);
+        check("bote en bloque 1x1 pinta solo ese píxel", one.get(5, 0, 0) == e1.colorArgb() && countColor(one, 4, e1.colorArgb()) == 0);
+        BlockModel big = new BlockModel(512);
+        check("n = 512: BFS contiguo encuentra 512*512 píxeles",
+                RegionFinder.find(big, big.index(2, 0, 0), 0, true, false).length == 512 * 512);
+        check("n = 512: no contiguo + todo el bloque = 6*512*512",
+                RegionFinder.find(big, 0, 0, false, true).length == 6 * 512 * 512);
+        check("tolerancia 100 incluye cualquier color",
+                regionAllWithTol100());
+
+        // Selección: la versión solo sube con cambios reales
+        Selection sel = new Selection(6 * 4 * 4);
+        int v0 = sel.version();
+        sel.clear();
+        check("clear sobre selección vacía no cambia la versión", sel.version() == v0);
+        sel.set(3, true);
+        int v1 = sel.version();
+        sel.set(3, true);
+        check("set repetido no cambia la versión", sel.version() == v1 && v1 > v0);
+
+        // Filtros HSB: todo el bloque, saturación, entradas inválidas
+        EditorState f = new EditorState();
+        f.wholeBlock = true;
+        for (int face = 0; face < Face.COUNT; face++) f.block.set(face, 0, 0, 0xFFFF0000);
+        f.applyHsb(120f, 0f, 0f);
+        boolean all = true;
+        for (int face = 0; face < Face.COUNT; face++) if (f.block.get(face, 0, 0) != 0xFF00FF00) all = false;
+        check("HSB con 'todo el bloque' cambia las 6 caras", all);
+        f.undo();
+        boolean back = true;
+        for (int face = 0; face < Face.COUNT; face++) if (f.block.get(face, 0, 0) != 0xFFFF0000) back = false;
+        check("un solo undo restaura las 6 caras", back);
+        EditorState g = new EditorState();
+        g.block.set(0, 0, 0, 0xFFFF0000);
+        g.selection.selectRect(0, 16, 0, 0, 0, 0, true);
+        g.applyHsb(0f, -1f, 0f);
+        check("saturación -100% vuelve el rojo blanco", g.block.get(0, 0, 0) == 0xFFFFFFFF);
+        BlockModel hb = new BlockModel(2);
+        check("ColorSpaceUtils rechaza NaN con IllegalArgumentException",
+                throwsIAE(() -> ColorSpaceUtils.hueShift(hb.image(0), List.of(new Point(0, 0)), Float.NaN)));
+        boolean oob = false;
+        try { ColorSpaceUtils.hueShift(hb.image(0), List.of(new Point(5, 5)), 10f); }
+        catch (IndexOutOfBoundsException ex) { oob = true; }
+        check("ColorSpaceUtils rechaza píxeles fuera de la imagen", oob);
+
+        // PNG: bordes
+        BlockModel tiny = new BlockModel(1);
+        for (int face = 0; face < Face.COUNT; face++) tiny.set(face, 0, 0, 0xFF000000 | (face + 1) * 0x101010);
+        File t1 = File.createTempFile("tiny", ".png");
+        t1.deleteOnExit();
+        TextureIO.exportNet(tiny, t1);
+        BlockModel back1 = TextureIO.importNet(t1);
+        boolean same1 = back1.n == 1;
+        for (int i = 0; same1 && i < 6; i++) if (back1.get(i) != tiny.get(i)) same1 = false;
+        check("PNG de bloque 1x1 (cruz 4x3) ida y vuelta", same1);
+        File t2 = File.createTempFile("raro", ".png");
+        t2.deleteOnExit();
+        ImageIO.write(new BufferedImage(12, 8, BufferedImage.TYPE_INT_ARGB), "png", t2);
+        boolean rej = false;
+        try { TextureIO.importNet(t2); } catch (IOException ex) { rej = true; }
+        check("PNG 12x8 (no es 4n x 3n) se rechaza", rej);
+        check("archivo inexistente lanza IOException", importFails(new File("no_existe_nunca.png")));
+    }
+
+    static boolean regionAllWithTol100() {
+        BlockModel b = new BlockModel(8);
+        b.set(0, 0, 0, 0xFF000000);
+        b.set(0, 7, 7, 0xFFFFFFFF);
+        b.set(0, 3, 3, 0x00FF00FF);
+        return RegionFinder.find(b, b.index(0, 4, 4), 100, true, false).length == 64;
+    }
+
+    static boolean importFails(File f) {
+        try { TextureIO.importNet(f); return false; } catch (IOException e) { return true; }
     }
 
     static void testIO() throws IOException {

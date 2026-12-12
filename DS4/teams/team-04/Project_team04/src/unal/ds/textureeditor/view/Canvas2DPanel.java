@@ -8,6 +8,10 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
+import java.awt.Toolkit;
+import java.awt.image.BufferedImage;
+import java.awt.image.DataBufferInt;
+import java.util.Arrays;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
@@ -17,6 +21,7 @@ import javax.swing.SwingUtilities;
 import unal.ds.textureeditor.EditorState;
 import unal.ds.textureeditor.model.BlockModel;
 import unal.ds.textureeditor.model.Face;
+import unal.ds.textureeditor.model.Selection;
 import unal.ds.textureeditor.tools.BrushSelectTool;
 import unal.ds.textureeditor.tools.BucketTool;
 import unal.ds.textureeditor.tools.PencilTool;
@@ -35,6 +40,13 @@ public class Canvas2DPanel extends JComponent {
     private int selFace, selX0, selY0, selX1, selY1;
 
     private final EnumMap<EditorState.Tool, Tool> tools = new EnumMap<>(EditorState.Tool.class);
+    // ---- caché del dibujo de la selección (se reconstruye solo si cambia la selección) ----
+    private Selection cachedSel;
+    private int cachedVersion = -1, cachedN = -1;
+    private final BufferedImage[] selImg = new BufferedImage[Face.COUNT];   // relleno azul, n x n por cara
+    private final int[][] selEdges = new int[Face.COUNT][];                 // segmentos del contorno: x0,y0,x1,y1 en la grilla de texels
+    private final int[] selEdgeCount = new int[Face.COUNT];
+
     private Tool activeTool;   // herramienta que recibió el clic actual (para drag/release)
 
     public Canvas2DPanel(EditorState state) {
@@ -90,6 +102,11 @@ public class Canvas2DPanel extends JComponent {
         addMouseWheelListener(ma);
     }
 
+    /** Ctrl en Windows/Linux, Cmd en macOS (allí Ctrl+clic se interpreta como clic derecho). */
+    private static boolean subtractKey(MouseEvent e) {
+        return (e.getModifiersEx() & Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()) != 0;
+    }
+
     // ---- zoom y encuadre ----
     private void zoomAt(double mx, double my, double factor) {
         double nz = Math.max(0.1, Math.min(80, zoom * factor));
@@ -133,7 +150,7 @@ public class Canvas2DPanel extends JComponent {
         if (h == null || t == null) return;
         state.currentFace = h[0];
         activeTool = t;
-        t.press(state, h[0], h[1], h[2], e.isShiftDown(), e.isControlDown());
+        t.press(state, h[0], h[1], h[2], e.isShiftDown(), subtractKey(e));
         state.fireChanged();
     }
 
@@ -181,12 +198,47 @@ public class Canvas2DPanel extends JComponent {
         int[] t = clampedTexel(e.getX(), e.getY());
         selX1 = t[0];
         selY1 = t[1];
-        boolean subtract = e.isControlDown();
+        boolean subtract = subtractKey(e);
         boolean add = e.isShiftDown();
         if (!add && !subtract) state.selection.clear();      // no modifier: replace
         state.selection.selectRect(selFace, state.block.n, selX0, selY0, selX1, selY1, !subtract);
         selecting = false;
         state.fireChanged();                                  // repaints and refreshes the status bar
+    }
+
+    /** Reconstruye el overlay en O(6 n^2) solo cuando cambió la selección, el bloque o su tamaño. */
+    private void ensureSelectionOverlay() {
+        Selection sel = state.selection;
+        int n = state.block.n;
+        if (!sel.hasAny() || (sel == cachedSel && sel.version() == cachedVersion && n == cachedN)) return;
+        int per = n * n;
+        for (int f = 0; f < Face.COUNT; f++) {
+            BufferedImage img = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
+            int[] data = ((DataBufferInt) img.getRaster().getDataBuffer()).getData();
+            int[] ed = new int[64];
+            int cnt = 0, base = f * per;
+            for (int ty = 0; ty < n; ty++)
+                for (int tx = 0; tx < n; tx++) {
+                    if (!sel.isSelected(base + ty * n + tx)) continue;
+                    data[ty * n + tx] = 0x5A3C78FF;                 // azul translúcido (60,120,255, alfa 90)
+                    boolean up = ty == 0 || !sel.isSelected(base + (ty - 1) * n + tx);
+                    boolean down = ty == n - 1 || !sel.isSelected(base + (ty + 1) * n + tx);
+                    boolean left = tx == 0 || !sel.isSelected(base + ty * n + tx - 1);
+                    boolean right = tx == n - 1 || !sel.isSelected(base + ty * n + tx + 1);
+                    int need = (up ? 4 : 0) + (down ? 4 : 0) + (left ? 4 : 0) + (right ? 4 : 0);
+                    if (cnt + need > ed.length) ed = Arrays.copyOf(ed, Math.max(ed.length * 2, cnt + need));
+                    if (up)    { ed[cnt++] = tx;     ed[cnt++] = ty;     ed[cnt++] = tx + 1; ed[cnt++] = ty; }
+                    if (down)  { ed[cnt++] = tx;     ed[cnt++] = ty + 1; ed[cnt++] = tx + 1; ed[cnt++] = ty + 1; }
+                    if (left)  { ed[cnt++] = tx;     ed[cnt++] = ty;     ed[cnt++] = tx;     ed[cnt++] = ty + 1; }
+                    if (right) { ed[cnt++] = tx + 1; ed[cnt++] = ty;     ed[cnt++] = tx + 1; ed[cnt++] = ty + 1; }
+                }
+            selImg[f] = img;
+            selEdges[f] = ed;
+            selEdgeCount[f] = cnt;
+        }
+        cachedSel = sel;
+        cachedVersion = sel.version();
+        cachedN = n;
     }
 
     private static int edge(int o, int len, int n, int i) {
@@ -203,6 +255,7 @@ public class Canvas2DPanel extends JComponent {
 
         BlockModel b = state.block;
         int n = b.n;
+        ensureSelectionOverlay();
         g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
         Shape oldClip = g.getClip();
         Rectangle viewRect = new Rectangle(0, 0, W, H);
@@ -240,21 +293,16 @@ public class Canvas2DPanel extends JComponent {
             }
 
             if (state.selection.hasAny()) {
-                int base = f * n * n;
-                for (int ty = 0; ty < n; ty++)
-                    for (int tx = 0; tx < n; tx++) {
-                        if (!state.selection.isSelected(base + ty * n + tx)) continue;
-                        int px0 = edge(x0, fw, n, tx), px1 = edge(x0, fw, n, tx + 1);
-                        int py0 = edge(y0, fh, n, ty), py1 = edge(y0, fh, n, ty + 1);
-                        g.setColor(new Color(60, 120, 255, 90));
-                        g.fillRect(px0, py0, px1 - px0, py1 - py0);
-                        // outline only where the neighbour is not selected
-                        g.setColor(Color.WHITE);
-                        if (ty == 0 || !state.selection.isSelected(base + (ty - 1) * n + tx)) g.drawLine(px0, py0, px1 - 1, py0);
-                        if (ty == n - 1 || !state.selection.isSelected(base + (ty + 1) * n + tx)) g.drawLine(px0, py1 - 1, px1 - 1, py1 - 1);
-                        if (tx == 0 || !state.selection.isSelected(base + ty * n + tx - 1)) g.drawLine(px0, py0, px0, py1 - 1);
-                        if (tx == n - 1 || !state.selection.isSelected(base + ty * n + tx + 1)) g.drawLine(px1 - 1, py0, px1 - 1, py1 - 1);
-                    }
+                g.drawImage(selImg[f], x0, y0, fw, fh, null);      // relleno: una sola imagen escalada
+                g.setColor(Color.WHITE);
+                int[] ed = selEdges[f];
+                for (int i = 0; i < selEdgeCount[f]; i += 4) {      // contorno: solo las aristas de borde
+                    int ax = Math.min(edge(x0, fw, n, ed[i]), x0 + fw - 1);
+                    int ay = Math.min(edge(y0, fh, n, ed[i + 1]), y0 + fh - 1);
+                    int bx = Math.min(edge(x0, fw, n, ed[i + 2]), x0 + fw - 1);
+                    int by = Math.min(edge(y0, fh, n, ed[i + 3]), y0 + fh - 1);
+                    g.drawLine(ax, ay, bx, by);
+                }
             }
 
         }

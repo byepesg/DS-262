@@ -2,6 +2,7 @@ package unal.ds.textureeditor;
 
 import java.awt.Point;
 import java.awt.image.BufferedImage;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import unal.ds.textureeditor.command.PixelChangeCommand;
@@ -26,6 +27,10 @@ public class EditorState {
     public Selection selection;
     public final UndoRedoManager history = new UndoRedoManager(100);
 
+    /** Colores usados recientemente: el más nuevo primero, sin repetidos, máximo RECENT_MAX. */
+    public static final int RECENT_MAX = 12;
+    public final ArrayDeque<Integer> recentColors = new ArrayDeque<>();
+
     private final List<Runnable> listeners = new ArrayList<>();
 
     public EditorState() { newBlock(16); }
@@ -39,6 +44,22 @@ public class EditorState {
         currentFace = 0;
         history.clear();
         fireChanged();
+    }
+
+    /** Fija el color actual (ARGB). */
+    public void setColor(int argb) {
+        rgb = argb & 0xFFFFFF;
+        alpha = argb >>> 24;
+        fireChanged();
+    }
+
+    /** Mueve el color actual al frente de la lista de recientes. O(RECENT_MAX) por la búsqueda del repetido. */
+    public void rememberColor() {
+        int c = colorArgb();
+        if (!recentColors.isEmpty() && recentColors.peekFirst() == c) return;
+        recentColors.remove(Integer.valueOf(c));
+        recentColors.addFirst(c);
+        while (recentColors.size() > RECENT_MAX) recentColors.removeLast();
     }
 
     public int colorArgb() { return (alpha << 24) | (rgb & 0xFFFFFF); }
