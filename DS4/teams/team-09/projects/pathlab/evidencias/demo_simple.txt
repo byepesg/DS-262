@@ -1,25 +1,25 @@
-﻿Mapa (5x6):
+Mapa (5x6):
 S..#..
 .#..#.
 .#....
 ...##.
 #....E
 
-BFS | ruta: SI | pasos: 9 | costo: 9 | explorados: 22 | tiempo: 19.448 ms
+BFS | ruta: SI | pasos: 9 | costo: 9 | explorados: 22 | frontera máxima: 3 | capacidad: 30 | tiempo: 54.328 ms
 S**#..
 .#**#.
 .#.***
 ...##*
 #....E
 
-Dijkstra | ruta: SI | pasos: 9 | costo: 9 | explorados: 22 | tiempo: 2.919 ms
+Dijkstra | ruta: SI | pasos: 9 | costo: 9 | explorados: 22 | frontera máxima: 3 | capacidad: 16 | tiempo: 1.190 ms
 S**#..
 .#**#.
 .#.***
 ...##*
 #....E
 
-A* | ruta: SI | pasos: 9 | costo: 9 | explorados: 20 | tiempo: 0.463 ms
+A* | ruta: SI | pasos: 9 | costo: 9 | explorados: 20 | frontera máxima: 3 | capacidad: 16 | tiempo: 0.228 ms
 S**#..
 .#**#.
 .#.***

@@ -1,2 +1,3 @@
 ﻿OK: 120 comprobaciones superadas.
 OK: 80 mapas aleatorios, 200 comparaciones contra referencia.
+OK: 560 ejecuciones en 10 semillas con validación de rutas, conectividad e instrumentación.

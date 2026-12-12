@@ -1,10 +1,10 @@
-﻿Mapa (3x3):
+Mapa (3x3):
 S#E
 ###
 ...
 
-BFS | ruta: NO | pasos: -1 | costo: -1 | explorados: 1 | tiempo: 17.944 ms
+BFS | ruta: NO | pasos: -1 | costo: -1 | explorados: 1 | frontera máxima: 1 | capacidad: 9 | tiempo: 21.982 ms
 
-Dijkstra | ruta: NO | pasos: -1 | costo: -1 | explorados: 1 | tiempo: 2.062 ms
+Dijkstra | ruta: NO | pasos: -1 | costo: -1 | explorados: 1 | frontera máxima: 1 | capacidad: 16 | tiempo: 0.556 ms
 
-A* | ruta: NO | pasos: -1 | costo: -1 | explorados: 1 | tiempo: 0.111 ms
+A* | ruta: NO | pasos: -1 | costo: -1 | explorados: 1 | frontera máxima: 1 | capacidad: 16 | tiempo: 0.033 ms
