@@ -28,6 +28,7 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
+import javax.swing.JSplitPane;
 import javax.swing.JSpinner;
 import javax.swing.JToggleButton;
 import javax.swing.KeyStroke;
@@ -41,9 +42,16 @@ import unal.ds.textureeditor.model.Face;
 
 /** Ventana principal: barras de herramientas, lienzo 2D y barra de estado. */
 public class MainFrame extends JFrame {
+    /** Modos de vista: solo 2D, solo 3D, o las dos lado a lado. */
+    public enum ViewMode { V2D, V3D, SPLIT }
+
     private final EditorState state;
     private final Canvas2DPanel canvas;
     private final JLabel status = new JLabel(" ");
+    private final View3DPanel view3d;
+    private final JPanel center = new JPanel(new BorderLayout());
+    private final Map<ViewMode, JToggleButton> viewButtons = new EnumMap<>(ViewMode.class);
+    private ViewMode viewMode = ViewMode.V2D;
     private final JLabel hint = new JLabel(" ");
     private final Map<EditorState.Tool, JToggleButton> toolButtons = new EnumMap<>(EditorState.Tool.class);
     private JSpinner brushSpinner;
@@ -58,7 +66,7 @@ public class MainFrame extends JFrame {
         TOOL_HELP.put(EditorState.Tool.BUCKET, "Bote (B): rellena la región de color parecido. Usa Tolerancia, Contiguo y Todo el bloque.");
         TOOL_HELP.put(EditorState.Tool.WAND, "Varita (W): selecciona la región de color parecido. Shift suma, Ctrl resta.");
         TOOL_HELP.put(EditorState.Tool.PICKER, "Cuentagotas (I): clic en un píxel para copiar su color y su alfa (los vacíos se ignoran). Si luego editas el color en el panel, vuelve solo al Lápiz.");
-        TOOL_HELP.put(EditorState.Tool.RECT_SELECT, "Selección rectangular (R): arrastra un rectángulo. Shift suma, Ctrl resta.");
+        TOOL_HELP.put(EditorState.Tool.RECT_SELECT, "Selección rectangular (R): arrastra un rectángulo. Shift suma, Ctrl resta. Solo en la vista 2D.");
         TOOL_HELP.put(EditorState.Tool.BRUSH_SELECT, "Selección a mano alzada (S): arrastra y se seleccionan los píxeles por donde pasas (grosor = Pincel). Shift suma, Ctrl resta.");
         HOTKEYS.put(KeyEvent.VK_P, EditorState.Tool.PAINT);
         HOTKEYS.put(KeyEvent.VK_E, EditorState.Tool.ERASER);
@@ -74,6 +82,7 @@ public class MainFrame extends JFrame {
         this.state = state;
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         canvas = new Canvas2DPanel(state);
+        view3d = new View3DPanel(state);
 
         // ---- fila 1: archivo, historial, color, vista ----
         JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
@@ -118,14 +127,24 @@ public class MainFrame extends JFrame {
         row2.add(contig);
         row2.add(whole);
 
-        JPanel top = new JPanel(new GridLayout(2, 1));
+        // ---- fila 3: vista 2D / 3D ----
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
+        row3.add(new JLabel("Vista:"));
+        ButtonGroup views = new ButtonGroup();
+        addView(row3, views, "2D", ViewMode.V2D, "Solo el lienzo 2D (las seis caras desplegadas). Tecla V cambia de vista.");
+        addView(row3, views, "3D", ViewMode.V3D, "Solo el cubo 3D: clic derecho/central o Alt+arrastrar rota, la rueda hace zoom. Tecla V cambia de vista.");
+        addView(row3, views, "2D + 3D", ViewMode.SPLIT, "Las dos vistas lado a lado: pintas en una y ves el resultado en la otra. Tecla V cambia de vista.");
+        row3.add(tip(button("Reiniciar cámara 3D", e -> view3d.resetCamera()), "Vuelve la cámara del cubo a su posición inicial."));
+
+        JPanel top = new JPanel(new GridLayout(3, 1));
         top.add(row1);
         top.add(row2);
+        top.add(row3);
 
         status.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
         setLayout(new BorderLayout());
         add(top, BorderLayout.NORTH);
-        add(canvas, BorderLayout.CENTER);
+        add(center, BorderLayout.CENTER);
         add(new ColorPickerPanel(state, () -> { if (state.tool == EditorState.Tool.PICKER) selectTool(EditorState.Tool.PAINT); }),
                 BorderLayout.EAST);
         hint.setBorder(BorderFactory.createEmptyBorder(3, 8, 0, 8));
@@ -141,6 +160,7 @@ public class MainFrame extends JFrame {
         installToolHotkeys();
         state.addListener(canvas::repaint);
         state.addListener(this::refreshStatus);
+        setViewMode(ViewMode.V2D);
         refreshStatus();
         setSize(1150, 720);
         setLocationRelativeTo(null);
@@ -167,6 +187,42 @@ public class MainFrame extends JFrame {
     private static <T extends JComponent> T tip(T c, String text) {
         c.setToolTipText(text);
         return c;
+    }
+
+    private void addView(JPanel row, ButtonGroup group, String text, ViewMode m, String help) {
+        JToggleButton b = new JToggleButton(text);
+        b.setMargin(new Insets(2, 8, 2, 8));
+        b.addActionListener(e -> setViewMode(m));
+        tip(b, help);
+        group.add(b);
+        row.add(b);
+        viewButtons.put(m, b);
+    }
+
+    /** Cambia entre la vista 2D, la 3D o ambas lado a lado. */
+    public void setViewMode(ViewMode m) {
+        viewMode = m;
+        center.removeAll();
+        switch (m) {
+            case V2D: center.add(canvas, BorderLayout.CENTER); break;
+            case V3D: center.add(view3d, BorderLayout.CENTER); break;
+            default: {
+                JSplitPane sp = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, canvas, view3d);
+                sp.setResizeWeight(0.5);
+                sp.setContinuousLayout(true);
+                center.add(sp, BorderLayout.CENTER);
+                javax.swing.SwingUtilities.invokeLater(() -> sp.setDividerLocation(0.5));
+            }
+        }
+        viewButtons.get(m).setSelected(true);
+        center.revalidate();
+        center.repaint();
+        if (m != ViewMode.V3D) javax.swing.SwingUtilities.invokeLater(canvas::fit);
+    }
+
+    private void cycleView() {
+        ViewMode[] all = ViewMode.values();
+        setViewMode(all[(viewMode.ordinal() + 1) % all.length]);
     }
 
     private interface IntSetter { void set(int v); }
@@ -207,6 +263,7 @@ public class MainFrame extends JFrame {
             int k = ev.getKeyCode();
             EditorState.Tool t = HOTKEYS.get(k);
             if (t != null) { toolButtons.get(t).setSelected(true); setTool(t); return true; }
+            if (k == KeyEvent.VK_V) { cycleView(); return true; }
             if (k == KeyEvent.VK_F1) { showHelp(); return true; }
             if (k == KeyEvent.VK_PLUS || k == KeyEvent.VK_ADD || k == KeyEvent.VK_EQUALS) {
                 brushSpinner.setValue(Math.min(32, state.brushSize + 1)); return true;
@@ -235,6 +292,9 @@ public class MainFrame extends JFrame {
                 + "SELECCIÓN (rectangular, libre y varita)\n"
                 + "  Sin tecla: reemplaza · Shift: suma · Ctrl: resta (Cmd en Mac)\n"
                 + "  Con selección activa, solo se edita DENTRO de ella. Ctrl+D la quita.\n\n"
+                + "VISTAS (tecla V para cambiar: 2D, 3D, 2D + 3D)\n"
+                + "  En 3D: clic derecho, clic central o Alt+arrastrar rota el cubo; rueda = zoom.\n"
+                + "  En 3D las herramientas funcionan igual (menos la selección rectangular, solo 2D).\n\n"
                 + "OTROS ATAJOS\n"
                 + "  Ctrl+Z deshacer · Ctrl+Y rehacer · + / - cambian el pincel\n"
                 + "  Rueda: zoom · Clic central o Alt+arrastrar: mover el lienzo\n"

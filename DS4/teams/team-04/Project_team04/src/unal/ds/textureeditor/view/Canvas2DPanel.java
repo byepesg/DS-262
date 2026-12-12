@@ -8,7 +8,6 @@ import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.Shape;
-import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferInt;
 import java.util.Arrays;
@@ -22,12 +21,8 @@ import unal.ds.textureeditor.EditorState;
 import unal.ds.textureeditor.model.BlockModel;
 import unal.ds.textureeditor.model.Face;
 import unal.ds.textureeditor.model.Selection;
-import unal.ds.textureeditor.tools.BrushSelectTool;
-import unal.ds.textureeditor.tools.BucketTool;
-import unal.ds.textureeditor.tools.PencilTool;
-import unal.ds.textureeditor.tools.PickerTool;
 import unal.ds.textureeditor.tools.Tool;
-import unal.ds.textureeditor.tools.WandTool;
+import unal.ds.textureeditor.tools.ToolRegistry;
 
 /** Lienzo 2D: las seis caras desplegadas en cruz, con zoom y pan. Delega el dibujo en las herramientas. */
 public class Canvas2DPanel extends JComponent {
@@ -39,7 +34,7 @@ public class Canvas2DPanel extends JComponent {
     private boolean selecting;
     private int selFace, selX0, selY0, selX1, selY1;
 
-    private final EnumMap<EditorState.Tool, Tool> tools = new EnumMap<>(EditorState.Tool.class);
+    private final EnumMap<EditorState.Tool, Tool> tools = ToolRegistry.create();
     // ---- caché del dibujo de la selección (se reconstruye solo si cambia la selección) ----
     private Selection cachedSel;
     private int cachedVersion = -1, cachedN = -1;
@@ -52,12 +47,6 @@ public class Canvas2DPanel extends JComponent {
     public Canvas2DPanel(EditorState state) {
         this.state = state;
         setPreferredSize(new Dimension(640, 520));
-        tools.put(EditorState.Tool.PAINT, new PencilTool(false));
-        tools.put(EditorState.Tool.ERASER, new PencilTool(true));
-        tools.put(EditorState.Tool.BUCKET, new BucketTool());
-        tools.put(EditorState.Tool.WAND, new WandTool());
-        tools.put(EditorState.Tool.PICKER, new PickerTool());
-        tools.put(EditorState.Tool.BRUSH_SELECT, new BrushSelectTool());
 
         MouseAdapter ma = new MouseAdapter() {
             @Override public void mousePressed(MouseEvent e) {
@@ -104,7 +93,7 @@ public class Canvas2DPanel extends JComponent {
 
     /** Ctrl en Windows/Linux, Cmd en macOS (allí Ctrl+clic se interpreta como clic derecho). */
     private static boolean subtractKey(MouseEvent e) {
-        return (e.getModifiersEx() & Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx()) != 0;
+        return Inputs.subtractKey(e);
     }
 
     // ---- zoom y encuadre ----

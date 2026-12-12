@@ -27,6 +27,15 @@ public class GuiSmokeTest {
             MainFrame frame = new MainFrame(s);
             frame.setVisible(true);
             check("MainFrame se construye y se muestra", frame.isVisible());
+            boolean views = true;
+            try {
+                for (MainFrame.ViewMode m : new MainFrame.ViewMode[]{MainFrame.ViewMode.V3D, MainFrame.ViewMode.SPLIT,
+                        MainFrame.ViewMode.V2D, MainFrame.ViewMode.SPLIT, MainFrame.ViewMode.V3D}) {
+                    frame.setViewMode(m);
+                    frame.validate();
+                }
+            } catch (RuntimeException ex) { views = false; ex.printStackTrace(); }
+            check("se puede cambiar entre vista 2D, 3D y 2D + 3D sin errores", views);
             frame.dispose();
 
             Canvas2DPanel c = new Canvas2DPanel(s);

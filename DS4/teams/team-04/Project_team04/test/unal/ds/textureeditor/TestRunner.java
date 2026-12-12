@@ -1,6 +1,9 @@
 package unal.ds.textureeditor;
 
 import java.awt.Point;
+import java.awt.Graphics2D;
+import java.awt.event.InputEvent;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.util.List;
 import java.io.IOException;
@@ -22,6 +25,7 @@ import unal.ds.textureeditor.tools.BucketTool;
 import unal.ds.textureeditor.tools.PencilTool;
 import unal.ds.textureeditor.tools.PickerTool;
 import unal.ds.textureeditor.tools.WandTool;
+import unal.ds.textureeditor.view.View3DPanel;
 
 /** Pruebas sin dependencias externas (no necesita JUnit). Salida 0 si todo pasa, 1 si algo falla. */
 public class TestRunner {
@@ -53,6 +57,7 @@ public class TestRunner {
         System.out.println("== Filtros HSB ==");         testHsb();
         System.out.println("== Entrada/salida PNG ==");  testIO();
         System.out.println("== Casos límite ==");        testEdgeCases();
+        System.out.println("== Vista 3D ==");            testView3D();
         System.out.println();
         System.out.println("Resultado: " + pass + " pasaron, " + fail + " fallaron");
         System.exit(fail == 0 ? 0 : 1);
@@ -382,6 +387,88 @@ public class TestRunner {
         try { TextureIO.importNet(t2); } catch (IOException ex) { rej = true; }
         check("PNG 12x8 (no es 4n x 3n) se rechaza", rej);
         check("archivo inexistente lanza IOException", importFails(new File("no_existe_nunca.png")));
+    }
+
+    private static void mouse3d(View3DPanel p, int id, int x, int y, int button) {
+        int down = button == MouseEvent.BUTTON3 ? InputEvent.BUTTON3_DOWN_MASK : InputEvent.BUTTON1_DOWN_MASK;
+        int ex = id == MouseEvent.MOUSE_RELEASED ? 0 : down;
+        p.dispatchEvent(new MouseEvent(p, id, System.currentTimeMillis(), ex, x, y, 1, false, button));
+    }
+
+    static void testView3D() {
+        EditorState s = new EditorState();
+        View3DPanel p = new View3DPanel(s);
+        p.setSize(400, 400);
+        int n = s.block.n;
+
+        // cada vista canónica ve la cara esperada y la textura mantiene su orientación (derecha -> x crece, abajo -> y crece)
+        double[][] views = {{0, 0}, {90, 0}, {180, 0}, {-90, 0}, {0, 89}, {0, -89}};
+        int[] expected = {Face.FRONT, Face.RIGHT, Face.BACK, Face.LEFT, Face.TOP, Face.BOTTOM};
+        for (int i = 0; i < views.length; i++) {
+            p.setCamera(views[i][0], views[i][1], 5);
+            int[] c = p.pick(200, 200), l = p.pick(150, 200), r = p.pick(250, 200), u = p.pick(200, 150), d = p.pick(200, 250);
+            String name = Face.SHORT[expected[i]];
+            check(name + ": el centro de la vista cae en esa cara", c != null && c[0] == expected[i]);
+            boolean horiz = l != null && r != null && l[0] == expected[i] && r[0] == expected[i] && l[1] < r[1];
+            boolean vert = u != null && d != null && u[0] == expected[i] && d[0] == expected[i] && u[2] < d[2];
+            check(name + ": a la derecha x crece y hacia abajo y crece", horiz && vert);
+        }
+        p.setCamera(0, 0, 5);
+        int[] c = p.pick(200, 200);
+        check("vista frontal: el centro es el texel (n/2, n/2)", c[1] == n / 2 && c[2] == n / 2);
+        check("fuera del cubo no hay impacto (esquina de la vista)", p.pick(2, 2) == null);
+
+        // cámara: límites y reinicio
+        p.setCamera(0, 200, 0.5);
+        check("el pitch se limita a ±89° y la distancia al rango válido", p.pitchDeg() <= 89.0001 && p.distance() >= 2.2);
+        p.resetCamera();
+        check("resetCamera vuelve a la vista inicial", Math.abs(p.yawDeg() - 30) < 1e-9 && Math.abs(p.pitchDeg() - 25) < 1e-9);
+
+        // dibujo: color y sombreado de la cara frontal, fondo y selección
+        p.setCamera(0, 0, 5);
+        s.block.set(Face.FRONT, n / 2, n / 2, 0xFFFF0000);
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(400, 400, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+        p.paint(g);
+        int center = img.getRGB(200, 200);
+        check("el texel rojo de la cara frontal se dibuja con su sombreado (≈204)",
+                Math.abs(((center >> 16) & 0xFF) - 204) <= 2 && ((center >> 8) & 0xFF) < 5);
+        check("fuera del cubo se ve el fondo", (img.getRGB(2, 2) & 0xFFFFFF) == 0x3C3F41);
+        int blueBefore = center & 0xFF;
+        s.selection.selectRect(Face.FRONT, n, n / 2, n / 2, n / 2, n / 2, true);
+        s.fireChanged();
+        p.paint(g);
+        check("la selección se tiñe de azul en 3D", (img.getRGB(200, 200) & 0xFF) > blueBefore);
+        g.dispose();
+        s.selection.clear();
+
+        // edición con el mouse en 3D (mismas herramientas que en 2D)
+        EditorState e = new EditorState();
+        View3DPanel q = new View3DPanel(e);
+        q.setSize(400, 400);
+        q.setCamera(0, 0, 5);
+        e.tool = EditorState.Tool.PAINT;
+        mouse3d(q, MouseEvent.MOUSE_PRESSED, 200, 200, MouseEvent.BUTTON1);
+        mouse3d(q, MouseEvent.MOUSE_RELEASED, 200, 200, MouseEvent.BUTTON1);
+        check("clic con el lápiz en 3D pinta el texel central de Front", e.block.get(Face.FRONT, n / 2, n / 2) == e.colorArgb());
+        check("el trazo 3D queda en el historial y se puede deshacer", e.history.undoSize() == 1 && e.history.undo()
+                && e.block.get(Face.FRONT, n / 2, n / 2) == 0);
+        e.tool = EditorState.Tool.BUCKET;
+        mouse3d(q, MouseEvent.MOUSE_PRESSED, 200, 200, MouseEvent.BUTTON1);
+        mouse3d(q, MouseEvent.MOUSE_RELEASED, 200, 200, MouseEvent.BUTTON1);
+        check("el bote en 3D rellena la cara tocada", countColor(e.block, Face.FRONT, e.colorArgb()) == n * n
+                && countColor(e.block, Face.RIGHT, e.colorArgb()) == 0);
+        e.tool = EditorState.Tool.RECT_SELECT;
+        mouse3d(q, MouseEvent.MOUSE_PRESSED, 200, 200, MouseEvent.BUTTON1);
+        mouse3d(q, MouseEvent.MOUSE_RELEASED, 200, 200, MouseEvent.BUTTON1);
+        check("la selección rectangular no hace nada en 3D", e.selection.count() == 0 && e.history.undoSize() == 1);
+        e.tool = EditorState.Tool.PAINT;
+        double yaw0 = q.yawDeg();
+        mouse3d(q, MouseEvent.MOUSE_PRESSED, 200, 200, MouseEvent.BUTTON3);
+        mouse3d(q, MouseEvent.MOUSE_DRAGGED, 240, 200, MouseEvent.BUTTON3);
+        mouse3d(q, MouseEvent.MOUSE_RELEASED, 240, 200, MouseEvent.BUTTON3);
+        check("arrastrar con el botón derecho rota la cámara y no pinta", q.yawDeg() < yaw0 - 1 && e.history.undoSize() == 1
+                && countColor(e.block, Face.FRONT, e.colorArgb()) == n * n);
     }
 
     static boolean regionAllWithTol100() {

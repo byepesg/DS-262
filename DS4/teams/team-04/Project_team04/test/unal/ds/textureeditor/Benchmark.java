@@ -5,6 +5,7 @@ import unal.ds.textureeditor.graph.RegionFinder;
 import unal.ds.textureeditor.model.BlockModel;
 import unal.ds.textureeditor.model.Selection;
 import unal.ds.textureeditor.tools.BucketTool;
+import unal.ds.textureeditor.view.View3DPanel;
 
 /** Mide tiempos (mediana de varias repeticiones, tras calentar la JVM) y los imprime como tabla. */
 public class Benchmark {
@@ -43,6 +44,26 @@ public class Benchmark {
             }
             System.out.printf("%-5d %-9d %-12.3f %-14.3f %-12.3f %-10.3f %-10.3f %-10.3f %-12d%n",
                     n, 6 * n * n, bfs, scan, rect, median(bucket), median(undo), median(redo), mem / 1024);
+        }
+        render3d(sizes);
+    }
+
+    /** Render 3D por ray casting: O(W*H) por cuadro, sin depender de n. Se mide a 800x600. */
+    private static void render3d(int[] sizes) {
+        System.out.println();
+        System.out.println("Vista 3D (ray casting, 800x600, mediana de " + REPS + " cuadros, ms por cuadro)");
+        System.out.printf("%-5s %-12s%n", "n", "render 3D");
+        for (int n : sizes) {
+            EditorState s = new EditorState();
+            s.newBlock(n);
+            View3DPanel p = new View3DPanel(s);
+            p.setSize(800, 600);
+            java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(800, 600, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+            java.awt.Graphics2D g = img.createGraphics();
+            int[] k = {0};
+            double ms = time(() -> { p.setCamera(9 * k[0]++, 25, 5); p.paint(g); });   // cámara distinta = cuadro nuevo
+            g.dispose();
+            System.out.printf("%-5d %-12.3f%n", n, ms);
         }
     }
 
