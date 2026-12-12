@@ -1,0 +1,10 @@
+1. Top-k (k=10): heap propio vs ordenar todo {'top_k propio': 0.99, 'ordenar todo Python': 1.13, 'sorted C': 1.26}
+2a. Cache LRU, carga UNIFORME: lista doble + tabla hash vs lista ordenada {'LRU propio': 0.07, 'LRU ingenuo': 1.06}
+2b. Cache LRU, carga SESGADA (mucha repeticion) {'LRU propio': 0.01, 'LRU ingenuo': 0.01}
+3. Cola FIFO: lista enlazada vs list.pop(0) {'Queue propia': 1.06, 'list.pop(0)': 1.97}
+4. AVL: consulta por rango vs recorrido lineal {'AVL.range': 0.03, 'filtro lineal': 0.95}
+5. Trie: autocompletar vs recorrer todos los nombres {'Trie': 0.11, 'lineal': 1.0}
+6. Tabla hash: busqueda por ID {'HashTable': 0.02, 'lista de pares': 1.0}
+7a. Dijkstra con heap vs version O(V^2) {'con heap': 1.21, 'O(V^2)': 2.05}
+grafo real: 1764 18379 BFS2 0.9 ms (0.5, ['T1059.001', 'M1026'])
+LISTO: docs/BENCHMARKS_DS.md

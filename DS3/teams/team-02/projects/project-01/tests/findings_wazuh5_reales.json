@@ -1,0 +1,446 @@
+[
+ {
+  "@timestamp": "2026-11-14T18:06:33.129932104Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "medium",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Brute Force"
+      ],
+      "id": [
+       "T1110"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Credential Access"
+      ],
+      "id": [
+       "TA0006"
+      ]
+     }
+    },
+    "id": "edadbcfd-0424-4383-8421-27d93b009ee2",
+    "title": "ledger-web failed login from outside the corporate network, source 203.0.113.77",
+    "tags": [
+     "medium",
+     "ledger-web",
+     "attack.credential-access",
+     "attack.t1110"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "203.0.113.77"
+  },
+  "event": {
+   "start": "2026-09-14T08:31:05Z",
+   "action": "login_failure",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "VUQ926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "name": "tomas.vega"
+  },
+  "id": "0wCT12_ODLZzqE06a5QR2g"
+ },
+ {
+  "@timestamp": "2026-11-14T18:06:33.129932404Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "medium",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Brute Force"
+      ],
+      "id": [
+       "T1110"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Credential Access"
+      ],
+      "id": [
+       "TA0006"
+      ]
+     }
+    },
+    "id": "edadbcfd-0424-4383-8421-27d93b009ee2",
+    "title": "ledger-web failed login from outside the corporate network, source 203.0.113.77",
+    "tags": [
+     "medium",
+     "ledger-web",
+     "attack.credential-access",
+     "attack.t1110"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "203.0.113.77"
+  },
+  "event": {
+   "start": "2026-09-14T08:31:07Z",
+   "action": "login_failure",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "VkQ926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "name": "lucia.mora"
+  },
+  "id": "PYDsR313rSNvKeg9wuWcew"
+ },
+ {
+  "@timestamp": "2026-11-14T18:06:33.129932624Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "medium",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Brute Force"
+      ],
+      "id": [
+       "T1110"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Credential Access"
+      ],
+      "id": [
+       "TA0006"
+      ]
+     }
+    },
+    "id": "edadbcfd-0424-4383-8421-27d93b009ee2",
+    "title": "ledger-web failed login from outside the corporate network, source 203.0.113.77",
+    "tags": [
+     "medium",
+     "ledger-web",
+     "attack.credential-access",
+     "attack.t1110"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "203.0.113.77"
+  },
+  "event": {
+   "start": "2026-09-14T08:31:09Z",
+   "action": "login_failure",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "V0Q926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "name": "marco.diaz"
+  },
+  "id": "52KPdMR6jBkj92u6mVRJYw"
+ },
+ {
+  "@timestamp": "2026-11-14T18:06:33.129932864Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "medium",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Brute Force"
+      ],
+      "id": [
+       "T1110"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Credential Access"
+      ],
+      "id": [
+       "TA0006"
+      ]
+     }
+    },
+    "id": "edadbcfd-0424-4383-8421-27d93b009ee2",
+    "title": "ledger-web failed login from outside the corporate network, source 203.0.113.77",
+    "tags": [
+     "medium",
+     "ledger-web",
+     "attack.credential-access",
+     "attack.t1110"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "203.0.113.77"
+  },
+  "event": {
+   "start": "2026-09-14T08:31:11Z",
+   "action": "login_failure",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "WEQ926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "name": "sara.kim"
+  },
+  "id": "ZNHsdtWIU3tbo_s6pDgXbw"
+ },
+ {
+  "@timestamp": "2026-11-14T18:06:33.129938384Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "medium",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Brute Force"
+      ],
+      "id": [
+       "T1110"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Credential Access"
+      ],
+      "id": [
+       "TA0006"
+      ]
+     }
+    },
+    "id": "edadbcfd-0424-4383-8421-27d93b009ee2",
+    "title": "ledger-web failed login from outside the corporate network, source 203.0.113.77",
+    "tags": [
+     "medium",
+     "ledger-web",
+     "attack.credential-access",
+     "attack.t1110"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "203.0.113.77"
+  },
+  "event": {
+   "start": "2026-09-14T08:31:13Z",
+   "action": "login_failure",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "WUQ926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "name": "jlopez"
+  },
+  "id": "2-PivFIF0Ldpii1zOD3XuQ"
+ },
+ {
+  "@timestamp": "2026-11-14T18:06:33.129938914Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "high",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Account Manipulation"
+      ],
+      "id": [
+       "T1098"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Privilege Escalation"
+      ],
+      "id": [
+       "TA0004"
+      ]
+     }
+    },
+    "id": "9dc4f902-f024-4885-b9f9-ba2224eaa168",
+    "title": "ledger-web role change to admin by non-admin account jlopez",
+    "tags": [
+     "high",
+     "ledger-web",
+     "attack.privilege-escalation",
+     "attack.t1098"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "203.0.113.77"
+  },
+  "event": {
+   "start": "2026-09-14T08:31:58Z",
+   "action": "role_change",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "W0Q926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "roles": [
+    "analyst"
+   ],
+   "name": "jlopez",
+   "target": {
+    "roles": [
+     "admin"
+    ]
+   }
+  },
+  "id": "-1ocELrnHycTjLg-G2fnvg"
+ },
+ {
+  "@timestamp": "2026-11-14T18:06:33.129939144Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "high",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Data from Information Repositories"
+      ],
+      "id": [
+       "T1213"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Collection"
+      ],
+      "id": [
+       "TA0009"
+      ]
+     }
+    },
+    "id": "f9f95a88-eb42-4e67-90b0-b7c5f2903c4c",
+    "title": "ledger-web bulk export of 10000 rows or more from outside the corporate network by jlopez",
+    "tags": [
+     "high",
+     "ledger-web",
+     "attack.collection",
+     "attack.t1213"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "203.0.113.77"
+  },
+  "event": {
+   "reason": "rows=48210",
+   "start": "2026-09-14T08:33:20Z",
+   "action": "bulk_export",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "XEQ926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "roles": [
+    "admin"
+   ],
+   "name": "jlopez"
+  },
+  "id": "7HN9fQDvFDQLSGtX62V95Q"
+ },
+ {
+  "@timestamp": "2026-11-14T18:06:33.129939834Z",
+  "wazuh": {
+   "integration": {
+    "name": "ledger-web"
+   },
+   "rule": {
+    "level": "high",
+    "mitre": {
+     "technique": {
+      "name": [
+       "Account Manipulation"
+      ],
+      "id": [
+       "T1098"
+      ]
+     },
+     "tactic": {
+      "name": [
+       "Privilege Escalation"
+      ],
+      "id": [
+       "TA0004"
+      ]
+     }
+    },
+    "id": "9dc4f902-f024-4885-b9f9-ba2224eaa168",
+    "title": "ledger-web role change to admin by non-admin account ana.ruiz",
+    "tags": [
+     "high",
+     "ledger-web",
+     "attack.privilege-escalation",
+     "attack.t1098"
+    ]
+   },
+   "space": {
+    "name": "custom"
+   }
+  },
+  "source": {
+   "ip": "198.51.100.20"
+  },
+  "event": {
+   "start": "2026-09-14T08:50:00Z",
+   "action": "role_change",
+   "index": ".ds-wazuh-events-v5-applications-000001",
+   "doc_id": "X0Q926EBnzKqj-QPgNlm"
+  },
+  "user": {
+   "roles": [
+    "analyst"
+   ],
+   "name": "ana.ruiz",
+   "target": {
+    "roles": [
+     "admin"
+    ]
+   }
+  },
+  "id": "WANsug3Ao46oXVNf33v0lQ"
+ }
+]

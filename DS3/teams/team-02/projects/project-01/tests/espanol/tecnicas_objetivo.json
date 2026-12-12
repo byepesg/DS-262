@@ -1,0 +1,242 @@
+[
+ {
+  "id": "T1001.002",
+  "nombre": "Steganography"
+ },
+ {
+  "id": "T1003.004",
+  "nombre": "LSA Secrets"
+ },
+ {
+  "id": "T1021.005",
+  "nombre": "VNC"
+ },
+ {
+  "id": "T1027",
+  "nombre": "Obfuscated Files or Information"
+ },
+ {
+  "id": "T1027.003",
+  "nombre": "Steganography"
+ },
+ {
+  "id": "T1036.012",
+  "nombre": "Browser Fingerprint"
+ },
+ {
+  "id": "T1037.005",
+  "nombre": "Startup Items"
+ },
+ {
+  "id": "T1055.008",
+  "nombre": "Ptrace System Calls"
+ },
+ {
+  "id": "T1059.005",
+  "nombre": "Visual Basic"
+ },
+ {
+  "id": "T1078",
+  "nombre": "Valid Accounts"
+ },
+ {
+  "id": "T1078.002",
+  "nombre": "Domain Accounts"
+ },
+ {
+  "id": "T1090",
+  "nombre": "Proxy"
+ },
+ {
+  "id": "T1090.003",
+  "nombre": "Multi-hop Proxy"
+ },
+ {
+  "id": "T1110.002",
+  "nombre": "Password Cracking"
+ },
+ {
+  "id": "T1110.004",
+  "nombre": "Credential Stuffing"
+ },
+ {
+  "id": "T1137.005",
+  "nombre": "Outlook Rules"
+ },
+ {
+  "id": "T1140",
+  "nombre": "Deobfuscate/Decode Files or Information"
+ },
+ {
+  "id": "T1187",
+  "nombre": "Forced Authentication"
+ },
+ {
+  "id": "T1197",
+  "nombre": "BITS Jobs"
+ },
+ {
+  "id": "T1203",
+  "nombre": "Exploitation for Client Execution"
+ },
+ {
+  "id": "T1213",
+  "nombre": "Data from Information Repositories"
+ },
+ {
+  "id": "T1218.013",
+  "nombre": "Mavinject"
+ },
+ {
+  "id": "T1219",
+  "nombre": "Remote Access Tools"
+ },
+ {
+  "id": "T1219.001",
+  "nombre": "IDE Tunneling"
+ },
+ {
+  "id": "T1220",
+  "nombre": "XSL Script Processing"
+ },
+ {
+  "id": "T1480.001",
+  "nombre": "Environmental Keying"
+ },
+ {
+  "id": "T1490",
+  "nombre": "Inhibit System Recovery"
+ },
+ {
+  "id": "T1499.001",
+  "nombre": "OS Exhaustion Flood"
+ },
+ {
+  "id": "T1518",
+  "nombre": "Software Discovery"
+ },
+ {
+  "id": "T1526",
+  "nombre": "Cloud Service Discovery"
+ },
+ {
+  "id": "T1542.003",
+  "nombre": "Bootkit"
+ },
+ {
+  "id": "T1543.004",
+  "nombre": "Launch Daemon"
+ },
+ {
+  "id": "T1546.003",
+  "nombre": "Windows Management Instrumentation Event Subscription"
+ },
+ {
+  "id": "T1546.007",
+  "nombre": "Netsh Helper DLL"
+ },
+ {
+  "id": "T1547.005",
+  "nombre": "Security Support Provider"
+ },
+ {
+  "id": "T1548.001",
+  "nombre": "Setuid and Setgid"
+ },
+ {
+  "id": "T1548.003",
+  "nombre": "Sudo and Sudo Caching"
+ },
+ {
+  "id": "T1548.006",
+  "nombre": "TCC Manipulation"
+ },
+ {
+  "id": "T1552.007",
+  "nombre": "Container API"
+ },
+ {
+  "id": "T1553.001",
+  "nombre": "Gatekeeper Bypass"
+ },
+ {
+  "id": "T1553.003",
+  "nombre": "SIP and Trust Provider Hijacking"
+ },
+ {
+  "id": "T1554",
+  "nombre": "Compromise Host Software Binary"
+ },
+ {
+  "id": "T1556",
+  "nombre": "Modify Authentication Process"
+ },
+ {
+  "id": "T1559",
+  "nombre": "Inter-Process Communication"
+ },
+ {
+  "id": "T1563.002",
+  "nombre": "RDP Hijacking"
+ },
+ {
+  "id": "T1565.002",
+  "nombre": "Transmitted Data Manipulation"
+ },
+ {
+  "id": "T1572",
+  "nombre": "Protocol Tunneling"
+ },
+ {
+  "id": "T1574",
+  "nombre": "Hijack Execution Flow"
+ },
+ {
+  "id": "T1578",
+  "nombre": "Modify Cloud Compute Infrastructure"
+ },
+ {
+  "id": "T1583.007",
+  "nombre": "Serverless"
+ },
+ {
+  "id": "T1584.002",
+  "nombre": "DNS Server"
+ },
+ {
+  "id": "T1587",
+  "nombre": "Develop Capabilities"
+ },
+ {
+  "id": "T1588.007",
+  "nombre": "Artificial Intelligence"
+ },
+ {
+  "id": "T1589.002",
+  "nombre": "Email Addresses"
+ },
+ {
+  "id": "T1591.004",
+  "nombre": "Identify Roles"
+ },
+ {
+  "id": "T1593.002",
+  "nombre": "Search Engines"
+ },
+ {
+  "id": "T1602",
+  "nombre": "Data from Configuration Repository"
+ },
+ {
+  "id": "T1608.001",
+  "nombre": "Upload Malware"
+ },
+ {
+  "id": "T1674",
+  "nombre": "Input Injection"
+ },
+ {
+  "id": "T1685.002",
+  "nombre": "Disable or Modify Cloud Log"
+ }
+]

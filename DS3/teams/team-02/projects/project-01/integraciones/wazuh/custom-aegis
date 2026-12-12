@@ -1,0 +1,6 @@
+#!/bin/sh
+# Wrapper que exige Wazuh (el nombre debe empezar por "custom-"). Busca el interprete de Python de Wazuh y si no, el del sistema.
+DIR=$(dirname "$(readlink -f "$0")")
+PY=/var/ossec/framework/python/bin/python3
+[ -x "$PY" ] || PY=$(command -v python3)
+exec "$PY" "$DIR/custom-aegis.py" "$@"

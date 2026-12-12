@@ -1,0 +1,322 @@
+[
+ {
+  "consulta": "Using SettingSyncHost.exe as LOLBin",
+  "esperado": [
+   "T1574.008"
+  ],
+  "sigma_id": "b2ddd389-f676-4ac4-845a-e00781a48e5f",
+  "archivo": "rules/windows/process_creation/proc_creation_win_lolbin_settingsynchost.yml"
+ },
+ {
+  "consulta": "Data Exfiltration to Unsanctioned Apps",
+  "esperado": [
+   "T1537"
+  ],
+  "sigma_id": "2b669496-d215-47d8-bd9a-f4a45bf07cda",
+  "archivo": "rules/cloud/m365/threat_management/microsoft365_data_exfiltration_to_unsanctioned_app.yml"
+ },
+ {
+  "consulta": "Credential Manager Access By Uncommon Applications",
+  "esperado": [
+   "T1003"
+  ],
+  "sigma_id": "407aecb1-e762-4acf-8c7b-d087bcff3bb6",
+  "archivo": "rules/windows/file/file_access/file_access_win_susp_credential_manager_access.yml"
+ },
+ {
+  "consulta": "HackTool - PPID Spoofing SelectMyParent Tool Execution",
+  "esperado": [
+   "T1134.004"
+  ],
+  "sigma_id": "52ff7941-8211-46f9-84f8-9903efb7077d",
+  "archivo": "rules/windows/process_creation/proc_creation_win_hktl_selectmyparent.yml"
+ },
+ {
+  "consulta": "Powershell DNSExfiltration",
+  "esperado": [
+   "T1048"
+  ],
+  "sigma_id": "d59d7842-9a21-4bc6-ba98-64bfe0091355",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_invoke_dnsexfiltration.yml"
+ },
+ {
+  "consulta": "PowerShell Deleted Mounted Share",
+  "esperado": [
+   "T1070.005"
+  ],
+  "sigma_id": "66a4d409-451b-4151-94f4-a55d559c49b0",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_susp_mounted_share_deletion.yml"
+ },
+ {
+  "consulta": "ADFS Database Named Pipe Connection By Uncommon Tool",
+  "esperado": [
+   "T1005"
+  ],
+  "sigma_id": "1ea13e8c-03ea-409b-877d-ce5c3d2c1cb3",
+  "archivo": "rules/windows/pipe_created/pipe_created_adfs_namedpipe_connection_uncommon_tool.yml"
+ },
+ {
+  "consulta": "Potential Access Token Abuse",
+  "esperado": [
+   "T1134.001"
+  ],
+  "sigma_id": "02f7c9c1-1ae8-4c6a-8add-04693807f92f",
+  "archivo": "rules/windows/builtin/security/account_management/win_security_access_token_abuse.yml"
+ },
+ {
+  "consulta": "OpenCanary - TFTP Request",
+  "esperado": [
+   "T1041"
+  ],
+  "sigma_id": "b4e6b016-a2ac-4759-ad85-8000b300d61e",
+  "archivo": "rules/application/opencanary/opencanary_tftp_request.yml"
+ },
+ {
+  "consulta": "PowerShell Get Clipboard",
+  "esperado": [
+   "T1115"
+  ],
+  "sigma_id": "4cbd4f12-2e22-43e3-882f-bff3247ffb78",
+  "archivo": "rules/windows/powershell/powershell_module/posh_pm_get_clipboard.yml"
+ },
+ {
+  "consulta": "AD Privileged Users or Groups Reconnaissance",
+  "esperado": [
+   "T1087.002"
+  ],
+  "sigma_id": "35ba1d85-724d-42a3-889f-2e2362bcaf23",
+  "archivo": "rules/windows/builtin/security/win_security_account_discovery.yml"
+ },
+ {
+  "consulta": "Potential Persistence Via Logon Scripts - Registry",
+  "esperado": [
+   "T1037.001"
+  ],
+  "sigma_id": "9ace0707-b560-49b8-b6ca-5148b42f39fb",
+  "archivo": "rules/windows/registry/registry_set/registry_set_persistence_logon_scripts_userinitmprlogonscript.yml"
+ },
+ {
+  "consulta": "Suspicious Printer Driver Empty Manufacturer",
+  "esperado": [
+   "T1574"
+  ],
+  "sigma_id": "e0813366-0407-449a-9869-a2db1119dc41",
+  "archivo": "rules/windows/registry/registry_set/registry_set_susp_printer_driver.yml"
+ },
+ {
+  "consulta": "Remote Thread Created In KeePass.EXE",
+  "esperado": [
+   "T1555.005"
+  ],
+  "sigma_id": "77564cc2-7382-438b-a7f6-395c2ae53b9a",
+  "archivo": "rules/windows/create_remote_thread/create_remote_thread_win_keepass.yml"
+ },
+ {
+  "consulta": "Schtasks Creation Or Modification With SYSTEM Privileges",
+  "esperado": [
+   "T1053.005"
+  ],
+  "sigma_id": "89ca78fd-b37c-4310-b3d3-81a023f83936",
+  "archivo": "rules/windows/process_creation/proc_creation_win_schtasks_system.yml"
+ },
+ {
+  "consulta": "Suspicious MsiExec Embedding Parent",
+  "esperado": [
+   "T1218.007"
+  ],
+  "sigma_id": "4a2a2c3e-209f-4d01-b513-4155a540b469",
+  "archivo": "rules/windows/process_creation/proc_creation_win_msiexec_embedding.yml"
+ },
+ {
+  "consulta": "Persistence Via Sudoers Files",
+  "esperado": [
+   "T1548.003"
+  ],
+  "sigma_id": "ddb26b76-4447-4807-871f-1b035b2bfa5d",
+  "archivo": "rules/linux/file_event/file_event_lnx_persistence_sudoers_files.yml"
+ },
+ {
+  "consulta": "Potential Persistence Via Netsh Helper DLL - Registry",
+  "esperado": [
+   "T1546.007"
+  ],
+  "sigma_id": "c90362e0-2df3-4e61-94fe-b37615814cb1",
+  "archivo": "rules/windows/registry/registry_set/registry_set_netsh_helper_dll_potential_persistence.yml"
+ },
+ {
+  "consulta": "BITS Transfer Job With Uncommon Or Suspicious Remote TLD",
+  "esperado": [
+   "T1197"
+  ],
+  "sigma_id": "6d44fb93-e7d2-475c-9d3d-54c9c1e33427",
+  "archivo": "rules/windows/builtin/bits_client/win_bits_client_new_transfer_via_uncommon_tld.yml"
+ },
+ {
+  "consulta": "Relevant Anti-Virus Signature Keywords In Application Log",
+  "esperado": [
+   "T1588"
+  ],
+  "sigma_id": "78bc5783-81d9-4d73-ac97-59f6db4f72a8",
+  "archivo": "rules/windows/builtin/application/Other/win_av_relevant_match.yml"
+ },
+ {
+  "consulta": "App Assigned To Azure RBAC/Microsoft Entra Role",
+  "esperado": [
+   "T1098.003"
+  ],
+  "sigma_id": "b04934b2-0a68-4845-8a19-bdfed3a68a7a",
+  "archivo": "rules/cloud/azure/audit_logs/azure_app_role_added.yml"
+ },
+ {
+  "consulta": "Credentials In Files",
+  "esperado": [
+   "T1552.001"
+  ],
+  "sigma_id": "53b1b378-9b06-4992-b972-dde6e423d2b4",
+  "archivo": "rules/macos/process_creation/proc_creation_macos_find_cred_in_files.yml"
+ },
+ {
+  "consulta": "OpenCanary - GIT Clone Request",
+  "esperado": [
+   "T1213"
+  ],
+  "sigma_id": "4fe17521-aef3-4e6a-9d6b-4a7c8de155a8",
+  "archivo": "rules/application/opencanary/opencanary_git_clone_request.yml"
+ },
+ {
+  "consulta": "Recon Command Output Piped To Findstr.EXE",
+  "esperado": [
+   "T1057"
+  ],
+  "sigma_id": "ccb5742c-c248-4982-8c5c-5571b9275ad3",
+  "archivo": "rules/windows/process_creation/proc_creation_win_findstr_recon_pipe_output.yml"
+ },
+ {
+  "consulta": "PUA - Netcat Suspicious Execution",
+  "esperado": [
+   "T1095"
+  ],
+  "sigma_id": "e31033fc-33f0-4020-9a16-faf9b31cbf08",
+  "archivo": "rules/windows/process_creation/proc_creation_win_pua_netcat.yml"
+ },
+ {
+  "consulta": "System Network Connections Discovery Via Net.EXE",
+  "esperado": [
+   "T1049"
+  ],
+  "sigma_id": "1c67a717-32ba-409b-a45d-0fb704a73a81",
+  "archivo": "rules/windows/process_creation/proc_creation_win_net_use_network_connections_discovery.yml"
+ },
+ {
+  "consulta": "First Time Seen Remote Named Pipe - Zeek",
+  "esperado": [
+   "T1021.002"
+  ],
+  "sigma_id": "021310d9-30a6-480a-84b7-eaa69aeb92bb",
+  "archivo": "rules/network/zeek/zeek_smb_converted_win_lm_namedpipe.yml"
+ },
+ {
+  "consulta": "Replace Desktop Wallpaper by Powershell",
+  "esperado": [
+   "T1491.001"
+  ],
+  "sigma_id": "c5ac6a1e-9407-45f5-a0ce-ca9a0806a287",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_susp_wallpaper.yml"
+ },
+ {
+  "consulta": "AWS Config Disabling Channel/Recorder",
+  "esperado": [
+   "T1685.002"
+  ],
+  "sigma_id": "07330162-dba1-4746-8121-a9647d49d297",
+  "archivo": "rules/cloud/aws/cloudtrail/aws_config_disable_recording.yml"
+ },
+ {
+  "consulta": "Windows Defender Exclusion Registry Key - Write Access Requested",
+  "esperado": [
+   "T1685"
+  ],
+  "sigma_id": "e9c8808f-4cfb-4ba9-97d4-e5f3beaa244d",
+  "archivo": "rules/windows/builtin/security/win_security_windows_defender_exclusions_write_access.yml"
+ },
+ {
+  "consulta": "PowerShell Profile Modification",
+  "esperado": [
+   "T1546.013"
+  ],
+  "sigma_id": "b5b78988-486d-4a80-b991-930eff3ff8bf",
+  "archivo": "rules/windows/file/file_event/file_event_win_susp_powershell_profile.yml"
+ },
+ {
+  "consulta": "Linux Crypto Mining Pool Connections",
+  "esperado": [
+   "T1496"
+  ],
+  "sigma_id": "a46c93b7-55ed-4d27-a41b-c259456c4746",
+  "archivo": "rules/linux/network_connection/net_connection_lnx_crypto_mining_indicators.yml"
+ },
+ {
+  "consulta": "Changes to Device Registration Policy",
+  "esperado": [
+   "T1484"
+  ],
+  "sigma_id": "9494bff8-959f-4440-bbce-fb87a208d517",
+  "archivo": "rules/cloud/azure/audit_logs/azure_ad_device_registration_policy_changes.yml"
+ },
+ {
+  "consulta": "Persistence Via New SIP Provider",
+  "esperado": [
+   "T1553.003"
+  ],
+  "sigma_id": "5a2b21ee-6aaa-4234-ac9d-59a59edf90a1",
+  "archivo": "rules/windows/registry/registry_set/registry_set_sip_persistence.yml"
+ },
+ {
+  "consulta": "Suspicious Binary Writes Via AnyDesk",
+  "esperado": [
+   "T1219.002"
+  ],
+  "sigma_id": "2d367498-5112-4ae5-a06a-96e7bc33a211",
+  "archivo": "rules/windows/file/file_event/file_event_win_anydesk_writing_susp_binaries.yml"
+ },
+ {
+  "consulta": "EVTX Created In Uncommon Location",
+  "esperado": [
+   "T1685.001"
+  ],
+  "sigma_id": "65236ec7-ace0-4f0c-82fd-737b04fd4dcb",
+  "archivo": "rules/windows/file/file_event/file_event_win_create_evtx_non_common_locations.yml"
+ },
+ {
+  "consulta": "PetitPotam Suspicious Kerberos TGT Request",
+  "esperado": [
+   "T1187"
+  ],
+  "sigma_id": "6a53d871-682d-40b6-83e0-b7c1a6c4e3a5",
+  "archivo": "rules/windows/builtin/security/win_security_petitpotam_susp_tgt_request.yml"
+ },
+ {
+  "consulta": "Process Execution Error In JVM Based Application",
+  "esperado": [
+   "T1190"
+  ],
+  "sigma_id": "d65f37da-a26a-48f8-8159-3dde96680ad2",
+  "archivo": "rules/application/jvm/java_rce_exploitation_attempt.yml"
+ },
+ {
+  "consulta": "Enable Microsoft Dynamic Data Exchange",
+  "esperado": [
+   "T1559.002"
+  ],
+  "sigma_id": "63647769-326d-4dde-a419-b925cc0caf42",
+  "archivo": "rules/windows/registry/registry_set/registry_set_office_enable_dde.yml"
+ },
+ {
+  "consulta": "Powershell Sensitive File Discovery",
+  "esperado": [
+   "T1083"
+  ],
+  "sigma_id": "7d416556-6502-45b2-9bad-9d2f05f38997",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_sensitive_file_discovery.yml"
+ }
+]

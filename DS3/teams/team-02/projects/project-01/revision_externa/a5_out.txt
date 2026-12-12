@@ -1,0 +1,20 @@
+base OP exacto top1 26 top3 46 top10 72 MRR 0.329 | fam top1 46 top3 67 top10 91 MRR 0.497 | ALERTAS top1 23 top3 41 top10 70 MRR 0.306
+  top1 pred en held-out (17 por ciento base): 0.28 ; top10 frac held-out 0.21
+tuned OP exacto top1 57 top3 78 top10 99 MRR 0.583 | fam top1 74 top3 94 top10 108 MRR 0.714 | ALERTAS top1 31 top3 64 top10 90 MRR 0.412
+  top1 pred en held-out (17 por ciento base): 0.55 ; top10 frac held-out 0.25
+hubs top10 (train queries, tuned): [(np.str_('T1059'), 66), (np.str_('T1543'), 61), (np.str_('T1189'), 55), (np.str_('T1074.001'), 49), (np.str_('T1570'), 47), (np.str_('T1218'), 47), (np.str_('T1205'), 45), (np.str_('T1082'), 44)]
+tecnicas que NUNCA aparecen en top10 de las 1172 consultas: 4
+hubs top10 examen op: [(np.str_('T1552.001'), 9), (np.str_('T1003'), 9), (np.str_('T1555'), 9), (np.str_('T1074.001'), 9), (np.str_('T1218'), 9), (np.str_('T1567.004'), 9)]
+CSLS pool=train k=10 a=0.0: OP top1 57 top3 78 top10 99 MRR 0.583 | ALERT top1 31 top3 64 top10 90 MRR 0.412
+CSLS pool=train k=10 a=0.25: OP top1 59 top3 79 top10 102 MRR 0.599 | ALERT top1 34 top3 65 top10 92 MRR 0.439
+CSLS pool=train k=10 a=0.5: OP top1 59 top3 88 top10 103 MRR 0.614 | ALERT top1 38 top3 68 top10 91 MRR 0.465
+CSLS pool=train k=10 a=1.0: OP top1 59 top3 83 top10 103 MRR 0.608 | ALERT top1 42 top3 70 top10 96 MRR 0.487
+CSLS pool=train k=50 a=0.0: OP top1 57 top3 78 top10 99 MRR 0.583 | ALERT top1 31 top3 64 top10 90 MRR 0.412
+CSLS pool=train k=50 a=0.25: OP top1 55 top3 78 top10 101 MRR 0.580 | ALERT top1 34 top3 65 top10 90 MRR 0.431
+CSLS pool=train k=50 a=0.5: OP top1 58 top3 83 top10 102 MRR 0.603 | ALERT top1 35 top3 67 top10 91 MRR 0.444
+CSLS pool=train k=50 a=1.0: OP top1 56 top3 83 top10 105 MRR 0.600 | ALERT top1 38 top3 65 top10 93 MRR 0.457
+prior a= -0.02 top1 58 top3 80 top10 103 MRR 0.602
+prior a= -0.01 top1 59 top3 79 top10 101 MRR 0.604
+prior a= -0.005 top1 57 top3 77 top10 99 MRR 0.588
+prior a= 0.0 top1 57 top3 78 top10 99 MRR 0.583
+prior a= 0.005 top1 54 top3 78 top10 99 MRR 0.570

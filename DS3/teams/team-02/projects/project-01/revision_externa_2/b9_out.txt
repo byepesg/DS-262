@@ -1,0 +1,7 @@
+frases 4498
+tecnicas 48 ; frases por tecnica: mediana 58.0 max 661 [('T1027', 661), ('T1140', 427), ('T1055', 271), ('T1105', 247), ('T1059.003', 238)] ; 5 mayores = 41% de las frases
+informes distintos 149
+MICRO top1 0.461 top10 0.857
+MACRO por tecnica top1 0.508 top10 0.867
+bootstrap por bloques de informe: top1 [43.3-48.6] top10 [83.8-87.5]
+bootstrap por bloques de tecnica: top1 [36.1-57.1] top10 [80.6-90.9]

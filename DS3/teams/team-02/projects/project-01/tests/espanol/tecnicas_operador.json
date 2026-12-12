@@ -1,0 +1,242 @@
+[
+ {
+  "id": "T1003.002",
+  "nombre": "Security Account Manager"
+ },
+ {
+  "id": "T1003.005",
+  "nombre": "Cached Domain Credentials"
+ },
+ {
+  "id": "T1005",
+  "nombre": "Data from Local System"
+ },
+ {
+  "id": "T1027.002",
+  "nombre": "Software Packing"
+ },
+ {
+  "id": "T1027.010",
+  "nombre": "Command Obfuscation"
+ },
+ {
+  "id": "T1029",
+  "nombre": "Scheduled Transfer"
+ },
+ {
+  "id": "T1030",
+  "nombre": "Data Transfer Size Limits"
+ },
+ {
+  "id": "T1036.006",
+  "nombre": "Space after Filename"
+ },
+ {
+  "id": "T1039",
+  "nombre": "Data from Network Shared Drive"
+ },
+ {
+  "id": "T1041",
+  "nombre": "Exfiltration Over C2 Channel"
+ },
+ {
+  "id": "T1053.005",
+  "nombre": "Scheduled Task"
+ },
+ {
+  "id": "T1056.002",
+  "nombre": "GUI Input Capture"
+ },
+ {
+  "id": "T1056.004",
+  "nombre": "Credential API Hooking"
+ },
+ {
+  "id": "T1057",
+  "nombre": "Process Discovery"
+ },
+ {
+  "id": "T1059.009",
+  "nombre": "Cloud API"
+ },
+ {
+  "id": "T1069",
+  "nombre": "Permission Groups Discovery"
+ },
+ {
+  "id": "T1070.007",
+  "nombre": "Clear Network Connection History and Configurations"
+ },
+ {
+  "id": "T1071.001",
+  "nombre": "Web Protocols"
+ },
+ {
+  "id": "T1102.001",
+  "nombre": "Dead Drop Resolver"
+ },
+ {
+  "id": "T1110.003",
+  "nombre": "Password Spraying"
+ },
+ {
+  "id": "T1137.002",
+  "nombre": "Office Test"
+ },
+ {
+  "id": "T1137.006",
+  "nombre": "Add-ins"
+ },
+ {
+  "id": "T1185",
+  "nombre": "Browser Session Hijacking"
+ },
+ {
+  "id": "T1195.002",
+  "nombre": "Compromise Software Supply Chain"
+ },
+ {
+  "id": "T1204.003",
+  "nombre": "Malicious Image"
+ },
+ {
+  "id": "T1213.002",
+  "nombre": "Sharepoint"
+ },
+ {
+  "id": "T1213.003",
+  "nombre": "Code Repositories"
+ },
+ {
+  "id": "T1213.005",
+  "nombre": "Messaging Applications"
+ },
+ {
+  "id": "T1480.002",
+  "nombre": "Mutual Exclusion"
+ },
+ {
+  "id": "T1489",
+  "nombre": "Service Stop"
+ },
+ {
+  "id": "T1497",
+  "nombre": "Virtualization/Sandbox Evasion"
+ },
+ {
+  "id": "T1499",
+  "nombre": "Endpoint Denial of Service"
+ },
+ {
+  "id": "T1543.001",
+  "nombre": "Launch Agent"
+ },
+ {
+  "id": "T1546.001",
+  "nombre": "Change Default File Association"
+ },
+ {
+  "id": "T1546.004",
+  "nombre": "Unix Shell Configuration Modification"
+ },
+ {
+  "id": "T1547",
+  "nombre": "Boot or Logon Autostart Execution"
+ },
+ {
+  "id": "T1547.014",
+  "nombre": "Active Setup"
+ },
+ {
+  "id": "T1548.002",
+  "nombre": "Bypass User Account Control"
+ },
+ {
+  "id": "T1550.002",
+  "nombre": "Pass the Hash"
+ },
+ {
+  "id": "T1552.001",
+  "nombre": "Credentials In Files"
+ },
+ {
+  "id": "T1553.002",
+  "nombre": "Code Signing"
+ },
+ {
+  "id": "T1555.001",
+  "nombre": "Keychain"
+ },
+ {
+  "id": "T1555.002",
+  "nombre": "Securityd Memory"
+ },
+ {
+  "id": "T1558.005",
+  "nombre": "Ccache Files"
+ },
+ {
+  "id": "T1561.001",
+  "nombre": "Disk Content Wipe"
+ },
+ {
+  "id": "T1567.004",
+  "nombre": "Exfiltration Over Webhook"
+ },
+ {
+  "id": "T1568",
+  "nombre": "Dynamic Resolution"
+ },
+ {
+  "id": "T1574.009",
+  "nombre": "Path Interception by Unquoted Path"
+ },
+ {
+  "id": "T1574.012",
+  "nombre": "COR_PROFILER"
+ },
+ {
+  "id": "T1574.013",
+  "nombre": "KernelCallbackTable"
+ },
+ {
+  "id": "T1583",
+  "nombre": "Acquire Infrastructure"
+ },
+ {
+  "id": "T1587.002",
+  "nombre": "Code Signing Certificates"
+ },
+ {
+  "id": "T1588.006",
+  "nombre": "Vulnerabilities"
+ },
+ {
+  "id": "T1596.003",
+  "nombre": "Digital Certificates"
+ },
+ {
+  "id": "T1650",
+  "nombre": "Acquire Access"
+ },
+ {
+  "id": "T1654",
+  "nombre": "Log Enumeration"
+ },
+ {
+  "id": "T1671",
+  "nombre": "Cloud Application Integration"
+ },
+ {
+  "id": "T1679",
+  "nombre": "Selective Exclusion"
+ },
+ {
+  "id": "T1690",
+  "nombre": "Prevent Command History Logging"
+ },
+ {
+  "id": "T1698",
+  "nombre": "Indirect Prompt Injection"
+ }
+]

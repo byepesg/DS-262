@@ -1,0 +1,266 @@
+/* AEGIS: distribucion de la consola (Shell: Bandeja, Incidente, Conversacion). Los componentes (.ae-*) viven en bundle.css y los tokens en tokens.css.
+   Sin estilos en linea (CSP style-src 'self'): los valores dinamicos se asignan por CSSOM desde app.js. */
+html, body { height: 100%; margin: 0; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+button { font: inherit; }
+.small { font-size: 13px; line-height: 19px; }
+.spacer { flex: 1; }
+
+.app { height: 100%; display: flex; flex-direction: column; }          /* altura fija en escritorio: asi cada ventana hace su propio scroll */
+.topbar { height: var(--topbar); flex: none; display: flex; align-items: center; gap: var(--space-6); padding: 0 var(--space-6); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand-mark { display: flex; align-items: flex-end; gap: 2px; height: 18px; }
+.brand-mark i { width: 3px; border-radius: 1px; background: var(--brand); }
+.brand-mark i:nth-child(1) { height: 8px; } .brand-mark i:nth-child(2) { height: 14px; } .brand-mark i:nth-child(3) { height: 18px; } .brand-mark i:nth-child(4) { height: 11px; } .brand-mark i:nth-child(5) { height: 6px; }
+.brand-name { font-weight: 600; font-size: 16px; letter-spacing: .06em; }
+.shift { font-size: 13px; color: var(--ink-muted); }
+
+
+.ae-notices:empty { display: none; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.privacy { font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.ae-composer { position: relative; }
+.ae-thread { margin-top: 6px; }
+.ae-thread:empty { display: none; }
+.ae-msg--aegis { display: flex; flex-direction: column; gap: 6px; }
+.ae-msg--aegis .ae-link { align-self: flex-start; }
+.suggest { position: absolute; left: 0; right: 0; bottom: calc(100% + 6px); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); box-shadow: var(--shadow-pop); max-height: 240px; overflow-y: auto; z-index: 5; }
+.suggest [role="option"] { display: flex; justify-content: space-between; gap: 12px; padding: 8px 12px; cursor: pointer; font-size: 13px; line-height: 19px; }
+.suggest [aria-selected="true"], .suggest [role="option"]:hover { background: var(--surface-2); }
+.suggest small { color: var(--ink-muted); font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
+.ae-notice__actions .ae-link { text-decoration: none; }
+.ae-notice__actions .ae-link:hover { text-decoration: underline; }
+
+/* ---------- centro: incidentes ---------- */
+.incidents { min-width: 0; min-height: 0; overflow-y: auto; padding: 28px var(--space-8) 40px; display: flex; flex-direction: column; gap: var(--space-5); }
+.incidents__head { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.incidents__head h1 { font: 600 28px/34px var(--font-sans); letter-spacing: -.02em; }
+.overview { display: flex; flex-wrap: wrap; gap: var(--space-6); align-items: flex-end; padding: 20px var(--space-6); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.counters { flex: 1 1 380px; display: flex; }
+.counter { flex: 1 1 100px; text-align: left; background: none; border: 0; border-right: 1px solid var(--line); padding: 4px 20px 4px 0; margin-right: 20px; display: flex; flex-direction: column; gap: 6px; color: var(--ink); cursor: pointer; border-radius: var(--radius-sm); }
+.counter:last-child { border-right: 0; margin-right: 0; }
+.counter b { font: 600 28px/1 var(--font-mono); }
+.counter[data-n="0"] b { color: var(--ink-muted); }
+.counter[aria-pressed="true"] .ae-level { text-decoration: underline; text-underline-offset: 4px; }
+.counter:hover .ae-level { text-decoration: underline; text-underline-offset: 4px; }
+.activity { flex: 1 1 300px; display: flex; flex-direction: column; gap: 8px; }
+.activity__top { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; line-height: 16px; }
+.activity__top span:last-child { color: var(--ink); }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 50px; }
+.bars i { flex: 1; border-radius: 3px; background: var(--ink-muted); }
+.bars i.is-0 { background: var(--line); }
+.bars i.is-max { background: var(--ink); }
+.activity__axis { display: flex; justify-content: space-between; font-size: 11px; line-height: 16px; color: var(--ink-muted); }
+
+.board { display: flex; flex-direction: column; gap: 2px; }
+.thead { display: flex; gap: 20px; padding: 0 20px 6px; font-size: 12px; line-height: 16px; color: var(--ink-muted); }
+.thead .c-risk { width: 52px; } .thead .c-main { flex: 1 1 260px; } .thead .c-strip { width: 180px; } .thead .c-act { width: 110px; text-align: right; }
+.rows { display: flex; flex-direction: column; gap: 2px; }
+.ae-row__act { flex: none; }
+.ae-row .ae-strip { flex: none; }
+
+.sheet__close { align-self: flex-end; }
+.ae-sheet__top > div { min-width: 0; }
+.sheet__more { display: flex; gap: 16px; flex-wrap: wrap; }
+.cands { display: flex; flex-direction: column; gap: 10px; }
+.ae-cand { cursor: pointer; text-align: left; font: inherit; color: inherit; width: 100%; }
+.ae-cand:hover, .ae-cand[aria-current="true"] { background: var(--surface-2); }
+.graph-box { display: flex; flex-direction: column; gap: 10px; }
+.graph { height: 320px; border-radius: var(--radius-md); background: var(--surface-2); touch-action: none; }
+.graph svg { width: 100%; height: 100%; display: block; }
+.graph-detail { font-size: 13px; line-height: 19px; display: flex; flex-direction: column; gap: 2px; }
+.graph-detail a { color: var(--brand-ink); }
+.arista { stroke: var(--ink-muted); stroke-opacity: .55; stroke-width: 1.3; }
+.arista.mitiga { stroke-dasharray: 5 4; }
+.nodo { cursor: pointer; }
+.nodo .forma { stroke: var(--surface-2); stroke-width: 2; }
+.nodo text { fill: var(--ink); font: 12px var(--font-sans); paint-order: stroke; stroke: var(--surface-2); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.nodo.tenue { opacity: .2; }
+.nodo.activo .forma { stroke: var(--ink); stroke-width: 2.5; }
+.t-tecnica .forma { fill: var(--node-technique); } .t-grupo .forma { fill: var(--node-group); } .t-software .forma { fill: var(--node-software); } .t-mitigacion .forma { fill: var(--node-mitigation); }
+.ae-legend .forma { stroke: none; }
+.pensando::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: puntos 1.2s steps(4, end) infinite; }
+@keyframes puntos { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+@media (prefers-reduced-motion: reduce) { .pensando::after { animation: none; content: "..."; } }
+
+
+@media (max-width: 760px) {
+  .thead { display: none; }
+  .ae-row { gap: 8px 14px; }
+  .ae-row__main { flex: 1 1 0; min-width: 0; }
+  .ae-row .ae-strip { flex: 0 0 90px; width: 90px; }
+  .ae-row__act { flex: 1 1 auto; justify-content: flex-start; }
+}
+
+.sheet__ask { display: flex; }
+
+/* Avisos: la columna es angosta (360 px), así que la entidad (IP · usuario) va en una segunda línea de la misma fila de 44 px y se corta con puntos suspensivos */
+.ae-notice__label { display: flex; flex-direction: column; justify-content: center; line-height: 16px; }
+.ae-notice__title, .ae-notice__who { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ae-notice__who { font: 400 11px/14px var(--font-mono); }
+
+/* Avisos: el detalle se despliega más despacio (decisión de Miguel; el diseño traía 120 ms de espera y 180 ms de animación) */
+.ae-notice__more { transition: grid-template-rows .32s ease; }
+@media (hover: hover) { .ae-notice:hover .ae-notice__more { transition-delay: .32s; } }
+
+/* Clic para cerrar: aunque el mouse siga encima (hover) o el foco esté en la fila, el detalle se pliega hasta que el mouse salga */
+.ae-notice.is-closed .ae-notice__more, .ae-notice.is-closed:hover .ae-notice__more, .ae-notice.is-closed:has(:focus-visible) .ae-notice__more { grid-template-rows: 0fr; transition-delay: 0s; }
+
+/* Casos parecidos y cierre del incidente (ficha) */
+.similar { display: flex; flex-direction: column; gap: 10px; }
+.similar__row { display: flex; gap: 12px; align-items: flex-start; padding: 8px 10px; border-radius: var(--radius-md); background: var(--surface-2); font-size: 13px; line-height: 19px; }
+.similar__row > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.similar__sim { flex: none; width: 44px; font-weight: 600; }
+.close { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; padding-top: 4px; border-top: 1px solid var(--line); }
+.close__opts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.similar__open { align-self: flex-start; }
+
+/* Análisis del incidente en el chat */
+.analysis { display: flex; flex-direction: column; gap: 8px; }
+.analysis h3 { margin: 8px 0 0; font: 600 13px/19px var(--font-sans); color: var(--ink-muted); }
+.analysis__summary { margin: 0; padding: 10px 12px; border-radius: var(--radius-md); background: var(--lvl-soft); }
+.analysis__list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; line-height: 19px; }
+.analysis__tag { margin-left: 8px; }
+.ae-cand__score { text-transform: capitalize; }
+
+
+
+/* ================= Shell: cuatro paneles, tres vistas (ver docs/diseno/ y el componente Shell) ================= */
+.topbar { gap: var(--space-5); }
+.auto-view { display: inline-flex; gap: 6px; align-items: center; font-size: 12px; line-height: 16px; color: var(--ink-muted); cursor: pointer; }
+.auto-view input { accent-color: var(--brand); }
+.ae-shell { flex: none; }
+.pane__head { flex: none; padding: 12px 14px 8px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.pane__head h2 { font: 600 13px/19px var(--font-sans); }
+.pane__body { flex: 1; min-height: 0; overflow-y: auto; padding: 0 10px 10px; display: flex; flex-direction: column; gap: 8px; }
+.pane__foot { flex: none; padding: 10px; border-top: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px; }
+.ae-avisos-full { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+.ae-pane--avisos { background: var(--surface); }
+.ae-lista-amplia { flex: 1; min-height: 0; padding: 20px 22px 24px; }
+.ae-lista-compacta { flex: 1; min-height: 0; flex-direction: column; display: flex; }
+.ae-shell:not([data-view="bandeja"]) .ae-lista-compacta { display: flex; }
+.ae-shell[data-view="bandeja"] .ae-lista-compacta { display: none; }
+.ae-pane--principal .detail { padding: 0; background: transparent; border: 0; }
+.ae-pane--principal .ae-sheet { border-left: 0; width: auto; background: transparent; }
+.ae-pane--principal .detail:empty::before { content: "Elige un incidente de la lista."; color: var(--ink-muted); padding: 24px; font-size: 13px; }
+.ae-pane--chat .pane__body { padding: 0 14px 10px; justify-content: flex-start; }
+.ae-pane--chat .pane__foot { padding: 10px 14px; }
+.ae-shell:has(#hilo:not(:empty)) .chips { display: none; }
+
+/* lista compacta: como una bandeja de correo, solo riesgo y título */
+.crow { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 8px; color: var(--ink); text-decoration: none; font-size: 13px; line-height: 19px; }
+.crow:hover, .crow.is-selected { background: var(--surface-2); }
+.crow__risk { flex: none; width: 28px; font: 600 14px/19px var(--font-mono); color: var(--lvl); }
+.crow__title { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.crow:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* candidatas grandes dentro del hilo (vista Conversación) */
+.cands { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
+.cands-block { display: flex; flex-direction: column; gap: 10px; margin-top: 4px; }
+
+/* riel: lista flotante de avisos sobre la lista; la vista no cambia */
+.rail-pop { position: fixed; z-index: 30; top: calc(var(--topbar) + 14px); left: 72px; width: 340px; max-height: 70vh; overflow-y: auto; padding: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); box-shadow: var(--shadow-pop); }
+.ae-rail__btn.is-active { outline: 2px solid var(--focus); }
+
+/* volver a la lista (solo cuando el ancho no permite ver lista y ficha a la vez) */
+.sheet__back { display: none; align-self: flex-start; }
+@media (max-width: 1100px) { .ae-shell[data-view="incidente"] .sheet__back { display: inline; } .ae-shell[data-view="incidente"] .sheet__close { display: none; } }
+
+/* Los arreglos de Miguel sobre el aviso del diseño: el foco con el teclado abre, el clic con el mouse no lo deja pegado */
+.ae-notice:focus-within:not(.is-open):not(:has(:focus-visible)):not(:hover) .ae-notice__more { grid-template-rows: 0fr; }
+.ae-notice:focus-within:not(.is-open):not(:has(:focus-visible)):not(:hover) { background: var(--surface); }
+.ae-notice--urgent:focus-within:not(.is-open):not(:has(:focus-visible)):not(:hover) { background: var(--sev-critical-soft); }
+
+/* móvil: una columna; los paneles ocultos por la vista siguen ocultos */
+@media (max-width: 760px) {
+  .app { height: auto; min-height: 100%; }
+  .ae-shell { height: auto; padding: 8px; }
+  .ae-pane { margin: 0 0 10px; overflow: visible; }
+  .pane__body { overflow: visible; }
+  .ae-lista-amplia { overflow: visible; padding: 16px; }
+  .rail-pop { left: 12px; right: 12px; width: auto; }
+  .auto-view { display: none; }
+}
+
+/* Aviso en 300 px: el rótulo "Urgente" va en la primera línea con el título, la entidad debajo, y riesgo y hora apilados a la derecha */
+.ae-notice__line { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; line-height: 16px; }
+.ae-notice__line .ae-urgent { margin-right: 6px; }
+.ae-notice__meta { flex-direction: column; align-items: flex-end; gap: 0; font-size: 11px; line-height: 15px; }
+.ae-notice__risk { font-size: 12px; }
+
+/* Cuadro de consulta compacto del diseño: el botón junto al texto (rótulo solo para lectores de pantalla); los ejemplos solo en el chat */
+.ae-shell[data-view="bandeja"] .chips { display: none; }
+.ae-notice__line .ae-notice__title { display: inline; }
+.sheet__bar { display: flex; justify-content: flex-end; }
+
+/* Cada panel va a SU columna: con el principal oculto (display:none) el chat caía en la columna de 0 px y desaparecía */
+.ae-pane--avisos { grid-column: 1; } .ae-pane--lista { grid-column: 2; } .ae-pane--principal { grid-column: 3; } .ae-pane--chat { grid-column: 4; }
+@media (max-width: 760px) { .ae-pane--avisos, .ae-pane--lista, .ae-pane--principal, .ae-pane--chat { grid-column: 1; } }
+.analysis__list { list-style: disc; }
+
+/* barra superior en anchos pequeños: se quitan primero el turno y el texto del ajuste, luego los servicios; nunca se solapa */
+@media (max-width: 1240px) { .shift { display: none; } }
+@media (max-width: 1040px) { .auto-view { font-size: 0; gap: 0; } .auto-view input { width: 16px; height: 16px; } .ae-services { display: none; } }
+@media (max-width: 760px) {
+  .topbar { height: auto; min-height: var(--topbar); padding: 8px var(--space-4); gap: 10px var(--space-4); }
+  .thead .c-strip, .thead .c-act { display: none; }
+  .ae-strip { width: 90px; } .ae-strip > i { height: 12px; }
+  .ae-row__act { width: auto; text-align: left; flex-direction: row; gap: 10px; }
+  .overview { padding: 16px; }
+  .ae-viewswitch { order: 5; width: 100%; justify-content: center; }
+}
+
+/* Curru y el chat vacío */
+.curru { display: inline-flex; flex: none; }
+#chat-vacio { flex: 1; display: flex; min-height: 0; }
+#chat-vacio[hidden] { display: none; }
+.ae-shell[data-view="incidente"] .ae-chat-empty { padding: 0 4px; }
+.ae-shell[data-view="incidente"] .ae-starters { grid-template-columns: minmax(0, 1fr); }
+.ae-banner .curru { margin-right: 4px; }
+.ae-empty .curru { margin-bottom: 4px; }
+.ae-rail__btn--urgent .curru { transform: translateX(-3px); }
+.chips { display: none; }   /* los reemplaza el chat vacío (starters y frases para completar) */
+/* centrar sin recortar: con margen automático el chat vacío se centra si cabe y hace scroll si no (justify-content:center recortaba la parte de arriba) */
+.ae-chat-empty { justify-content: flex-start; margin-block: auto; padding-block: 12px; }
+
+
+/* gesto del borde inferior: una barrita que se llena mientras mantienes el mouse en la esquina (no recibe clics) */
+.dwell { position: fixed; bottom: 0; z-index: 40; width: 18vw; display: none; flex-direction: column; gap: 4px; padding: 0 12px 10px; pointer-events: none; }
+.dwell--izq { left: 0; } .dwell--der { right: 0; align-items: flex-end; }
+.dwell.is-on { display: flex; }
+.dwell__label { font: 600 13px/18px var(--font-sans); color: var(--ink); background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 4px 10px; }
+.dwell__bar { align-self: stretch; height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.dwell__bar i { display: block; height: 100%; width: 0; background: var(--brand); }
+@media (max-width: 760px) { .dwell { display: none !important; } }
+
+/* Cadena larga: etapas en una fila, detalle a un clic */
+.chain-compact { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+.stage-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.stage-chip { display: inline-flex; align-items: center; gap: 6px; font: 400 12px/16px var(--font-sans); color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-pill); padding: 4px 10px 4px 5px; cursor: pointer; }
+.stage-chip:hover, .stage-chip[aria-expanded="true"] { background: var(--surface-2); }
+.stage-chip[aria-expanded="true"] { border-color: var(--lvl, var(--ink)); }
+.stage-chip__n { width: 18px; height: 18px; border-radius: 50%; background: var(--lvl, var(--ink-muted)); color: var(--bg); font: 600 11px/18px var(--font-sans); text-align: center; flex: none; }
+.stage-chip__c { font: 500 11px/16px var(--font-mono); color: var(--ink-muted); }
+.stage-detail { align-self: stretch; display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; background: var(--surface-2); border-radius: var(--radius-md); font-size: 13px; line-height: 19px; }
+.stage-detail[hidden], .stage-steps[hidden] { display: none; }
+.stage-detail .ae-link { align-self: flex-start; }
+.stage-steps { display: flex; flex-direction: column; gap: 2px; max-height: 220px; overflow-y: auto; padding-top: 4px; }
+.stage-steps li { display: flex; gap: 10px; font-size: 12px; line-height: 17px; }
+.stage-steps time { flex: none; color: var(--ink-muted); }
+
+/* Pista de teclas: solo en el chat vacío (el diseño la oculta cuando ya hay conversación) */
+.ae-shell:has(#hilo:not(:empty)) .ae-composer__hint { display: none; }
+.ae-shell[data-view="bandeja"] .ae-composer__hint { display: none; }
+/* El diseño ancla solo el marco a 760 px; la pista de teclas (fuera del marco) debe alinearse con él */
+.ae-shell[data-view="conversacion"] .ae-pane--chat .ae-ask { width: 100%; max-width: 760px; margin-inline: auto; }
+
+/* Detalle concreto de un paso (quien, que, desde donde, en que equipo y como termino): segunda linea, apagada, en mono */
+.stage-steps .step-detail { display: block; margin-top: 2px; font-size: 12px; line-height: 16px; color: var(--ink-muted); overflow-wrap: anywhere; }
+
+/* Consulta asistida: lo que la vista previa de Design resolvia con estilos en linea (la CSP no los permite) */
+#wz-steps { margin-left: auto; }
+#wz-body { display: flex; flex-direction: column; gap: 20px; }
+.pane__head .ae-viewswitch { margin-left: auto; }
