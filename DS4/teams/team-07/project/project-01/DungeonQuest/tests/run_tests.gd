@@ -138,11 +138,17 @@ func test_boss_standoff() -> void:
 	player.global_position = Vector2(100.0, 0.0)
 	boss.begin_boss_standoff()
 	check(boss.active and boss.state == Enemy.State.BOSS_STANDOFF
-			and is_equal_approx(boss.sprite.rotation, PI / 2.0),
-			"el jefe se queda en guardia y encara al jugador al entrar")
+			and is_zero_approx(boss.sprite.rotation)
+			and boss.sprite.animation == "idle" and boss.sprite.is_playing(),
+			"el jefe conserva la orientación y reproduce su animación al entrar")
 	boss._physics_process(1.0 / 60.0)
 	check(boss.state == Enemy.State.BOSS_STANDOFF,
 			"el jefe no inicia el combate mientras el jugador está lejos")
+	player.global_position = Vector2(0.0, 100.0)
+	boss._physics_process(1.0 / 60.0)
+	check(is_zero_approx(boss.sprite.rotation)
+			and boss.sprite.animation == "idle",
+			"el jefe no rota su sprite al actualizar hacia dónde mira")
 	player.global_position = Vector2(Enemy.BOSS_ENGAGE_RADIUS, 0.0)
 	boss._physics_process(1.0 / 60.0)
 	check(boss.state == Enemy.State.CHASE,
@@ -173,10 +179,15 @@ func test_boss_enemy() -> void:
 	if frames == null:
 		return
 	var first_frame := frames.get_frame_texture("idle", 0) as AtlasTexture
+	var last_frame := frames.get_frame_texture("idle",
+			frames.get_frame_count("idle") - 1) as AtlasTexture
 	check(first_frame != null and first_frame.atlas.resource_path.ends_with("boss/bossBase.png")
-			and frames.get_frame_count("idle") == 1
-			and first_frame.region.position.x == 224.0,
-			"la animación idle usa el único cuadro visible de bossBase")
+			and last_frame != null and frames.get_frame_count("idle") == 10
+			and first_frame.region.position.x == 0.0
+			and last_frame.region.position.x == 288.0
+			and frames.get_animation_speed("idle") > 0.0
+			and frames.get_animation_loop("idle"),
+			"la animación idle recorre y repite los diez cuadros de bossBase")
 	check(frames.get_animation_names().size() == 1 and frames.has_animation("idle"),
 			"no se anuncian animaciones direccionales o de ataque sin sprites propios")
 
