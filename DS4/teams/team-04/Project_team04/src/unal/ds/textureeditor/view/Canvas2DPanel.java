@@ -42,7 +42,7 @@ public class Canvas2DPanel extends JComponent {
     private final int[][] selEdges = new int[Face.COUNT][];                 // segmentos del contorno: x0,y0,x1,y1 en la grilla de texels
     private final int[] selEdgeCount = new int[Face.COUNT];
 
-    private Tool activeTool;   // herramienta que recibió el clic actual (para drag/release)
+    private Tool activeTool;   // herramienta que recibió el click actual (para drag/release)
 
     public Canvas2DPanel(EditorState state) {
         this.state = state;
@@ -91,7 +91,7 @@ public class Canvas2DPanel extends JComponent {
         addMouseWheelListener(ma);
     }
 
-    /** Ctrl en Windows/Linux, Cmd en macOS (allí Ctrl+clic se interpreta como clic derecho). */
+    /** Ctrl en Windows/Linux, Cmd en macOS (allí Ctrl+click se interpreta como click derecho). */
     private static boolean subtractKey(MouseEvent e) {
         return Inputs.subtractKey(e);
     }
@@ -328,7 +328,7 @@ public class Canvas2DPanel extends JComponent {
         }
 
         g.setColor(new Color(255, 255, 255, 120));
-        g.drawString("Rueda: zoom   Clic central o Alt+arrastrar: mover", 10, H - 10);
+        g.drawString("Rueda: zoom   Click central o Alt+drag: mover", 10, H - 10);
         g.dispose();
     }
 }

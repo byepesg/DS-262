@@ -61,13 +61,13 @@ public class MainFrame extends JFrame {
     /** Tecla de acceso rápido de cada herramienta. */
     private static final Map<Integer, EditorState.Tool> HOTKEYS = new java.util.HashMap<>();
     static {
-        TOOL_HELP.put(EditorState.Tool.PAINT, "Lápiz (P): clic o arrastre para pintar con el color actual. El grosor es 'Pincel'.");
-        TOOL_HELP.put(EditorState.Tool.ERASER, "Borrador (E): clic o arrastre para dejar los píxeles transparentes.");
-        TOOL_HELP.put(EditorState.Tool.BUCKET, "Bote (B): rellena la región de color parecido. Usa Tolerancia, Contiguo y Todo el bloque.");
-        TOOL_HELP.put(EditorState.Tool.WAND, "Varita (W): selecciona la región de color parecido. Shift suma, Ctrl resta.");
-        TOOL_HELP.put(EditorState.Tool.PICKER, "Cuentagotas (I): clic en un píxel para copiar su color y su alfa (los vacíos se ignoran). Si luego editas el color en el panel, vuelve solo al Lápiz.");
-        TOOL_HELP.put(EditorState.Tool.RECT_SELECT, "Selección rectangular (R): arrastra un rectángulo. Shift suma, Ctrl resta. Solo en la vista 2D.");
-        TOOL_HELP.put(EditorState.Tool.BRUSH_SELECT, "Selección a mano alzada (S): arrastra y se seleccionan los píxeles por donde pasas (grosor = Pincel). Shift suma, Ctrl resta.");
+        TOOL_HELP.put(EditorState.Tool.PAINT, "Lápiz [P]: click o drag para pintar con el color actual. Ajustar grosor: 'Pincel'.");
+        TOOL_HELP.put(EditorState.Tool.ERASER, "Borrador [E]: click o drag para dejar los píxeles transparentes.");
+        TOOL_HELP.put(EditorState.Tool.BUCKET, "Bote floodfill [B]: rellena la región de color parecido. Usa Tolerancia, Contiguo y Todo el bloque.");
+        TOOL_HELP.put(EditorState.Tool.WAND, "Varita [W]: selecciona la región de color parecido. Shift suma, Ctrl resta.");
+        TOOL_HELP.put(EditorState.Tool.PICKER, "Gotero [I]: click en un píxel para copiar su color y su alfa (los vacíos se ignoran). Si luego editas el color en el panel, vuelve solo al Lápiz.");
+        TOOL_HELP.put(EditorState.Tool.RECT_SELECT, "Selección rectangular RectSelect [R]: arrastra un rectángulo. Shift suma, Ctrl resta. Solo en la vista 2D.");
+        TOOL_HELP.put(EditorState.Tool.BRUSH_SELECT, "Selección libre [S]: arrastra y se seleccionan los píxeles por donde pasas (grosor = Pincel). Shift suma, Ctrl resta.");
         HOTKEYS.put(KeyEvent.VK_P, EditorState.Tool.PAINT);
         HOTKEYS.put(KeyEvent.VK_E, EditorState.Tool.ERASER);
         HOTKEYS.put(KeyEvent.VK_B, EditorState.Tool.BUCKET);
@@ -132,7 +132,7 @@ public class MainFrame extends JFrame {
         row3.add(new JLabel("Vista:"));
         ButtonGroup views = new ButtonGroup();
         addView(row3, views, "2D", ViewMode.V2D, "Solo el lienzo 2D (las seis caras desplegadas). Tecla V cambia de vista.");
-        addView(row3, views, "3D", ViewMode.V3D, "Solo el cubo 3D: clic derecho/central o Alt+arrastrar rota, la rueda hace zoom. Tecla V cambia de vista.");
+        addView(row3, views, "3D", ViewMode.V3D, "Solo el cubo 3D: click derecho/central o Alt+drag rota, la rueda hace zoom. Tecla V cambia de vista.");
         addView(row3, views, "2D + 3D", ViewMode.SPLIT, "Las dos vistas lado a lado: pintas en una y ves el resultado en la otra. Tecla V cambia de vista.");
         row3.add(tip(button("Reiniciar cámara 3D", e -> view3d.resetCamera()), "Vuelve la cámara del cubo a su posición inicial."));
 
@@ -286,19 +286,23 @@ public class MainFrame extends JFrame {
     }
 
     private void showHelp() {
-        String msg = "HERRAMIENTAS (tecla)\n"
-                + "  P Lápiz · E Borrador · B Bote · W Varita · I Cuentagotas\n"
-                + "  R Selección rectangular · S Selección a mano alzada\n\n"
-                + "SELECCIÓN (rectangular, libre y varita)\n"
-                + "  Sin tecla: reemplaza · Shift: suma · Ctrl: resta (Cmd en Mac)\n"
-                + "  Con selección activa, solo se edita DENTRO de ella. Ctrl+D la quita.\n\n"
-                + "VISTAS (tecla V para cambiar: 2D, 3D, 2D + 3D)\n"
-                + "  En 3D: clic derecho, clic central o Alt+arrastrar rota el cubo; rueda = zoom.\n"
-                + "  En 3D las herramientas funcionan igual (menos la selección rectangular, solo 2D).\n\n"
-                + "OTROS ATAJOS\n"
-                + "  Ctrl+Z deshacer · Ctrl+Y rehacer · + / - cambian el pincel\n"
-                + "  Rueda: zoom · Clic central o Alt+arrastrar: mover el lienzo\n"
-                + "  Pasa el mouse sobre cualquier botón para ver qué hace.";
+        String msg = "HOTKEYS:\n\n HERRAMIENTAS\n"
+                + "  [P] Lápiz; [E] Borrador; [B] Relleno; [W] Varita mágica; [I] Cuentagotas\n"
+                + "  [R] Selección rectangular; [S] Selección libre\n\n"
+                + "SELECCIÓN\n"
+                + "  [Shift] Añadir a la selección; [Ctrl] Restar de la selección.\n"
+                + "  Sin modificadores: reemplazar selección.\n"
+                + "  La edición se limita al área seleccionada. [Ctrl+D] Deseleccionar.\n\n"
+                + "VISTAS\n"
+                + "  [V] Alternar entre vista 2D, 3D y combinada.\n"
+                + "  En vista 3D: [Click derecho], [Click central] o [Alt]+[Drag] para rotar.\n"
+                + "  [Rueda] Ajustar zoom.\n"
+                + "  Las herramientas están disponibles en ambas vistas, excepto la selección rectangular.\n\n"
+                + "OTROS HOTKEYS\n"
+                + "  [Ctrl+Z] Deshacer; [Ctrl+Y] Rehacer.\n"
+                + "  [+] Aumentar tamano de pincel; [-] Disminuir tamano de pincel.\n"
+                + "  [Rueda] Ajustar zoom; [Click central] o [Alt]+[Drag] Desplazar lienzo.\n"
+                + "  Sitúe el cursor sobre un botón para consultar su descripción.";
         JOptionPane.showMessageDialog(this, msg, "Ayuda", JOptionPane.INFORMATION_MESSAGE);
     }
 

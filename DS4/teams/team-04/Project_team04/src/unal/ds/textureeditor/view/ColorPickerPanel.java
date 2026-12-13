@@ -58,7 +58,7 @@ public class ColorPickerPanel extends JPanel {
             final int ch = i;
             JSlider sl = new JSlider(0, 255, 0);
             JSpinner sp = new JSpinner(new SpinnerNumberModel(0, 0, 255, 1));
-            String tip = i < 3 ? "Canal " + NAMES[i] + " del color actual (0-255). Puedes arrastrar o escribir el número."
+            String tip = i < 3 ? "Canal " + NAMES[i] + " del color actual (0-255)."
                                : "Opacidad del color actual (0-255): 255 = opaco, 0 = transparente.";
             sl.setToolTipText(tip);
             sp.setToolTipText(tip);

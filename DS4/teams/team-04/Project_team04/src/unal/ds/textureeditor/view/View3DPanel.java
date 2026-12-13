@@ -27,7 +27,7 @@ import unal.ds.textureeditor.tools.ToolRegistry;
  * El mismo cálculo sirve para dibujar y para saber sobre qué texel está el mouse (pick), así que dibujo y edición
  * nunca se desincronizan. Costo por cuadro: O(W*H) sin depender de la resolución n de la textura.
  * <p>
- * Cámara orbital: botón derecho, botón central o Alt+arrastrar rotan; la rueda hace zoom.
+ * Cámara orbital: botón derecho, botón central o Alt+drag rotan; la rueda hace zoom.
  */
 public class View3DPanel extends JComponent {
     private static final double FOV = Math.toRadians(40);
@@ -243,7 +243,7 @@ public class View3DPanel extends JComponent {
         g.drawImage(frame, 0, 0, null);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
         g.setColor(new Color(255, 255, 255, 140));
-        g.drawString("Vista 3D   |   Clic derecho/central o Alt+arrastrar: rotar   Rueda: zoom", 10, h - 10);
+        g.drawString("Vista 3D   |   Click derecho/central o Alt+drag: rotar   Rueda: zoom", 10, h - 10);
         if (rectNotice || state.tool == EditorState.Tool.RECT_SELECT) {
             g.setColor(new Color(255, 211, 61));
             g.drawString("La selección rectangular solo funciona en la vista 2D (usa la varita o la selección libre).", 10, 20);

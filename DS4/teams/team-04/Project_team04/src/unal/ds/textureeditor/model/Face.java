@@ -9,8 +9,8 @@ public final class Face {
     public static final int FRONT = 0, BACK = 1, LEFT = 2, RIGHT = 3, TOP = 4, BOTTOM = 5;
     public static final int COUNT = 6;
 
-    public static final String[] NAMES = {"Face (Front)", "Rear (Back)", "Left Side", "Right Side", "Top", "Underside"};
-    public static final String[] SHORT = {"Front", "Rear", "Left", "Right", "Top", "Under"};
+    public static final String[] NAMES = {"Cara frontal", "Cara trasera", "Cara izquierda", "Cara derecha", "Cara superior", "Cara inferior"};
+    public static final String[] SHORT = {"Frontal", "Trasera", "Izquierda", "Derecha", "Superior", "Inferior"};
 
     /** Normal de cada cara, y ejes u (derecha en la textura) y v (abajo en la textura). */
     public static final int[][] NORMAL = {{0, 0, 1}, {0, 0, -1}, {-1, 0, 0}, {1, 0, 0}, {0, 1, 0}, {0, -1, 0}};

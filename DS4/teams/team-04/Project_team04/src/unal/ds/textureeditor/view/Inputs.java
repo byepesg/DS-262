@@ -14,7 +14,7 @@ final class Inputs {
         catch (HeadlessException ex) { return InputEvent.CTRL_DOWN_MASK; }   // sin pantalla (pruebas)
     }
 
-    /** Ctrl en Windows/Linux, Cmd en macOS (allí Ctrl+clic se interpreta como clic derecho). */
+    /** Ctrl en Windows/Linux, Cmd en macOS (allí Ctrl+click se interpreta como click derecho). */
     static boolean subtractKey(MouseEvent e) {
         return (e.getModifiersEx() & shortcutMask()) != 0;
     }
