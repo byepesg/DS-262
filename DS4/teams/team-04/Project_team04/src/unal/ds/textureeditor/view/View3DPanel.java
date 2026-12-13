@@ -44,6 +44,10 @@ public class View3DPanel extends JComponent {
 
     private double yaw = DEF_YAW, pitch = DEF_PITCH, dist = DEF_DIST;
 
+    // guías visuales: cuadrícula de texels, borde de la cara activa, etiquetas y texel bajo el mouse
+    private boolean guides = true;
+    private int hoverFace = -1, hoverX, hoverY;
+
     // imagen del cuadro y su caché
     private BufferedImage frame;
     private int[] frameData;
@@ -53,6 +57,7 @@ public class View3DPanel extends JComponent {
     private double ox, oy, oz, fx, fy, fz, rx, ry, rz, ux, uy, uz;
     // resultado del último trace()
     private int hitFace, hitX, hitY;
+    private double hitU, hitV, hitDepth;   // posición dentro de la cara (0..1) y profundidad del impacto
 
     public View3DPanel(EditorState state) {
         this.state = state;
@@ -71,6 +76,10 @@ public class View3DPanel extends JComponent {
                 pressTool(e);
             }
 
+            @Override public void mouseMoved(MouseEvent e) { updateHover(e.getX(), e.getY()); }
+
+            @Override public void mouseExited(MouseEvent e) { setHover(-1, 0, 0); }
+
             @Override public void mouseDragged(MouseEvent e) {
                 if (rotating) {
                     yaw -= (e.getX() - lastMx) * 0.01;
@@ -79,8 +88,10 @@ public class View3DPanel extends JComponent {
                     lastMy = e.getY();
                     dirty = true;
                     repaint();
+                    updateHover(e.getX(), e.getY());
                 } else {
                     dragTool(e);
+                    updateHover(e.getX(), e.getY());
                 }
             }
 
@@ -103,6 +114,32 @@ public class View3DPanel extends JComponent {
         addMouseListener(ma);
         addMouseMotionListener(ma);
         addMouseWheelListener(ma);
+    }
+
+    // ---- guías ----
+    public void setGuides(boolean on) { guides = on; dirty = true; repaint(); }
+    public boolean isGuides() { return guides; }
+
+    private void updateHover(int mx, int my) {
+        int[] h = pick(mx, my);
+        if (h == null) setHover(-1, 0, 0);
+        else setHover(h[0], h[1], h[2]);
+    }
+
+    private void setHover(int f, int x, int y) {
+        if (f == hoverFace && x == hoverX && y == hoverY) return;
+        hoverFace = f; hoverX = x; hoverY = y;
+        dirty = true;
+        repaint();
+    }
+
+    /** Texel(s) que la herramienta activa tocaría: el cuadrado del pincel en lápiz/borrador/selección libre, un texel en el resto. */
+    private boolean inHoverArea() {
+        if (hitFace != hoverFace) return false;
+        boolean brush = state.tool == EditorState.Tool.PAINT || state.tool == EditorState.Tool.ERASER
+                || state.tool == EditorState.Tool.BRUSH_SELECT;
+        int b = brush ? Math.max(1, state.brushSize) : 1, x0 = hoverX - b / 2, y0 = hoverY - b / 2;
+        return hitX >= x0 && hitX < x0 + b && hitY >= y0 && hitY < y0 + b;
     }
 
     // ---- cámara ----
@@ -168,6 +205,9 @@ public class View3DPanel extends JComponent {
         double v = (c0 - org[0]) * vd[0] + (c1 - org[1]) * vd[1] + (c2 - org[2]) * vd[2];
         int n = state.block.n;
         hitFace = face;
+        hitU = Math.max(0, Math.min(1, u));
+        hitV = Math.max(0, Math.min(1, v));
+        hitDepth = tmin;
         hitX = Math.max(0, Math.min(n - 1, (int) Math.floor(u * n)));
         hitY = Math.max(0, Math.min(n - 1, (int) Math.floor(v * n)));
         return true;
@@ -210,6 +250,8 @@ public class View3DPanel extends JComponent {
         BlockModel b = state.block;
         Selection sel = state.selection;
         boolean anySel = sel.hasAny();
+        int n = b.n;
+        double tanH = Math.tan(FOV / 2), pxPerUnit = Math.min(w, h) / 2.0 / tanH;   // píxeles por unidad de mundo a profundidad 1
         for (int py = 0; py < h; py++) {
             for (int px = 0; px < w; px++) {
                 int rgb = BACKGROUND;
@@ -227,12 +269,49 @@ public class View3DPanel extends JComponent {
                         g = g * 0.65 + 120 * 0.35;
                         bl = bl * 0.65 + 255 * 0.35;
                     }
+                    double facePx = pxPerUnit * 2 / hitDepth;           // tamaño en pantalla del lado de la cara (aprox.)
+                    double texelPx = facePx / n;
+                    double edgePx = Math.min(Math.min(hitU, 1 - hitU), Math.min(hitV, 1 - hitV)) * facePx;   // distancia al borde de la cara
+                    if (guides && texelPx >= 6) {                         // cuadrícula de texels (solo si se distingue)
+                        double fu = hitU * n - hitX, fv = hitV * n - hitY;
+                        if (Math.min(Math.min(fu, 1 - fu), Math.min(fv, 1 - fv)) * texelPx < 0.7) { r *= 0.45; g *= 0.45; bl *= 0.45; }
+                    }
+                    if (hoverFace >= 0 && inHoverArea()) {                // texel(s) bajo el mouse
+                        r = r * 0.35 + 255 * 0.65; g = g * 0.35 + 255 * 0.65; bl = bl * 0.35 + 255 * 0.65;
+                    }
+                    if (guides && hitFace == state.currentFace && edgePx >= 1.5 && edgePx < 4.5) {   // borde de la cara activa
+                        r = r * 0.1 + 255 * 0.9; g = g * 0.1 + 211 * 0.9; bl = bl * 0.1 + 61 * 0.9;
+                    }
+                    if (edgePx < 1.5) { r *= 0.1; g *= 0.1; bl *= 0.1; }   // aristas del cubo
                     rgb = ((int) r << 16) | ((int) g << 8) | (int) bl;
                 }
                 frameData[py * w + px] = rgb;
             }
         }
         dirty = false;
+    }
+
+    /** Escribe el nombre de cada cara visible cerca de su esquina (0,0), como en la vista 2D. */
+    private void drawFaceLabels(Graphics2D g, int w, int h) {
+        setupCamera();
+        double tanH = Math.tan(FOV / 2), scale = Math.min(w, h) / 2.0 / tanH;
+        g.setFont(g.getFont().deriveFont(Font.BOLD, 12f));
+        for (int f = 0; f < Face.COUNT; f++) {
+            int[] nr = Face.NORMAL[f], org = Face.ORIG[f], ud = Face.UDIR[f], vd = Face.VDIR[f];
+            if (nr[0] * ox + nr[1] * oy + nr[2] * oz < 1.2) continue;          // cara de espaldas o casi de canto
+            double px = 2 * org[0] - 1 + 0.2 * (ud[0] + vd[0]);               // esquina (0,0) de la cara, un poco hacia adentro
+            double py = 2 * org[1] - 1 + 0.2 * (ud[1] + vd[1]);
+            double pz = 2 * org[2] - 1 + 0.2 * (ud[2] + vd[2]);
+            double vx = px - ox, vy = py - oy, vz = pz - oz;
+            double z = vx * fx + vy * fy + vz * fz;
+            if (z <= 0.1) continue;
+            double x = vx * rx + vy * ry + vz * rz, y = vx * ux + vy * uy + vz * uz;
+            int sx = (int) (w / 2.0 + x / z * scale), sy = (int) (h / 2.0 - y / z * scale);
+            g.setColor(new Color(0, 0, 0, 170));
+            g.drawString(Face.SHORT[f], sx + 1, sy + 1);
+            g.setColor(new Color(255, 255, 255, 230));
+            g.drawString(Face.SHORT[f], sx, sy);
+        }
     }
 
     @Override protected void paintComponent(Graphics gr) {
@@ -242,11 +321,16 @@ public class View3DPanel extends JComponent {
         Graphics2D g = (Graphics2D) gr.create();
         g.drawImage(frame, 0, 0, null);
         g.setFont(new Font(Font.SANS_SERIF, Font.PLAIN, 11));
+        if (guides) drawFaceLabels(g, w, h);
         g.setColor(new Color(255, 255, 255, 140));
         g.drawString("Vista 3D   |   Clic derecho/central o Alt+arrastrar: rotar   Rueda: zoom", 10, h - 10);
+        if (hoverFace >= 0) {
+            g.setColor(Color.WHITE);
+            g.drawString("Cara: " + Face.NAMES[hoverFace] + "   texel (" + hoverX + ", " + hoverY + ")", 10, 18);
+        }
         if (rectNotice || state.tool == EditorState.Tool.RECT_SELECT) {
             g.setColor(new Color(255, 211, 61));
-            g.drawString("La selección rectangular solo funciona en la vista 2D (usa la varita o la selección libre).", 10, 20);
+            g.drawString("La selección rectangular solo funciona en la vista 2D (usa la varita o la selección libre).", 10, 34);
         }
         g.dispose();
     }
