@@ -2,11 +2,11 @@ package unal.ds.textureeditor.view;
 
 import java.awt.BorderLayout;
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Cursor;
+import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.GridLayout;
-import java.awt.Component;
-import java.awt.Insets;
 import java.awt.KeyboardFocusManager;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
@@ -18,8 +18,9 @@ import java.util.EnumMap;
 import java.util.Map;
 import javax.swing.AbstractAction;
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
-import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JColorChooser;
 import javax.swing.JComponent;
@@ -28,32 +29,33 @@ import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
-import javax.swing.JSplitPane;
 import javax.swing.JSpinner;
+import javax.swing.JSplitPane;
 import javax.swing.JToggleButton;
 import javax.swing.KeyStroke;
 import javax.swing.SpinnerNumberModel;
+import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
-import javax.swing.text.JTextComponent;
 import javax.swing.filechooser.FileNameExtensionFilter;
+import javax.swing.text.JTextComponent;
 import unal.ds.textureeditor.EditorState;
 import unal.ds.textureeditor.io.TextureIO;
 import unal.ds.textureeditor.model.Face;
 
-/** Ventana principal: barras de herramientas, lienzo 2D y barra de estado. */
+/** Ventana principal: barra superior, paleta de herramientas, lienzos 2D/3D, panel de color y barra de estado. */
 public class MainFrame extends JFrame {
     /** Modos de vista: solo 2D, solo 3D, o las dos lado a lado. */
     public enum ViewMode { V2D, V3D, SPLIT }
 
     private final EditorState state;
     private final Canvas2DPanel canvas;
-    private final JLabel status = new JLabel(" ");
     private final View3DPanel view3d;
     private final JPanel center = new JPanel(new BorderLayout());
-    private final Map<ViewMode, JToggleButton> viewButtons = new EnumMap<>(ViewMode.class);
-    private ViewMode viewMode = ViewMode.V2D;
+    private final JLabel status = new JLabel(" ");
     private final JLabel hint = new JLabel(" ");
+    private final Map<ViewMode, JToggleButton> viewButtons = new EnumMap<>(ViewMode.class);
     private final Map<EditorState.Tool, JToggleButton> toolButtons = new EnumMap<>(EditorState.Tool.class);
+    private ViewMode viewMode = ViewMode.V2D;
     private JSpinner brushSpinner;
 
     /** Descripción corta de cada herramienta (tooltip + línea de ayuda inferior). */
@@ -83,79 +85,106 @@ public class MainFrame extends JFrame {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
         canvas = new Canvas2DPanel(state);
         view3d = new View3DPanel(state);
+        getContentPane().setBackground(Theme.BG);
+        center.setBackground(Theme.BG);
 
-        // ---- fila 1: archivo, historial, color, vista ----
-        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
-        row1.add(tip(button("Nuevo bloque...", e -> newBlock()), "Crea un bloque vacío con la resolución que elijas (descarta el actual)."));
-        row1.add(tip(button("Importar PNG...", e -> importPng()), "Carga un PNG en cruz (4n x 3n) como bloque nuevo."));
-        row1.add(tip(button("Exportar PNG...", e -> exportPng()), "Guarda el bloque como PNG en cruz (4n x 3n)."));
-        row1.add(tip(button("Deshacer", e -> state.undo()), "Deshace la última acción (Ctrl+Z)."));
-        row1.add(tip(button("Rehacer", e -> state.redo()), "Rehace la acción deshecha (Ctrl+Y o Ctrl+Shift+Z)."));
-        row1.add(tip(button("Color...", e -> chooseColor()), "Abre el selector de colores del sistema. También puedes usar el panel de la derecha."));
-        row1.add(tip(button("Filtros HSB...", e -> hsbDialog()), "Cambia matiz, saturación y brillo de la selección (o de la cara actual si no hay selección)."));
-        row1.add(tip(button("Ajustar", e -> canvas.fit()), "Centra y ajusta el zoom para ver todo el bloque."));
-        row1.add(tip(button("-", e -> canvas.zoomBy(1 / 1.25)), "Alejar (también: rueda del mouse)."));
-        row1.add(tip(button("+", e -> canvas.zoomBy(1.25)), "Acercar (también: rueda del mouse)."));
-        row1.add(tip(button("Deselect", e -> deselect()), "Quita toda la selección (Ctrl+D). Sin selección se puede editar todo."));
-        row1.add(tip(button("Ayuda", e -> showHelp()), "Lista de atajos y modificadores (F1)."));
+        // ---- barra superior: archivo / historial a la izquierda, vistas y zoom a la derecha ----
+        JPanel left = bar(FlowLayout.LEFT);
+        JLabel title = new JLabel("Texture Editor");
+        title.setFont(Theme.font(14f, java.awt.Font.BOLD));
+        title.setForeground(Theme.ACCENT);
+        title.setBorder(BorderFactory.createEmptyBorder(0, 4, 0, 10));
+        left.add(title);
+        left.add(tip(flat("Nuevo", e -> newBlock()), "Crea un bloque vacío con la resolución que elijas (descarta el actual)."));
+        left.add(tip(flat("Importar", e -> importPng()), "Carga un PNG en cruz (4n x 3n) como bloque nuevo."));
+        left.add(tip(flat("Exportar", e -> exportPng()), "Guarda el bloque como PNG en cruz (4n x 3n)."));
+        left.add(separator());
+        left.add(tip(flat("Deshacer", e -> state.undo()), "Deshace la última acción (Ctrl+Z)."));
+        left.add(tip(flat("Rehacer", e -> state.redo()), "Rehace la acción deshecha (Ctrl+Y o Ctrl+Shift+Z)."));
+        left.add(separator());
+        left.add(tip(flat("Filtros HSB", e -> hsbDialog()), "Cambia matiz, saturación y brillo de la selección (o de la cara actual si no hay selección)."));
+        left.add(tip(flat("Color", e -> chooseColor()), "Abre el selector de colores del sistema. También puedes usar el panel de la derecha."));
 
-        // ---- fila 2: herramientas y parámetros ----
-        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
-        ButtonGroup group = new ButtonGroup();
-        addTool(row2, group, "Lápiz (P)", EditorState.Tool.PAINT);
-        addTool(row2, group, "Borrador (E)", EditorState.Tool.ERASER);
-        addTool(row2, group, "Bote (B)", EditorState.Tool.BUCKET);
-        addTool(row2, group, "Varita (W)", EditorState.Tool.WAND);
-        addTool(row2, group, "Cuentagotas (I)", EditorState.Tool.PICKER);
-        addTool(row2, group, "Rect Select (R)", EditorState.Tool.RECT_SELECT);
-        addTool(row2, group, "Sel. libre (S)", EditorState.Tool.BRUSH_SELECT);
-        toolButtons.get(state.tool).setSelected(true);
+        JPanel right = bar(FlowLayout.RIGHT);
+        ButtonGroup views = new ButtonGroup();
+        addView(right, views, "2D", ViewMode.V2D, "Solo el lienzo 2D (las seis caras desplegadas). Tecla V cambia de vista.");
+        addView(right, views, "3D", ViewMode.V3D, "Solo el cubo 3D: click derecho/central o Alt+drag rota, la rueda hace zoom. Tecla V cambia de vista.");
+        addView(right, views, "2D + 3D", ViewMode.SPLIT, "Las dos vistas lado a lado: pintas en una y ves el resultado en la otra. Tecla V cambia de vista.");
+        right.add(separator());
+        right.add(tip(flat("−", e -> canvas.zoomBy(1 / 1.25), 34), "Alejar el lienzo 2D (también: rueda del mouse)."));
+        right.add(tip(flat("+", e -> canvas.zoomBy(1.25), 34), "Acercar el lienzo 2D (también: rueda del mouse)."));
+        right.add(tip(flat("Ajustar", e -> canvas.fit()), "Centra y ajusta el zoom del 2D para ver todo el bloque."));
+        right.add(separator());
+        right.add(tip(flat("Quitar selección", e -> deselect()), "Quita toda la selección (Ctrl+D). Sin selección se puede editar todo."));
+        right.add(tip(flat("Ayuda", e -> showHelp()), "Lista de atajos y modificadores (F1)."));
 
-        row2.add(new JLabel("  Pincel:"));
+        JPanel topBar = new JPanel(new BorderLayout());
+        topBar.setBackground(Theme.PANEL);
+        topBar.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        topBar.add(left, BorderLayout.WEST);
+        topBar.add(right, BorderLayout.EAST);
+
+        // ---- barra de opciones de herramienta ----
+        JPanel options = bar(FlowLayout.LEFT);
+        options.setBackground(Theme.PANEL_DARK);
+        options.setBorder(BorderFactory.createMatteBorder(0, 0, 1, 0, Theme.BORDER));
+        options.add(label("Pincel"));
         brushSpinner = tip(spinner(state.brushSize, 1, 32, v -> state.brushSize = v),
                 "Grosor en píxeles del lápiz, el borrador y la selección libre (teclas + y -).");
-        row2.add(brushSpinner);
-        row2.add(new JLabel("Tolerancia:"));
-        row2.add(tip(spinner(state.tolerance, 0, 100, v -> state.tolerance = v),
+        options.add(brushSpinner);
+        options.add(label("Tolerancia"));
+        options.add(tip(spinner(state.tolerance, 0, 100, v -> state.tolerance = v),
                 "0 = solo colores idénticos; más alto = incluye colores más parecidos. Afecta bote y varita."));
-        JCheckBox contig = new JCheckBox("Contiguo", state.contiguous);
-        contig.addActionListener(e -> state.contiguous = contig.isSelected());
-        tip(contig, "Marcado: solo regiones conectadas (bote/varita). Desmarcado: todos los píxeles parecidos de la cara.");
-        JCheckBox whole = new JCheckBox("Todo el bloque", state.wholeBlock);
-        whole.addActionListener(e -> state.wholeBlock = whole.isSelected());
-        tip(whole, "Si 'Contiguo' está desmarcado, busca en las 6 caras. También aplica los filtros HSB a todo el bloque.");
-        row2.add(contig);
-        row2.add(whole);
+        JCheckBox contig = check("Contiguo", state.contiguous, v -> state.contiguous = v,
+                "Marcado: solo regiones conectadas (bote/varita). Desmarcado: todos los píxeles parecidos de la cara.");
+        JCheckBox whole = check("Todo el bloque", state.wholeBlock, v -> state.wholeBlock = v,
+                "Si 'Contiguo' está desmarcado, busca en las 6 caras. También aplica los filtros HSB a todo el bloque.");
+        options.add(contig);
+        options.add(whole);
+        options.add(separator());
+        options.add(check("Guías 3D", view3d.isGuides(), view3d::setGuides,
+                "Cuadrícula de texels, borde amarillo en la cara activa, nombres de las caras y resaltado del texel bajo el mouse (las aristas del cubo siempre se ven)."));
+        options.add(tip(flat("Reiniciar cámara", e -> view3d.resetCamera()), "Vuelve la cámara del cubo 3D a su posición inicial."));
 
-        // ---- fila 3: vista 2D / 3D ----
-        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT, 4, 4));
-        row3.add(new JLabel("Vista:"));
-        ButtonGroup views = new ButtonGroup();
-        addView(row3, views, "2D", ViewMode.V2D, "Solo el lienzo 2D (las seis caras desplegadas). Tecla V cambia de vista.");
-        addView(row3, views, "3D", ViewMode.V3D, "Solo el cubo 3D: click derecho/central o Alt+drag rota, la rueda hace zoom. Tecla V cambia de vista.");
-        addView(row3, views, "2D + 3D", ViewMode.SPLIT, "Las dos vistas lado a lado: pintas en una y ves el resultado en la otra. Tecla V cambia de vista.");
-        JCheckBox guides = new JCheckBox("Guías 3D", view3d.isGuides());
-        guides.addActionListener(e -> view3d.setGuides(guides.isSelected()));
-        tip(guides, "Cuadrícula de texels, borde amarillo en la cara activa, nombres de las caras y resaltado del texel bajo el mouse (las aristas del cubo siempre se ven).");
-        row3.add(guides);
-        row3.add(tip(button("Reiniciar cámara 3D", e -> view3d.resetCamera()), "Vuelve la cámara del cubo a su posición inicial."));
+        JPanel north = new JPanel();
+        north.setLayout(new BoxLayout(north, BoxLayout.Y_AXIS));
+        north.add(topBar);
+        north.add(options);
 
-        JPanel top = new JPanel(new GridLayout(3, 1));
-        top.add(row1);
-        top.add(row2);
-        top.add(row3);
+        // ---- paleta vertical de herramientas ----
+        JPanel palette = new JPanel();
+        palette.setLayout(new BoxLayout(palette, BoxLayout.Y_AXIS));
+        palette.setBackground(Theme.PANEL);
+        palette.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 0, 0, 1, Theme.BORDER), BorderFactory.createEmptyBorder(10, 8, 10, 8)));
+        ButtonGroup group = new ButtonGroup();
+        for (EditorState.Tool t : new EditorState.Tool[]{EditorState.Tool.PAINT, EditorState.Tool.ERASER, EditorState.Tool.BUCKET,
+                EditorState.Tool.PICKER}) addTool(palette, group, t);
+        palette.add(Box.createVerticalStrut(8));
+        palette.add(thinLine());
+        palette.add(Box.createVerticalStrut(8));
+        for (EditorState.Tool t : new EditorState.Tool[]{EditorState.Tool.WAND, EditorState.Tool.RECT_SELECT, EditorState.Tool.BRUSH_SELECT})
+            addTool(palette, group, t);
+        toolButtons.get(state.tool).setSelected(true);
 
-        status.setBorder(BorderFactory.createEmptyBorder(3, 8, 3, 8));
+        // ---- barra de estado ----
+        hint.setForeground(Theme.TEXT);
+        hint.setFont(Theme.font(12.5f, java.awt.Font.PLAIN));
+        status.setForeground(Theme.DIM);
+        status.setFont(Theme.font(11.5f, java.awt.Font.PLAIN));
+        JPanel south = new JPanel(new GridLayout(2, 1));
+        south.setBackground(Theme.PANEL);
+        south.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(1, 0, 0, 0, Theme.BORDER), BorderFactory.createEmptyBorder(5, 12, 5, 12)));
+        south.add(hint);
+        south.add(status);
+
         setLayout(new BorderLayout());
-        add(top, BorderLayout.NORTH);
+        add(north, BorderLayout.NORTH);
+        add(palette, BorderLayout.WEST);
         add(center, BorderLayout.CENTER);
         add(new ColorPickerPanel(state, () -> { if (state.tool == EditorState.Tool.PICKER) selectTool(EditorState.Tool.PAINT); }),
                 BorderLayout.EAST);
-        hint.setBorder(BorderFactory.createEmptyBorder(3, 8, 0, 8));
-        hint.setForeground(new Color(0x2A5DB0));
-        JPanel south = new JPanel(new GridLayout(2, 1));
-        south.add(hint);
-        south.add(status);
         add(south, BorderLayout.SOUTH);
         ToolTipManager.sharedInstance().setInitialDelay(300);
         ToolTipManager.sharedInstance().setDismissDelay(12000);
@@ -166,25 +195,68 @@ public class MainFrame extends JFrame {
         state.addListener(this::refreshStatus);
         setViewMode(ViewMode.V2D);
         refreshStatus();
-        setSize(1150, 720);
+        setSize(1280, 780);
         setLocationRelativeTo(null);
     }
 
     // ---- construcción de controles ----
-    private static JButton button(String text, ActionListener l) {
-        JButton b = new JButton(text);
-        b.setMargin(new Insets(2, 8, 2, 8));
+    private static JPanel bar(int align) {
+        JPanel p = new JPanel(new FlowLayout(align, 6, 8));
+        p.setBackground(Theme.PANEL);
+        return p;
+    }
+
+    private static FlatButton flat(String text, ActionListener l) { return flat(text, l, 0); }
+
+    private static FlatButton flat(String text, ActionListener l, int width) {
+        FlatButton b = new FlatButton(text);
         b.addActionListener(l);
+        if (width > 0) b.setPreferredSize(new Dimension(width, 32));
         return b;
     }
 
-    private void addTool(JPanel row, ButtonGroup group, String text, EditorState.Tool t) {
-        JToggleButton b = new JToggleButton(text);
-        b.setMargin(new Insets(2, 8, 2, 8));
+    private static JLabel label(String text) {
+        JLabel l = new JLabel(text);
+        l.setForeground(Theme.DIM);
+        l.setFont(Theme.font(12f, java.awt.Font.PLAIN));
+        return l;
+    }
+
+    private static JComponent separator() {
+        JPanel s = new JPanel();
+        s.setBackground(Theme.BORDER);
+        s.setPreferredSize(new Dimension(1, 22));
+        return s;
+    }
+
+    private static JComponent thinLine() {
+        JPanel s = new JPanel();
+        s.setBackground(Theme.BORDER);
+        s.setMaximumSize(new Dimension(Integer.MAX_VALUE, 1));
+        s.setPreferredSize(new Dimension(1, 1));
+        return s;
+    }
+
+    private interface BoolSetter { void set(boolean v); }
+
+    private static JCheckBox check(String text, boolean value, BoolSetter setter, String help) {
+        JCheckBox c = new JCheckBox(text, value);
+        c.setOpaque(false);
+        c.setForeground(Theme.TEXT);
+        c.setFocusable(false);
+        c.addActionListener(e -> setter.set(c.isSelected()));
+        return tip(c, help);
+    }
+
+    private void addTool(JPanel palette, ButtonGroup group, EditorState.Tool t) {
+        FlatToggle b = new FlatToggle(ToolIcons.of(t, 22), 44);
+        b.setAlignmentX(Component.CENTER_ALIGNMENT);
+        b.setMaximumSize(new Dimension(44, 44));
         b.addActionListener(e -> setTool(t));
         tip(b, TOOL_HELP.get(t));
         group.add(b);
-        row.add(b);
+        palette.add(b);
+        palette.add(Box.createVerticalStrut(6));
         toolButtons.put(t, b);
     }
 
@@ -194,8 +266,7 @@ public class MainFrame extends JFrame {
     }
 
     private void addView(JPanel row, ButtonGroup group, String text, ViewMode m, String help) {
-        JToggleButton b = new JToggleButton(text);
-        b.setMargin(new Insets(2, 8, 2, 8));
+        FlatToggle b = new FlatToggle(text);
         b.addActionListener(e -> setViewMode(m));
         tip(b, help);
         group.add(b);
@@ -214,14 +285,16 @@ public class MainFrame extends JFrame {
                 JSplitPane sp = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT, canvas, view3d);
                 sp.setResizeWeight(0.5);
                 sp.setContinuousLayout(true);
+                sp.setBorder(null);
+                sp.setBackground(Theme.BG);
                 center.add(sp, BorderLayout.CENTER);
-                javax.swing.SwingUtilities.invokeLater(() -> sp.setDividerLocation(0.5));
+                SwingUtilities.invokeLater(() -> sp.setDividerLocation(0.5));
             }
         }
         viewButtons.get(m).setSelected(true);
         center.revalidate();
         center.repaint();
-        if (m != ViewMode.V3D) javax.swing.SwingUtilities.invokeLater(canvas::fit);
+        if (m != ViewMode.V3D) SwingUtilities.invokeLater(canvas::fit);
     }
 
     private void cycleView() {
@@ -233,6 +306,7 @@ public class MainFrame extends JFrame {
 
     private static JSpinner spinner(int value, int min, int max, IntSetter setter) {
         JSpinner sp = new JSpinner(new SpinnerNumberModel(value, min, max, 1));
+        sp.setPreferredSize(new Dimension(64, 28));
         sp.addChangeListener(e -> setter.set((Integer) sp.getValue()));
         return sp;
     }
@@ -266,7 +340,7 @@ public class MainFrame extends JFrame {
             if (owner instanceof JTextComponent) return false;
             int k = ev.getKeyCode();
             EditorState.Tool t = HOTKEYS.get(k);
-            if (t != null) { toolButtons.get(t).setSelected(true); setTool(t); return true; }
+            if (t != null) { selectTool(t); return true; }
             if (k == KeyEvent.VK_V) { cycleView(); return true; }
             if (k == KeyEvent.VK_F1) { showHelp(); return true; }
             if (k == KeyEvent.VK_PLUS || k == KeyEvent.VK_ADD || k == KeyEvent.VK_EQUALS) {
@@ -338,7 +412,7 @@ public class MainFrame extends JFrame {
         p.add(new JLabel("Resolución (N x N):"));
         p.add(sp);
         for (int r : new int[]{8, 16, 32, 64}) {
-            JButton b = new JButton(String.valueOf(r));
+            FlatButton b = new FlatButton(String.valueOf(r));
             b.addActionListener(e -> sp.setValue(r));
             p.add(b);
         }

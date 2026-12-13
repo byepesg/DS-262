@@ -101,33 +101,5 @@ public class ColorSpaceUtils {
             image.setRGB(x, y, newArgb);
         }
     }
-    //Como llamar la funcion
-
-    /*
-    BufferedImage img = state.block.image(face);
-
-    // +30 grados de hue con hue C [-180,180].
-    ColorSpaceUtils.shiftHue(img, selectedPixels, 30f);
-
-    // +20% saturacion.
-    ColorSpaceUtils.shiftSaturation(img, selectedPixels, 0.2f);
-
-    // -10% brillo
-    ColorSpaceUtils.shiftBrightness(img, selectedPixels, -0.1f);
-
-    Pasarle un arreglo de pixeles seleccionados.
-     */
-
-
-
-    public void tintShift(){
-
-    }
-    public void contrastShift(){
-
-    }
-    public void generateShades(){
-
-    }
 
 }

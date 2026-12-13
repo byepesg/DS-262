@@ -23,6 +23,7 @@ public class GuiSmokeTest {
 
     public static void main(String[] args) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
+            unal.ds.textureeditor.view.Theme.install();   // se prueba con el tema real de la aplicación
             EditorState s = new EditorState();
             MainFrame frame = new MainFrame(s);
             frame.setVisible(true);

@@ -33,7 +33,7 @@ public class View3DPanel extends JComponent {
     private static final double FOV = Math.toRadians(40);
     private static final double MAX_PITCH = Math.toRadians(89);
     private static final double MIN_DIST = 2.2, MAX_DIST = 15;
-    private static final int BACKGROUND = 0x3C3F41;
+    private static final int BACKGROUND = Theme.BG.getRGB() & 0xFFFFFF;
     private static final double DEF_YAW = Math.toRadians(30), DEF_PITCH = Math.toRadians(25), DEF_DIST = 5.0;
 
     private final EditorState state;
@@ -274,7 +274,7 @@ public class View3DPanel extends JComponent {
                     double edgePx = Math.min(Math.min(hitU, 1 - hitU), Math.min(hitV, 1 - hitV)) * facePx;   // distancia al borde de la cara
                     if (guides && texelPx >= 6) {                         // cuadrícula de texels (solo si se distingue)
                         double fu = hitU * n - hitX, fv = hitV * n - hitY;
-                        if (Math.min(Math.min(fu, 1 - fu), Math.min(fv, 1 - fv)) * texelPx < 0.7) { r *= 0.45; g *= 0.45; bl *= 0.45; }
+                        if (Math.min(Math.min(fu, 1 - fu), Math.min(fv, 1 - fv)) * texelPx < 0.7) { r *= 0.55; g *= 0.55; bl *= 0.55; }
                     }
                     if (hoverFace >= 0 && inHoverArea()) {                // texel(s) bajo el mouse
                         r = r * 0.35 + 255 * 0.65; g = g * 0.35 + 255 * 0.65; bl = bl * 0.35 + 255 * 0.65;

@@ -435,7 +435,7 @@ public class TestRunner {
         int center = img.getRGB(200, 200);
         check("el texel rojo de la cara frontal se dibuja con su sombreado (≈204)",
                 Math.abs(((center >> 16) & 0xFF) - 204) <= 2 && ((center >> 8) & 0xFF) < 5);
-        check("fuera del cubo se ve el fondo", (img.getRGB(2, 2) & 0xFFFFFF) == 0x3C3F41);
+        check("fuera del cubo se ve el fondo", (img.getRGB(2, 2) & 0xFFFFFF) == (unal.ds.textureeditor.view.Theme.BG.getRGB() & 0xFFFFFF));
         int blueBefore = center & 0xFF;
         s.selection.selectRect(Face.FRONT, n, n / 2, n / 2, n / 2, n / 2, true);
         s.fireChanged();

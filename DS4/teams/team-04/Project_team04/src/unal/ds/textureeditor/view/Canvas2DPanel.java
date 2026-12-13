@@ -238,7 +238,7 @@ public class Canvas2DPanel extends JComponent {
     @Override protected void paintComponent(Graphics gr) {
         Graphics2D g = (Graphics2D) gr.create();
         int W = getWidth(), H = getHeight();
-        g.setColor(new Color(0x3C3F41));
+        g.setColor(Theme.BG);
         g.fillRect(0, 0, W, H);
         if (needFit && W > 0) { fit(); needFit = false; }
 

@@ -46,8 +46,11 @@ public class ColorPickerPanel extends JPanel {
         this.state = state;
         this.onUserEdit = onUserEdit;
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-        setBorder(BorderFactory.createTitledBorder("Color"));
-        setPreferredSize(new Dimension(230, 300));
+        setBackground(Theme.PANEL);
+        setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createMatteBorder(0, 1, 0, 0, Theme.BORDER), BorderFactory.createEmptyBorder(4, 14, 14, 14)));
+        setPreferredSize(new Dimension(250, 300));
+        add(Theme.section("Color actual"));
 
         swatch.setPreferredSize(new Dimension(180, 40));
         swatch.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
@@ -74,8 +77,11 @@ public class ColorPickerPanel extends JPanel {
                 if (sl.getValue() != v) sl.setValue(v);   // dispara el listener del slider
             });
 
-            JPanel row = new JPanel(new BorderLayout(4, 0));
-            row.add(new JLabel(NAMES[i]), BorderLayout.WEST);
+            JPanel row = new JPanel(new BorderLayout(6, 0));
+            row.setOpaque(false);
+            JLabel nm = new JLabel(NAMES[i]);
+            nm.setForeground(Theme.DIM);
+            row.add(nm, BorderLayout.WEST);
             row.add(sl, BorderLayout.CENTER);
             row.add(sp, BorderLayout.EAST);
             row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 30));
@@ -84,17 +90,22 @@ public class ColorPickerPanel extends JPanel {
             add(row);
         }
 
-        JPanel hexRow = new JPanel(new BorderLayout(4, 0));
-        hexRow.add(new JLabel("Hex:"), BorderLayout.WEST);
+        JPanel hexRow = new JPanel(new BorderLayout(6, 0));
+        hexRow.setOpaque(false);
+        JLabel hexLbl = new JLabel("Hex");
+        hexLbl.setForeground(Theme.DIM);
+        hexRow.add(hexLbl, BorderLayout.WEST);
         hex.setToolTipText("Color en hexadecimal (#RRGGBB). Enter para aplicar.");
         hex.addActionListener(e -> { if (!applyHex(hex.getText())) sync(); });
         hexRow.add(hex, BorderLayout.CENTER);
         hexRow.setMaximumSize(new Dimension(Integer.MAX_VALUE, 28));
         add(hexRow);
 
-        JPanel grid = new JPanel(new GridLayout(2, 6, 3, 3));
-        grid.setBorder(BorderFactory.createTitledBorder("Recientes"));
-        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 80));
+        add(Box.createVerticalStrut(6));
+        add(Theme.section("Recientes"));
+        JPanel grid = new JPanel(new GridLayout(2, 6, 4, 4));
+        grid.setOpaque(false);
+        grid.setMaximumSize(new Dimension(Integer.MAX_VALUE, 64));
         for (int i = 0; i < recent.length; i++) {
             Swatch c = new Swatch();
             c.setPreferredSize(new Dimension(24, 24));
@@ -110,6 +121,7 @@ public class ColorPickerPanel extends JPanel {
         }
         add(grid);
         add(Box.createVerticalGlue());
+        for (java.awt.Component c : getComponents()) if (c instanceof JComponent) ((JComponent) c).setAlignmentX(LEFT_ALIGNMENT);
 
         state.addListener(this::sync);
         sync();
@@ -178,7 +190,7 @@ public class ColorPickerPanel extends JPanel {
                 g.setColor(new Color(argb, true));
                 g.fillRect(0, 0, w, h);
             }
-            g.setColor(Color.DARK_GRAY);
+            g.setColor(Theme.BORDER);
             g.drawRect(0, 0, w - 1, h - 1);
         }
     }

@@ -1,0 +1,184 @@
+===== EQUIPO ===== 
+Procesador: Intel64 Family 6 Model 154 Stepping 4, GenuineIntel 
+java version "25.0.1" 2025-10-21 LTS
+Java(TM) SE Runtime Environment (build 25.0.1+8-LTS-27)
+Java HotSpot(TM) 64-Bit Server VM (build 25.0.1+8-LTS-27, mixed mode, sharing)
+ 
+===== PRUEBAS DE LOGICA (TestRunner) ===== 
+== Selection ==
+  OK    un solo píxel -> count 1
+  OK    cara completa -> n*n
+  OK    esquinas invertidas -> 16
+  OK    fuera de rango se recorta a la cara
+  OK    repetir el mismo rectángulo no cambia count
+  OK    restar -> count 0
+  OK    rectángulos superpuestos -> unión (16+16-4=28)
+  OK    aislamiento de caras (solo 2n² a 3n²)
+  OK    cara inválida lanza IllegalArgumentException
+  OK    n inválido lanza IllegalArgumentException
+  OK    apply(int[]) ignora duplicados
+== BlockModel ==
+  OK    index/faceOf/xOf/yOf son inversos
+  OK    get(idx) y get(f,x,y) coinciden
+  OK    la imagen comparte el arreglo
+  OK    n < 1 lanza IllegalArgumentException
+== IntQueue ==
+  OK    cola llena lanza excepción
+  OK    orden FIFO
+  OK    circular: 3 y luego 4
+== RegionFinder ==
+  OK    relleno contiguo a la izquierda del muro = 5*16
+  OK    relleno contiguo a la derecha del muro = 10*16
+  OK    el muro mismo = 16
+  OK    no contiguo ve ambos lados = 240
+  OK    no contiguo + todo el bloque = 240 + 5*256
+  OK    diagonales NO son vecinas (4-conectividad)
+  OK    tolerancia 5 incluye el color casi igual
+  OK    tolerancia 2 lo excluye
+  OK    bloque 1x1
+  OK    índice inválido lanza IllegalArgumentException
+== UndoRedoManager ==
+  OK    sin historial no se puede deshacer ni rehacer
+  OK    el límite descarta los más antiguos (queda 3)
+  OK    undo mueve a la pila de rehacer
+  OK    una acción nueva vacía el rehacer
+== Herramientas ==
+  OK    bote rellena la cara 0 completa
+  OK    bote contiguo no toca otras caras
+  OK    deshacer restaura la cara
+  OK    rehacer reaplica el relleno
+  OK    rellenar con el mismo color no agrega historial
+  OK    bote respeta la selección (16 píxeles)
+  OK    lápiz rellena huecos del trazo (11 píxeles)
+  OK    un trazo es una acción
+  OK    deshacer borra el trazo completo
+  OK    pincel 3x3 = 9 píxeles
+  OK    acción nueva tras deshacer vacía el rehacer
+  OK    varita selecciona la cara vacía (256)
+  OK    varita + Shift suma (512)
+  OK    varita + Ctrl resta (256)
+  OK    selección libre sigue el trazo (11 píxeles, sin huecos)
+  OK    sin tecla reemplaza la selección anterior (1)
+  OK    Shift suma al trazo (1 + 4 = 5)
+  OK    Ctrl resta del trazo (5 - 2 = 3)
+  OK    selección libre con pincel 3x3 = 9
+  OK    cuentagotas copia color y alfa
+  OK    cuentagotas ignora un píxel totalmente transparente
+== Colores recientes ==
+  OK    setColor fija rgb y alfa
+  OK    setColor conserva el alfa
+  OK    sin repetidos: el rojo sube al frente (2 colores)
+  OK    máximo 12 recientes
+  OK    el más reciente va primero
+  OK    pintar registra el color como reciente
+  OK    borrar no registra color
+== Filtros HSB ==
+  OK    applyHsb devuelve true si cambió algo
+  OK    rojo + 120° = verde
+  OK    deshacer HSB restaura el rojo
+  OK    sin cambios no agrega historial
+  OK    HSB conserva la transparencia
+== Entrada/salida PNG ==
+  OK    exportar e importar PNG conserva todos los píxeles
+  OK    importar una imagen que no es 4n x 3n falla con IOException
+  OK    importar un archivo que no es imagen falla con IOException
+== Casos límite ==
+  OK    undo de un píxel escrito dos veces vuelve al original
+  OK    execute reaplica el último valor
+  OK    record con el mismo color no registra
+  OK    diagonal (0,0)-(5,5) = 6 píxeles
+  OK    línea (0,0)-(10,3) = 11 píxeles (max(dx,dy)+1)
+  OK    pincel 3x3 en la esquina se recorta (4 píxeles)
+  OK    arrastrar a otra cara no rompe y deja 2 píxeles
+  OK    150 trazos -> 100 acciones guardadas
+  OK    se pueden deshacer exactamente 100
+  OK    y rehacer exactamente 100
+  OK    bote en bloque 1x1 pinta solo ese píxel
+  OK    n = 512: BFS contiguo encuentra 512*512 píxeles
+  OK    n = 512: no contiguo + todo el bloque = 6*512*512
+  OK    tolerancia 100 incluye cualquier color
+  OK    clear sobre selección vacía no cambia la versión
+  OK    set repetido no cambia la versión
+  OK    HSB con 'todo el bloque' cambia las 6 caras
+  OK    un solo undo restaura las 6 caras
+  OK    saturación -100% vuelve el rojo blanco
+  OK    ColorSpaceUtils rechaza NaN con IllegalArgumentException
+  OK    ColorSpaceUtils rechaza píxeles fuera de la imagen
+  OK    PNG de bloque 1x1 (cruz 4x3) ida y vuelta
+  OK    PNG 12x8 (no es 4n x 3n) se rechaza
+  OK    archivo inexistente lanza IOException
+== Vista 3D ==
+  OK    Frontal: el centro de la vista cae en esa cara
+  OK    Frontal: a la derecha x crece y hacia abajo y crece
+  OK    Derecha: el centro de la vista cae en esa cara
+  OK    Derecha: a la derecha x crece y hacia abajo y crece
+  OK    Trasera: el centro de la vista cae en esa cara
+  OK    Trasera: a la derecha x crece y hacia abajo y crece
+  OK    Izquierda: el centro de la vista cae en esa cara
+  OK    Izquierda: a la derecha x crece y hacia abajo y crece
+  OK    Superior: el centro de la vista cae en esa cara
+  OK    Superior: a la derecha x crece y hacia abajo y crece
+  OK    Inferior: el centro de la vista cae en esa cara
+  OK    Inferior: a la derecha x crece y hacia abajo y crece
+  OK    vista frontal: el centro es el texel (n/2, n/2)
+  OK    fuera del cubo no hay impacto (esquina de la vista)
+  OK    el pitch se limita a ±89° y la distancia al rango válido
+  OK    resetCamera vuelve a la vista inicial
+  OK    el texel rojo de la cara frontal se dibuja con su sombreado (?204)
+  OK    fuera del cubo se ve el fondo
+  OK    la selección se tiñe de azul en 3D
+  OK    clic con el lápiz en 3D pinta el texel central de Front
+  OK    el trazo 3D queda en el historial y se puede deshacer
+  OK    el bote en 3D rellena la cara tocada
+  OK    la selección rectangular no hace nada en 3D
+  OK    arrastrar con el botón derecho rota la cámara y no pinta
+== Guías 3D ==
+  OK    guías: la cuadrícula oscurece los bordes entre texels
+  OK    guías: las aristas del cubo se dibujan casi negras
+  OK    sin guías no hay cuadrícula (borde = interior)
+  OK    sin guías las aristas del cubo siguen visibles
+  OK    guías: la cara activa tiene borde amarillo
+  OK    el texel bajo el mouse se resalta
+  OK    al salir el mouse el resaltado desaparece
+
+Resultado: 123 pasaron, 0 fallaron
+ 
+===== PRUEBAS DE INTERFAZ (GuiSmokeTest) ===== 
+  OK    MainFrame se construye y se muestra
+  OK    se puede cambiar entre vista 2D, 3D y 2D + 3D sin errores
+  OK    el lienzo se pinta sin excepciones
+  OK    clic con el lápiz pinta el texel (3,3) de Front
+  OK    el clic quedó en el historial
+  OK    selección libre con el mouse selecciona 6 texels (x=3..8)
+  OK    el overlay azul se dibuja sobre lo seleccionado
+  OK    repintar sin cambios no modifica la selección
+  OK    con selección activa no se pinta fuera de ella
+  (info) repintado con n=512 y cara completa seleccionada: 4,7 ms por cuadro
+  OK    repintado con n=512 por debajo de 100 ms/cuadro
+  OK    el panel de color muestra el hex del estado
+  OK    hex válido cambia el color y conserva el alfa
+  OK    hex inválido se rechaza
+  OK    escribir un número cambia el canal (B = 90)
+  OK    editar R/G/B de un color transparente lo vuelve visible (alfa 255)
+  OK    editar el color avisa al MainFrame (para volver al lápiz)
+  OK    el slider de alfa sí permite llegar a 0
+Resultado GUI: 17 pasaron, 0 fallaron
+ 
+===== TIEMPOS (Benchmark) ===== 
+Mediana de 9 repeticiones, tiempos en ms (peor caso: cara vacía de un solo color)
+n     6n^2      BFS cara     scan 6 caras   selectRect   bote       undo       redo       mem undo (KB)
+16    1536      0,039        0,041          0,018        0,041      0,006      0,005      3           
+32    6144      0,081        0,151          0,049        0,127      0,017      0,025      12          
+64    24576     0,340        0,150          0,111        0,209      0,063      0,067      48          
+128   98304     0,534        0,528          0,089        1,092      0,134      0,129      192         
+256   393216    0,861        2,092          0,092        1,765      0,226      0,223      768         
+512   1572864   3,308        6,804          0,175        5,702      0,789      0,768      3072        
+
+Vista 3D (ray casting, 800x600, mediana de 9 cuadros, ms por cuadro)
+n     render 3D   
+16    24,270      
+32    24,257      
+64    28,466      
+128   23,150      
+256   23,617      
+512   24,606      
