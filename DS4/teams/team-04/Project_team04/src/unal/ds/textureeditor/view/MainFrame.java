@@ -134,6 +134,10 @@ public class MainFrame extends JFrame {
         addView(row3, views, "2D", ViewMode.V2D, "Solo el lienzo 2D (las seis caras desplegadas). Tecla V cambia de vista.");
         addView(row3, views, "3D", ViewMode.V3D, "Solo el cubo 3D: click derecho/central o Alt+drag rota, la rueda hace zoom. Tecla V cambia de vista.");
         addView(row3, views, "2D + 3D", ViewMode.SPLIT, "Las dos vistas lado a lado: pintas en una y ves el resultado en la otra. Tecla V cambia de vista.");
+        JCheckBox guides = new JCheckBox("Guías 3D", view3d.isGuides());
+        guides.addActionListener(e -> view3d.setGuides(guides.isSelected()));
+        tip(guides, "Cuadrícula de texels, borde amarillo en la cara activa, nombres de las caras y resaltado del texel bajo el mouse (las aristas del cubo siempre se ven).");
+        row3.add(guides);
         row3.add(tip(button("Reiniciar cámara 3D", e -> view3d.resetCamera()), "Vuelve la cámara del cubo a su posición inicial."));
 
         JPanel top = new JPanel(new GridLayout(3, 1));

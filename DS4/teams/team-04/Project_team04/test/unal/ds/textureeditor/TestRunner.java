@@ -58,6 +58,7 @@ public class TestRunner {
         System.out.println("== Entrada/salida PNG ==");  testIO();
         System.out.println("== Casos límite ==");        testEdgeCases();
         System.out.println("== Vista 3D ==");            testView3D();
+        System.out.println("== Guías 3D ==");            testGuides3D();
         System.out.println();
         System.out.println("Resultado: " + pass + " pasaron, " + fail + " fallaron");
         System.exit(fail == 0 ? 0 : 1);
@@ -429,6 +430,7 @@ public class TestRunner {
         s.block.set(Face.FRONT, n / 2, n / 2, 0xFFFF0000);
         java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(400, 400, java.awt.image.BufferedImage.TYPE_INT_ARGB);
         Graphics2D g = img.createGraphics();
+        p.setGuides(false);   // el centro de la vista cae en una esquina de la cuadrícula; aquí solo se mide color y sombreado
         p.paint(g);
         int center = img.getRGB(200, 200);
         check("el texel rojo de la cara frontal se dibuja con su sombreado (≈204)",
@@ -469,6 +471,58 @@ public class TestRunner {
         mouse3d(q, MouseEvent.MOUSE_RELEASED, 240, 200, MouseEvent.BUTTON3);
         check("arrastrar con el botón derecho rota la cámara y no pinta", q.yawDeg() < yaw0 - 1 && e.history.undoSize() == 1
                 && countColor(e.block, Face.FRONT, e.colorArgb()) == n * n);
+    }
+
+    static void testGuides3D() {
+        EditorState s = new EditorState();
+        int n = s.block.n;
+        for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) s.block.set(Face.FRONT, x, y, 0xFF808080);   // cara frontal gris uniforme
+        s.currentFace = Face.RIGHT;                                  // que la frontal NO sea la activa (sin borde amarillo)
+        View3DPanel p = new View3DPanel(s);
+        p.setSize(400, 400);
+        p.setCamera(0, 0, 5);
+        java.awt.image.BufferedImage img = new java.awt.image.BufferedImage(400, 400, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+        Graphics2D g = img.createGraphics();
+
+        // primer píxel de la fila 200 que cae sobre el cubo y primer cambio de texel (borde entre dos texels)
+        int first = 0;
+        while (first < 400 && p.pick(first, 208) == null) first++;
+        int boundary = first + 1;
+        while (boundary < 400 && p.pick(boundary, 208)[1] == p.pick(boundary - 1, 208)[1]) boundary++;
+        int mid = (boundary + boundary + (boundary - first) / 1) / 2;   // dentro del segundo texel, lejos de las líneas
+
+        p.setGuides(true);
+        p.paint(g);
+        int interior = (img.getRGB(mid, 208) >> 16) & 0xFF;
+        int line = Math.min((img.getRGB(boundary - 1, 208) >> 16) & 0xFF, (img.getRGB(boundary, 208) >> 16) & 0xFF);   // la línea cae en uno de los dos píxeles
+        check("guías: la cuadrícula oscurece los bordes entre texels", line < interior - 15);
+        check("guías: las aristas del cubo se dibujan casi negras", ((img.getRGB(first, 208) >> 16) & 0xFF) < 40);
+
+        p.setGuides(false);
+        p.paint(g);
+        int lineOff = Math.min((img.getRGB(boundary - 1, 208) >> 16) & 0xFF, (img.getRGB(boundary, 208) >> 16) & 0xFF), interiorOff = (img.getRGB(mid, 208) >> 16) & 0xFF;
+        check("sin guías no hay cuadrícula (borde = interior)", Math.abs(lineOff - interiorOff) <= 1);
+        check("sin guías las aristas del cubo siguen visibles", ((img.getRGB(first, 208) >> 16) & 0xFF) < 40);
+
+        // borde amarillo de la cara activa
+        s.currentFace = Face.FRONT;
+        p.setGuides(true);
+        p.paint(g);
+        int yellow = img.getRGB(first + 3, 208);
+        check("guías: la cara activa tiene borde amarillo", ((yellow >> 16) & 0xFF) > 200 && (yellow & 0xFF) < 120);
+
+        // texel bajo el mouse
+        s.currentFace = Face.RIGHT;
+        p.paint(g);
+        int before = (img.getRGB(mid, 208) >> 16) & 0xFF;
+        p.dispatchEvent(new MouseEvent(p, MouseEvent.MOUSE_MOVED, 0, 0, mid, 208, 0, false));
+        p.paint(g);
+        int after = (img.getRGB(mid, 208) >> 16) & 0xFF;
+        check("el texel bajo el mouse se resalta", after > before + 20);
+        p.dispatchEvent(new MouseEvent(p, MouseEvent.MOUSE_EXITED, 0, 0, mid, 208, 0, false));
+        p.paint(g);
+        check("al salir el mouse el resaltado desaparece", Math.abs(((img.getRGB(mid, 208) >> 16) & 0xFF) - before) <= 1);
+        g.dispose();
     }
 
     static boolean regionAllWithTol100() {
