@@ -2,7 +2,89 @@
 
 [ext_resource type="Script" uid="uid://vxwjvw2xhi26" path="res://scripts/world/room.gd" id="1_ircdi"]
 [ext_resource type="TileSet" uid="uid://8hu0lr6s6ww4" path="res://assets/sprites/environment/tiles/tiles.tres" id="2_dvue3"]
+[ext_resource type="Texture2D" uid="uid://cg25c8x6yigh3" path="res://assets/sprites/environment/tiles/decoraciones.png" id="2_v8ijn"]
 [ext_resource type="PackedScene" uid="uid://c47e65gmaqpxm" path="res://scenes/objects/door_slots.tscn" id="3_m2uww"]
+[ext_resource type="Texture2D" uid="uid://bruwiijbrxce5" path="res://assets/sprites/environment/tiles/Antorcha.png" id="5_cgyaq"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_cgyaq"]
+texture = ExtResource("2_v8ijn")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+9:0/0 = 0
+10:0/0 = 0
+11:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+7:1/0 = 0
+8:1/0 = 0
+9:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_c4h80"]
+sources/0 = SubResource("TileSetAtlasSource_cgyaq")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jhego"]
+texture = ExtResource("2_v8ijn")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+9:0/0 = 0
+10:0/0 = 0
+11:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+7:1/0 = 0
+8:1/0 = 0
+9:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_xk0fp"]
+sources/0 = SubResource("TileSetAtlasSource_jhego")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ba8gd"]
+texture = ExtResource("5_cgyaq")
+0:0/animation_frame_0/duration = 0.1
+0:0/animation_frame_1/duration = 0.1
+0:0/animation_frame_2/duration = 0.1
+0:0/animation_frame_3/duration = 0.1
+0:0/0 = 0
+0:1/animation_frame_0/duration = 0.1
+0:1/animation_frame_1/duration = 0.1
+0:1/animation_frame_2/duration = 0.1
+0:1/animation_frame_3/duration = 0.1
+0:1/0 = 0
+0:2/animation_frame_0/duration = 0.1
+0:2/animation_frame_1/duration = 0.1
+0:2/animation_frame_2/duration = 0.1
+0:2/animation_frame_3/duration = 0.1
+0:2/0 = 0
+0:3/animation_frame_0/duration = 0.1
+0:3/animation_frame_1/duration = 0.1
+0:3/animation_frame_2/duration = 0.1
+0:3/animation_frame_3/duration = 0.1
+0:3/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_okdtc"]
+sources/1 = SubResource("TileSetAtlasSource_ba8gd")
 
 [node name="RoomC" type="Node2D" unique_id=1726810352]
 script = ExtResource("1_ircdi")
@@ -39,6 +121,18 @@ rotation = -2.356194
 
 [node name="DoorSlots" parent="." unique_id=1664934376 instance=ExtResource("3_m2uww")]
 disabled_slots = Array[int]([1, 6])
+
+[node name="Musgo" type="TileMapLayer" parent="." unique_id=1115207313]
+tile_map_data = PackedByteArray("AAABAAAAAAABAAEAAAAGAAAAAAABAAEAAAAHAAAAAAABAAEAAAATAAAAAAABAAEAAAAXAAAAAAABAAEAAAAZAAAAAAABAAEAAAAbAAAAAAABAAEAAAABAAEAAAAAAAAAAAAGAAEAAAAAAAAAAAAHAAEAAAAAAAEAAAAFAAEAAAAAAAEAAAATAAEAAAAAAAAAAAAXAAEAAAAAAAEAAAAYAAEAAAAAAAEAAAAZAAEAAAAAAAAAAAAWAAEAAAAAAAEAAAAbAAIAAAAGAAAAAAAbAAQAAAAGAAAAAAAbAAUAAAAGAAAAAAAbAAsAAAAGAAAAAAAbAA8AAAAGAAAAAAABAAcAAAAHAAAAAAABAAoAAAAHAAAAAAAaAA8AAAAJAAAAAAACAA8AAAAIAAAAAAAEAA8AAAAJAAAAAAAHAA8AAAAIAAAAAAANAAQAAAABAAEAAAARAAQAAAABAAEAAAASAAQAAAABAAEAAAANAAUAAAAAAAAAAAARAAUAAAAAAAEAAAAQAAUAAAAAAAAAAAAMAAUAAAAAAAAAAAAOAAQAAAABAAEAAAAKAAkAAAAJAAAAAAAMAAkAAAAIAAAAAAAPAAkAAAAJAAAAAAAQAAkAAAAJAAAAAAATAA8AAAAIAAAAAAAWAA8AAAAIAAAAAAA=")
+tile_set = SubResource("TileSet_c4h80")
+
+[node name="Decoraciones" type="TileMapLayer" parent="Musgo" unique_id=56013898]
+tile_map_data = PackedByteArray("AAABAAAAAAAEAAEAAAAbAAAAAAADAAEAAAABAA8AAAAGAAEAAAAFAA4AAAAJAAEAAAAUAAwAAAAIAAEAAAAUAA4AAAAIAAEAAAAWAAwAAAAJAAEAAAAXAA0AAAAJAAEAAAAYAAwAAAAIAAEAAAAYAA4AAAAHAAEAAAAZAAwAAAAJAAEAAAABAAQAAAAIAAEAAAAJAAQAAAAHAAEAAAAEAAIAAAAIAAEAAAAUAAQAAAAHAAEAAAAWAAYAAAAHAAEAAAAXAAQAAAAHAAEAAAAYAAUAAAAJAAEAAAAZAAMAAAAIAAEAAAATAAAAAAAEAAEAAAATAA8AAAAGAAEAAAAJAA8AAAAFAAEAAAAJAAAAAAADAAEAAAAbAA8AAAAFAAEAAAABAA4AAAAHAAEAAAACAAsAAAAJAAEAAAACAA4AAAAJAAEAAAADAAoAAAAIAAEAAAADAAsAAAAIAAEAAAAEAAcAAAAHAAEAAAAEAAsAAAAHAAEAAAAFAAcAAAAJAAEAAAAFAAgAAAAIAAEAAAAFAAkAAAAHAAEAAAAFAAwAAAAHAAEAAAAGAAcAAAAJAAEAAAAHAAkAAAAIAAEAAAAIAAkAAAAIAAEAAAAIAAoAAAAHAAEAAAAIAA4AAAAHAAEAAAAJAAcAAAAJAAEAAAAJAAwAAAAIAAEAAAALAAYAAAAJAAEAAAALAAgAAAAIAAEAAAAMAAYAAAAIAAEAAAAMAAcAAAAHAAEAAAARAAYAAAAHAAEAAAARAAkAAAAIAAEAAAASAAgAAAAIAAEAAAAUAAcAAAAHAAEAAAAVAAYAAAAHAAEAAAAVAAgAAAAIAAEAAAAVAAkAAAAJAAEAAAAXAAgAAAAHAAEAAAAZAAcAAAAIAAEAAAAaAAYAAAAIAAEAAAA=")
+tile_set = SubResource("TileSet_xk0fp")
+
+[node name="Luces" type="TileMapLayer" parent="Musgo" unique_id=564515205]
+tile_map_data = PackedByteArray("AAABAAQAAQAAAAAAAAABAAoAAQAAAAAAAAAbAAoAAQAAAAIAAAAbAAQAAQAAAAIAAAAUAAEAAQAAAAEAAAAIAAEAAQAAAAEAAAACAAEAAQAAAAEAAAAaAAEAAQAAAAEAAAAaAA8AAQAAAAMAAAAUAA8AAQAAAAMAAAAIAA8AAQAAAAMAAAACAA8AAQAAAAMAAAA=")
+tile_set = SubResource("TileSet_okdtc")
 
 [node name="helper" type="TileMapLayer" parent="." unique_id=919748987]
 z_index = 4
