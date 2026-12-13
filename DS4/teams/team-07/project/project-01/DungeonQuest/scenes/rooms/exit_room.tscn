@@ -3,6 +3,88 @@
 [ext_resource type="Script" uid="uid://vxwjvw2xhi26" path="res://scripts/world/room.gd" id="1_265ir"]
 [ext_resource type="TileSet" uid="uid://8hu0lr6s6ww4" path="res://assets/sprites/environment/tiles/tiles.tres" id="1_k1h60"]
 [ext_resource type="PackedScene" uid="uid://c47e65gmaqpxm" path="res://scenes/objects/door_slots.tscn" id="2_265ir"]
+[ext_resource type="Texture2D" uid="uid://cg25c8x6yigh3" path="res://assets/sprites/environment/tiles/decoraciones.png" id="4_b7cng"]
+[ext_resource type="Texture2D" uid="uid://bruwiijbrxce5" path="res://assets/sprites/environment/tiles/Antorcha.png" id="5_1d6vf"]
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_73fx0"]
+texture = ExtResource("4_b7cng")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+9:0/0 = 0
+10:0/0 = 0
+11:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+7:1/0 = 0
+8:1/0 = 0
+9:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_qi33b"]
+sources/0 = SubResource("TileSetAtlasSource_73fx0")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hcwq4"]
+texture = ExtResource("4_b7cng")
+0:0/0 = 0
+1:0/0 = 0
+2:0/0 = 0
+3:0/0 = 0
+4:0/0 = 0
+5:0/0 = 0
+6:0/0 = 0
+7:0/0 = 0
+8:0/0 = 0
+9:0/0 = 0
+10:0/0 = 0
+11:0/0 = 0
+0:1/0 = 0
+1:1/0 = 0
+3:1/0 = 0
+4:1/0 = 0
+5:1/0 = 0
+6:1/0 = 0
+7:1/0 = 0
+8:1/0 = 0
+9:1/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_2f3do"]
+sources/0 = SubResource("TileSetAtlasSource_hcwq4")
+
+[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_donni"]
+texture = ExtResource("5_1d6vf")
+0:0/animation_frame_0/duration = 0.1
+0:0/animation_frame_1/duration = 0.1
+0:0/animation_frame_2/duration = 0.1
+0:0/animation_frame_3/duration = 0.1
+0:0/0 = 0
+0:1/animation_frame_0/duration = 0.1
+0:1/animation_frame_1/duration = 0.1
+0:1/animation_frame_2/duration = 0.1
+0:1/animation_frame_3/duration = 0.1
+0:1/0 = 0
+0:2/animation_frame_0/duration = 0.1
+0:2/animation_frame_1/duration = 0.1
+0:2/animation_frame_2/duration = 0.1
+0:2/animation_frame_3/duration = 0.1
+0:2/0 = 0
+0:3/animation_frame_0/duration = 0.1
+0:3/animation_frame_1/duration = 0.1
+0:3/animation_frame_2/duration = 0.1
+0:3/animation_frame_3/duration = 0.1
+0:3/0 = 0
+
+[sub_resource type="TileSet" id="TileSet_bfebd"]
+sources/1 = SubResource("TileSetAtlasSource_donni")
 
 [node name="EntryRoom" type="Node2D" unique_id=632402200]
 script = ExtResource("1_265ir")
@@ -18,6 +100,18 @@ disabled_slots = Array[int]([0, 2, 3, 4, 5, 7, 8, 9])
 
 [node name="Boss" type="Marker2D" parent="EnemySpawnPoints" unique_id=1264839176]
 position = Vector2(240, 135)
+
+[node name="Musgo" type="TileMapLayer" parent="." unique_id=1517058607]
+tile_map_data = PackedByteArray("AAANAAAAAAABAAEAAAARAAAAAAABAAEAAAANAAEAAAAAAAAAAAALAAEAAAAAAAAAAAARAAEAAAAAAAAAAAAQAAEAAAAAAAAAAAARAAYAAAAGAAAAAAARAAcAAAAGAAAAAAALAAQAAAAHAAAAAAALAAUAAAAHAAAAAAALAAYAAAAHAAAAAAALAAgAAAAHAAAAAAALAAwAAAAHAAAAAAALAA0AAAAHAAAAAAALAA4AAAAHAAAAAAAQAA8AAAAJAAAAAAAMAA8AAAAJAAAAAAA=")
+tile_set = SubResource("TileSet_qi33b")
+
+[node name="Decoraciones" type="TileMapLayer" parent="Musgo" unique_id=45609133]
+tile_map_data = PackedByteArray("AAALAA8AAAAGAAEAAAARAA8AAAAFAAEAAAALAAAAAAAEAAEAAAARAAAAAAADAAEAAAAOAAQAAAADAAAAAAALAAMAAAAHAAEAAAALAAcAAAAJAAEAAAALAAoAAAAIAAEAAAAMAAQAAAAIAAEAAAAMAAoAAAAHAAEAAAANAAcAAAAHAAEAAAANAAgAAAAIAAEAAAANAAwAAAAHAAEAAAAOAAcAAAAIAAEAAAAOAAkAAAAHAAEAAAAOAAoAAAAHAAEAAAAOAA0AAAAIAAEAAAAPAAgAAAAIAAEAAAAQAAoAAAAJAAEAAAAQAAsAAAAJAAEAAAAQAA0AAAAJAAEAAAARAAUAAAAJAAEAAAARAAwAAAAHAAEAAAARAA4AAAAHAAEAAAAPAAMAAAAIAAEAAAA=")
+tile_set = SubResource("TileSet_2f3do")
+
+[node name="Luces" type="TileMapLayer" parent="Musgo" unique_id=1495837791]
+tile_map_data = PackedByteArray("AAAQAA8AAQAAAAMAAAAMAA8AAQAAAAMAAAAQAAEAAQAAAAEAAAAMAAEAAQAAAAEAAAARAAgAAQAAAAIAAAALAAgAAQAAAAAAAAA=")
+tile_set = SubResource("TileSet_bfebd")
 
 [node name="helper" type="TileMapLayer" parent="." unique_id=258618609]
 z_index = 4
