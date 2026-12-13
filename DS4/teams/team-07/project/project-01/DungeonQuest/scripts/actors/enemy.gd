@@ -94,7 +94,7 @@ func begin_boss_standoff() -> void:
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_sfx("boss_entrance", -6.0)
-	_turn_boss_toward_target(0.0)
+	_update_boss_facing()
 	_play_animation("idle")
 
 func reset() -> void:
@@ -125,7 +125,7 @@ func _physics_process(delta: float) -> void:
 			velocity = dir * chase_speed
 			move_and_slide()
 		State.BOSS_STANDOFF:
-			_turn_boss_toward_target(delta)
+			_update_boss_facing()
 			_play_animation("idle")
 			if should_engage_boss(global_position.distance_to(target.global_position)):
 				state = State.CHASE
@@ -134,17 +134,12 @@ func _physics_process(delta: float) -> void:
 static func should_engage_boss(distance: float) -> bool:
 	return distance <= BOSS_ENGAGE_RADIUS
 
-func _turn_boss_toward_target(delta: float) -> void:
+func _update_boss_facing() -> void:
 	if target == null:
 		return
 	var direction := target.global_position - global_position
-	if direction.is_zero_approx():
-		return
-	facing_direction = direction.normalized()
-	# El arte base del jefe mira hacia arriba; rota solo el sprite para encararlo.
-	var desired_rotation := facing_direction.angle() - Vector2.UP.angle()
-	sprite.rotation = desired_rotation if delta <= 0.0 else lerp_angle(
-			sprite.rotation, desired_rotation, minf(delta * 8.0, 1.0))
+	if not direction.is_zero_approx():
+		facing_direction = direction.normalized()
 
 # Visión: dentro del cono y sin pared o puerta en medio
 func _can_see_player() -> bool:
