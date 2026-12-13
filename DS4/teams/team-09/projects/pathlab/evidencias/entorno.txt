@@ -1,1 +1,2 @@
-﻿Microsoft Windows 11 Home Single Language 10.0.26200 64 bits
+﻿Microsoft Windows 11 Home Single Language 10.0.26300 64 bits
+JVM options: -Xms256m -Xmx512m

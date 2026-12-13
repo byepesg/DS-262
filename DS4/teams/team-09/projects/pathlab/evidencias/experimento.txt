@@ -1,0 +1,7 @@
+﻿Experimento: 200 configuraciones, 8400 mediciones.
+Semillas: 2622026 a 2622035 (10 semillas).
+Repeticiones medidas: 15 por algoritmo y configuración; 8 calentamientos por algoritmo y configuración.
+Comando: java -Xms256m -Xmx512m -cp out pathlab.Experiment resultados
+Tiempo total observado: 78.907 segundos.
+Análisis: python scripts/analyze.py
+Los mapas de entrada exactos están en resultados/mapas_experimento/.
