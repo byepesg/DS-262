@@ -4,5 +4,19 @@ Para la ejecución:
 
 Ejecutar los siguientes comandos en la consola, ubicados en la carpeta restaurante-sistema
 
-javac -d out -sourcepath src src/Main.java
-java -cp out Main
+### 1. Compilar
+```bash
+javac -d out -cp "lib/*" -sourcepath src src/Main.java
+```
+
+### 2. Ejecutar
+
+**En Windows:**
+```bash
+java -cp "out;lib/*" Main
+```
+
+**En Linux / macOS:**
+```bash
+java -cp "out:lib/*" Main
+```
