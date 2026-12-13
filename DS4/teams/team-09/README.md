@@ -10,7 +10,7 @@
 
 ### Proyectos
 
-- [PathLab (Entrega 2)](projects/pathlab/README.md): búsqueda de rutas en mapas de cuadrícula con BFS, Dijkstra y A*, usando cola circular y heap mínimo propios.
+- [PathLab (Entrega 3)](projects/pathlab/README.md): búsqueda de rutas en mapas de cuadrícula con BFS, Dijkstra y A*, usando cola circular y heap mínimo propios.
 
 ### Laboratorios
 
