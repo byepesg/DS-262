@@ -1,0 +1,6 @@
+secrets/*.txt
+data/raw/*.json
+.venv/
+__pycache__/
+*.pyc
+.env

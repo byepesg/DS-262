@@ -1,0 +1,9 @@
+doc centering 0 OP top1 57 top3 78 top10 99 MRR 0.583 | AL top1 31 top3 64 top10 90 MRR 0.412
+doc centering 0.5 OP top1 52 top3 79 top10 99 MRR 0.562 | AL top1 28 top3 61 top10 91 MRR 0.402
+doc centering 1.0 OP top1 49 top3 79 top10 99 MRR 0.547 | AL top1 28 top3 63 top10 92 MRR 0.403
+query centering 0.5 OP top1 54 top3 77 top10 98 MRR 0.573 | AL top1 30 top3 61 top10 90 MRR 0.400
+query centering 1.0 OP top1 55 top3 79 top10 98 MRR 0.577 | AL top1 31 top3 56 top10 87 MRR 0.394
+inv-softmax T 0.05 a 0.5 OP top1 59 top3 83 top10 103 MRR 0.610 | AL top1 36 top3 67 top10 91 MRR 0.449
+inv-softmax T 0.05 a 1.0 OP top1 59 top3 85 top10 105 MRR 0.616 | AL top1 41 top3 68 top10 95 MRR 0.480
+inv-softmax T 0.1 a 0.5 OP top1 57 top3 80 top10 100 MRR 0.593 | AL top1 33 top3 62 top10 90 MRR 0.421
+inv-softmax T 0.1 a 1.0 OP top1 59 top3 81 top10 101 MRR 0.602 | AL top1 34 top3 61 top10 89 MRR 0.422

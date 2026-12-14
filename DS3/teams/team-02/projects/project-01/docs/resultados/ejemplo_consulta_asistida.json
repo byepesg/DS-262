@@ -1,0 +1,71 @@
+{
+  "tipo": "ejecucion",
+  "candidatas (3 de 10)": [
+    {
+      "id": "T1055.012",
+      "nombre": "Process Hollowing",
+      "puntaje": 1.19,
+      "confianza": "alta",
+      "por_que": [
+        "Táctica coincide con tus respuestas: Stealth, Privilege Escalation",
+        "Aplica a Windows"
+      ]
+    },
+    {
+      "id": "T1055.003",
+      "nombre": "Thread Execution Hijacking",
+      "puntaje": 1.1443,
+      "confianza": "alta",
+      "por_que": [
+        "Táctica coincide con tus respuestas: Stealth, Privilege Escalation",
+        "Aplica a Windows"
+      ]
+    },
+    {
+      "id": "T1055",
+      "nombre": "Process Injection",
+      "puntaje": 0.9628,
+      "confianza": "media",
+      "por_que": [
+        "Táctica coincide con tus respuestas: Stealth, Privilege Escalation",
+        "Aplica a Windows"
+      ]
+    }
+  ],
+  "por_tus_respuestas": [
+    "Notaste alguna de estas señales: Tocó la memoria de otro proceso o un proceso del sistema se comportaba raro",
+    "En qué sistema pasó: Windows"
+  ],
+  "consultas_usadas": [
+    "se ejecutó un programa o comando svchost.exe en Windows…",
+    "inyección de código en otro proceso, proceso legítimo creado en estado…",
+    "mato un proceso y ahora hay un svchost sospechoso…",
+    "se ejecutó un programa o comando svchost.exe en Windows inyección de c…"
+  ],
+  "preguntas_siguientes": [
+    {
+      "id": "ruta",
+      "etiqueta": "¿Desde qué ruta corría?"
+    }
+  ],
+  "incidentes_relacionados": [
+    {
+      "id": "69e9c4dc95",
+      "titulo": "Acceso a la memoria de lsass.exe por svc-backup",
+      "riesgo": 100.0,
+      "nivel": "critico"
+    },
+    {
+      "id": "f7cab0abb2",
+      "titulo": "Fallo de autenticación de svc-backup",
+      "riesgo": 26.7,
+      "nivel": "bajo"
+    },
+    {
+      "id": "145ab3c358",
+      "titulo": "Fallo de autenticación de svc-backup",
+      "riesgo": 26.7,
+      "nivel": "bajo"
+    }
+  ]
+}

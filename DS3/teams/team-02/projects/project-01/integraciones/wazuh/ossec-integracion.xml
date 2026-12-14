@@ -1,0 +1,13 @@
+<!-- Pegar dentro de <ossec_config> en /var/ossec/etc/ossec.conf del MANAGER de Wazuh (o en el ossec.conf montado si es Docker). -->
+<integration>
+  <name>custom-aegis</name>
+  <hook_url>https://AEGIS_HOST/wazuh/webhook</hook_url>
+  <api_key>MISMO_SECRETO_QUE_secrets/wazuh_webhook_secret.txt</api_key>
+  <level>5</level>                 <!-- solo alertas de nivel >= 5 (ajustar) -->
+  <alert_format>json</alert_format>
+</integration>
+<!-- Instalar el script (root en el manager):
+       cp custom-aegis custom-aegis.py /var/ossec/integrations/
+       chown root:wazuh /var/ossec/integrations/custom-aegis*  &&  chmod 750 /var/ossec/integrations/custom-aegis*
+       systemctl restart wazuh-manager    (Docker: docker restart <contenedor manager>)
+     Ver resultados: /var/ossec/logs/integrations.log -->

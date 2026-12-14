@@ -1,0 +1,55 @@
+\section{Trabajo relacionado inicial}
+\label{sec:relacionado}
+
+\textbf{MITRE ATT\&CK y STIX.} ATT\&CK es un catálogo público de
+tácticas, técnicas, grupos de amenaza, software y mitigaciones, publicado
+en formato STIX~\cite{stix,attack}: 15 tácticas, 706 técnicas, 178 grupos
+(mediana 19 técnicas cada uno), 57 campañas y 842 programas con 11\,608
+relaciones ``usa técnica'' en la versión 20.1 usada en este proyecto.
+Modela el conocimiento como entidades conectadas, lo que lo hace natural
+para representarse como grafo.
+
+\textbf{GraphRAG.} Edge \emph{et al.}~\cite{graphrag} muestran que, cuando
+la información tiene estructura relacional explícita, construir un grafo
+de entidades y recorrerlo antes de generar texto responde mejor preguntas
+de varios saltos que la recuperación vectorial sola. AEGIS aplica esta
+idea: Qdrant resuelve la similitud semántica, Neo4j el razonamiento
+relacional, y un \emph{heap} propio fusiona ambos resultados por
+relevancia.
+
+\textbf{Conjuntos disjuntos (Union-Find).} El problema de mantener
+componentes conexas mientras se agregan elementos de a uno, sin
+recalcular todo, se resuelve con la estructura \emph{Union-Find}; con
+unión por tamaño y compresión de camino, cada operación cuesta
+$O(\alpha(n))$ amortizado, prácticamente constante para cualquier $n$
+razonable~\cite{tarjan,cormen}. Es la estructura exacta para agrupar
+hallazgos de Wazuh por agente/usuario/IP.
+
+\textbf{Colas de prioridad y top-k.} Un \emph{heap} binario inserta y
+extrae el extremo en $O(\log n)$; acotado a tamaño $k$, mantener los $k$
+mejores de un flujo de $n$ elementos cuesta $O(n \log k)$, frente a
+$O(n \log n)$ de ordenar todo~\cite{cormen,goodrich}. AEGIS usa un único
+\texttt{BinaryHeap} parametrizado por un comparador para los cuatro usos
+(mínimo, máximo, cola de prioridad estable, \texttt{top\_k}), en vez de
+cuatro estructuras distintas.
+
+\textbf{Tablas hash, LRU, AVL y trie.} Una tabla hash con encadenamiento
+separado da búsqueda e inserción en $O(1)$ esperado si el factor de carga
+se mantiene acotado~\cite{cormen}; un caché LRU combina esa tabla con una
+lista doblemente enlazada para expulsar en $O(1)$ el elemento menos usado
+recientemente; un árbol AVL mantiene orden con altura $O(\log n)$
+garantizada, apto para consultas por rango; un \emph{trie} responde
+autocompletado en tiempo proporcional al largo del prefijo, no al número
+de palabras~\cite{goodrich}.
+
+\textbf{Representación de grafos y Dijkstra.} Un grafo disperso (pocas
+aristas por nodo, como ATT\&CK) se representa eficientemente con lista de
+adyacencia en vez de matriz~\cite{cormen,goodrich}; BFS y DFS cuestan
+$O(V+E)$; Dijkstra con un heap binario cuesta $O((V+E)\log V)$ frente a
+$O(V^2)$ de una búsqueda lineal del mínimo.
+
+Este proyecto combina estas ideas conocidas, implementadas desde cero en
+Python, para resolver necesidades concretas de un mismo sistema: agrupar
+(Union-Find), priorizar y fusionar (heap), indexar (hash), cachear (LRU),
+consultar por rango (AVL), autocompletar (trie) y recorrer relaciones
+(grafo).
