@@ -18,14 +18,35 @@ public class MonticuloMax<T> {
         this.comparador = comparador;
     }
 
+    // Construcción de Floyd: copia todo al arreglo sin ordenar y hunde los nodos internos desde el
+    // último hasta la raíz. Θ(n) en total (no n log n): la mayoría de nodos están cerca de las hojas
+    // y bajan muy poco. Es lo que usa Recomendador para no pagar n inserciones de O(log n).
+    public static <T> MonticuloMax<T> construir(Iterable<T> elementos, Comparator<T> comparador) {
+        MonticuloMax<T> monticulo = new MonticuloMax<>(comparador);
+        for (T dato : elementos) {
+            if (monticulo.tamano == monticulo.datos.length) {
+                monticulo.crecer();
+            }
+            monticulo.datos[monticulo.tamano++] = dato;
+        }
+        for (int i = monticulo.tamano / 2 - 1; i >= 0; i--) {
+            monticulo.bajar(i);
+        }
+        return monticulo;
+    }
+
+    private void crecer() {
+        Object[] mas = new Object[datos.length * 2];
+        for (int i = 0; i < tamano; i++) {
+            mas[i] = datos[i];
+        }
+        datos = mas;
+    }
+
     // O(log n). Si está lleno se duplica el arreglo (O(n) esa vez, O(1) amortizado)
     public void insertar(T dato) {
         if (tamano == datos.length) {
-            Object[] mas = new Object[datos.length * 2];
-            for (int i = 0; i < tamano; i++) {
-                mas[i] = datos[i];
-            }
-            datos = mas;
+            crecer();
         }
         datos[tamano] = dato;
         subir(tamano);

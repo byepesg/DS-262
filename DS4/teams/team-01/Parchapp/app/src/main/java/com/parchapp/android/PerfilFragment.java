@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import com.google.android.material.chip.Chip;
 import com.google.android.material.chip.ChipGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.parchapp.dominio.Lugar;
 import com.parchapp.dominio.Parche;
 
@@ -25,7 +26,34 @@ public class PerfilFragment extends Pestana {
         vista.findViewById(R.id.tarjetaUbicacion).setOnClickListener(v ->
                 Ui.elegirUbicacion(requireContext(), this::refrescar));
         ((TextView) vista.findViewById(R.id.acercaDe)).setText("Parchapp " + BuildConfig.VERSION_NAME);
+        vista.findViewById(R.id.verLicencias).setOnClickListener(v -> mostrarLicencias());
+        vista.findViewById(R.id.reiniciarDatos).setOnClickListener(v -> confirmarReinicio());
         return vista;
+    }
+
+    private void confirmarReinicio() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("¿Volver a los datos de ejemplo?")
+                .setMessage("Se borran los parches que creaste o cambiaste, tu historial y la cuenta elegida.")
+                .setNegativeButton("Cancelar", null)
+                .setPositiveButton("Sí, reiniciar", (dialogo, boton) -> {
+                    Estado.reiniciar();
+                    requireActivity().recreate();
+                })
+                .show();
+    }
+
+    private void mostrarLicencias() {
+        new MaterialAlertDialogBuilder(requireContext())
+                .setTitle("Parchapp " + BuildConfig.VERSION_NAME)
+                .setMessage("Proyecto de Estructuras de Datos · Universidad Nacional de Colombia · 2026-2.\n"
+                        + "Juan Camilo Gómez Chacón, Santiago Cortés Espinosa y Pablo Alejandro Villa.\n\n"
+                        + "Los lugares, usuarios y parches son datos de demostración; las coordenadas son aproximadas.\n\n"
+                        + "Tipografía DM Serif Display, de Google Fonts: SIL Open Font License 1.1.\n"
+                        + "Íconos Material Symbols Rounded, de Google: Apache License 2.0.\n"
+                        + "AndroidX y Material Components for Android: Apache License 2.0.")
+                .setPositiveButton("Cerrar", null)
+                .show();
     }
 
     @Override

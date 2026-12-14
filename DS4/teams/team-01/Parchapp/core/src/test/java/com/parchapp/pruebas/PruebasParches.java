@@ -19,7 +19,7 @@ import java.time.LocalDateTime;
 // Reglas de la sección 10.3 del documento maestro y casos T-07 a T-09
 final class PruebasParches {
 
-    private static final LocalDateTime AHORA = LocalDateTime.of(2026, 10, 16, 12, 0);
+    static final LocalDateTime AHORA = LocalDateTime.of(2026, 10, 16, 12, 0);
     private static final LocalDateTime MANANA = AHORA.plusDays(1);
     private static final Lugar CAFE = new Lugar("P1", "Cafe", Categoria.ESTUDIO, null, 4.6, -74.08, null);
     private static final Usuario ANA = new Usuario("U1", "Ana");

@@ -10,7 +10,10 @@ import com.parchapp.estructuras.MonticuloMax;
 // Recomendaciones de "¿Qué hacemos hoy?".
 // Se descarta lo que tiene algo a evitar o se pasa del presupuesto; el resto se puntúa
 // (10 por etiqueta que coincide, +6 si encaja con la compañía, menos por distancia)
-// y del montículo se sacan los k mejores. O(n log n + k log n), sin ordenar todo.
+// y del montículo se sacan los k mejores.
+// Costo: evaluar los n lugares O(n) + construir el montículo con Floyd O(n) + k extracciones
+// O(k log n) = O(n + k log n). Antes (Entrega 2) se insertaba uno por uno: O(n log n + k log n).
+// Ordenar todo el catálogo costaría Θ(n log n) aunque solo se muestren k = 5.
 public class Recomendador {
 
     static final int PUNTOS_POR_ETIQUETA = 10;
@@ -18,13 +21,14 @@ public class Recomendador {
 
     public static ListaEnlazada<Recomendacion> recomendar(Iterable<Lugar> lugares, Preferencias preferencias,
                                                           Ubicacion desde, int cuantos) {
-        MonticuloMax<Recomendacion> mejores = new MonticuloMax<>(Recomendador::comparar);
+        ListaEnlazada<Recomendacion> candidatas = new ListaEnlazada<>();
         for (Lugar lugar : lugares) {
             Recomendacion candidata = evaluar(lugar, preferencias, desde);
             if (candidata != null) {
-                mejores.insertar(candidata);
+                candidatas.agregarAlFinal(candidata);
             }
         }
+        MonticuloMax<Recomendacion> mejores = MonticuloMax.construir(candidatas, Recomendador::comparar);
         ListaEnlazada<Recomendacion> resultado = new ListaEnlazada<>();
         while (resultado.tamano() < cuantos && !mejores.estaVacio()) {
             resultado.agregarAlFinal(mejores.extraerMax());
@@ -62,7 +66,7 @@ public class Recomendador {
     }
 
     // Mayor puntaje primero; si empatan, el más cercano
-    private static int comparar(Recomendacion a, Recomendacion b) {
+    static int comparar(Recomendacion a, Recomendacion b) {
         if (a.getPuntaje() != b.getPuntaje()) {
             return Integer.compare(a.getPuntaje(), b.getPuntaje());
         }

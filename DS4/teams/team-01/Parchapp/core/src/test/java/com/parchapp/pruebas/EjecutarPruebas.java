@@ -8,6 +8,8 @@ public class EjecutarPruebas {
         PruebasParches.ejecutar();
         PruebasServicios.ejecutar();
         PruebasRecomendaciones.ejecutar();
+        PruebasTablaHash.ejecutar();
+        PruebasPersistencia.ejecutar();
         System.exit(MiniTest.resumen());
     }
 }

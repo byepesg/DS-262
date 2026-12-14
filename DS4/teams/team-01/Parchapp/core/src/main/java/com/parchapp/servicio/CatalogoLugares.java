@@ -4,14 +4,29 @@ import com.parchapp.dominio.Categoria;
 import com.parchapp.dominio.Lugar;
 import com.parchapp.dominio.Ubicacion;
 import com.parchapp.estructuras.ListaEnlazada;
+import com.parchapp.estructuras.TablaHash;
 import java.text.Normalizer;
+import java.util.Locale;
 
+// La lista guarda el orden y se recorre para buscar y filtrar; la tabla hash es el índice por id
+// (buscarPorId en O(1) esperado en vez de O(n)). Se usa al abrir un lugar y al cargar el archivo.
 public class CatalogoLugares {
 
     private final ListaEnlazada<Lugar> lugares;
+    private final TablaHash<String, Lugar> porId = new TablaHash<>();
 
     public CatalogoLugares(ListaEnlazada<Lugar> lugares) {
         this.lugares = lugares;
+        for (Lugar lugar : lugares) {
+            if (porId.poner(clave(lugar.getId()), lugar) != null) {
+                throw new IllegalArgumentException("Id de lugar repetido: " + lugar.getId());
+            }
+        }
+    }
+
+    // Los id se comparan sin importar mayúsculas ("p01" = "P01")
+    static String clave(String id) {
+        return id.trim().toUpperCase(Locale.ROOT);
     }
 
     // Devuelve una lista nueva; texto vacío o categoría null significa "sin ese filtro"
@@ -35,13 +50,9 @@ public class CatalogoLugares {
         return buscar("", null);
     }
 
+    // O(1) esperado con la tabla hash
     public Lugar buscarPorId(String id) {
-        for (Lugar lugar : lugares) {
-            if (lugar.getId().equalsIgnoreCase(id)) {
-                return lugar;
-            }
-        }
-        return null;
+        return id == null ? null : porId.obtener(clave(id));
     }
 
     public int contarPorCategoria(Categoria categoria) {
@@ -59,7 +70,13 @@ public class CatalogoLugares {
     }
 
     public boolean invariantesValidos() {
-        return lugares.invariantesValidos();
+        return lugares.invariantesValidos() && porId.invariantesValidos() && porId.tamano() == lugares.tamano();
+    }
+
+    // Para la pantalla de estructuras: cómo está repartido el índice por id
+    public String describirIndice() {
+        return String.format(Locale.ROOT, "%d claves · %d casillas · α = %.2f · cadena más larga: %d",
+                porId.tamano(), porId.capacidad(), porId.factorCarga(), porId.cadenaMasLarga());
     }
 
     public static void ordenarPorNombre(ListaEnlazada<Lugar> lista) {
