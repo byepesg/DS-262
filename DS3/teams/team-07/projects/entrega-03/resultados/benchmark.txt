@@ -1,0 +1,32 @@
+Equipo de medición: AMD Ryzen 5 5600H, 16 GB de RAM, Windows 11, OpenJDK 25 (compilado con --release 17).
+Fecha: 2026-12-13. Comando: java -cp out Benchmark
+
+A. Lista de espera: insertar n estudiantes y sacarlos todos (ms, mediana de 5)
+       n   lista ordenada       heap  heap + tabla hash
+    1000             1,35       0,43               1,84
+    5000            30,54       2,69               3,10
+   10000           165,13       3,42               7,26
+   20000          1090,24       7,80              16,29
+
+B. Buscar un estudiante en una espera de tamaño w (microsegundos por operación, mediana de 5)
+   contains: la mitad está en la espera y la mitad no. remove+insert: sale y vuelve a entrar.
+       w  contains heap  contains con hash  remove+ins heap  remove+ins con hash
+     100          0,318              0,019            0,378                0,202
+    1000          3,727              0,080            3,091                0,189
+   10000         66,752              0,019           46,983                0,241
+   20000        208,134              0,024          130,658                0,332
+
+C. n búsquedas por código entre n estudiantes (ms, mediana de 5)
+       n        AVL   tabla hash    lista más larga
+    1000       0,29         0,17                  4
+    5000       1,48         0,10                  5
+   10000       2,43         0,26                  6
+   20000       4,35         0,29                  6
+
+D. Plan de estudios con V asignaturas y hasta 3 prerrequisitos cada una (ms, mediana de 5)
+       V        E     orden topológico
+     100      283                0,202
+    1000     2979                1,173
+   10000    29967                2,725
+
+(control: 19993056)
