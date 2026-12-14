@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FretGraph Engine — Vitrina Interactiva</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #10b981;
+      --warn: #f59e0b;
+      --wood: #29201a;
+      --fretwire: #64748b;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px; }
+    header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 18px; flex-wrap: wrap; gap: 12px; }
+    h1 { margin: 0; font-size: 1.4rem; letter-spacing: 0.5px; }
+    .badge { background: rgba(56,189,248,0.15); color: var(--accent); border: 1px solid var(--accent); padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .controls-bar { display: flex; gap: 14px; flex-wrap: wrap; background: var(--panel); padding: 14px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 18px; align-items: end; }
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+    select, input, button { background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 8px 12px; border-radius: 6px; font-size: 0.9rem; }
+    button { background: var(--accent); color: #0f172a; font-weight: 700; cursor: pointer; border: none; transition: 0.15s; }
+    button:hover { filter: brightness(1.1); }
+    button.secondary { background: #334155; color: var(--text); }
+    .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+    .tab { background: var(--panel); color: var(--muted); border: 1px solid var(--border); padding: 9px 16px; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .tab.active { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .panel { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 16px; margin-bottom: 18px; }
+    .fretboard-wrapper { overflow-x: auto; padding: 12px 0; }
+    table.fretboard { border-collapse: collapse; background: var(--wood); border-radius: 8px; overflow: hidden; user-select: none; }
+    table.fretboard th { background: #0f172a; color: var(--muted); font-size: 0.75rem; padding: 6px 10px; border-bottom: 1px solid var(--border); }
+    table.fretboard td { width: 58px; height: 38px; border-right: 2px solid var(--fretwire); position: relative; text-align: center; cursor: pointer; }
+    table.fretboard td.nut { border-right: 5px solid #e2e8f0; background: #1e293b; width: 48px; }
+    table.fretboard td::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 2px; background: rgba(203,213,225,0.35); z-index: 1; }
+    .dot { position: relative; z-index: 2; display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 50%; font-size: 0.78rem; font-weight: 700; background: rgba(15,23,42,0.55); color: rgba(241,245,249,0.45); transition: 0.15s; }
+    .dot.active { background: var(--accent); color: #0f172a; transform: scale(1.12); box-shadow: 0 0 12px rgba(56,189,248,0.7); }
+    .dot.root { background: var(--accent-2); color: #0f172a; box-shadow: 0 0 12px rgba(16,185,129,0.8); }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .card { background: #0f172a; border: 1px solid var(--border); border-radius: 8px; padding: 12px; cursor: pointer; transition: 0.15s; }
+    .card:hover, .card.selected { border-color: var(--accent); background: rgba(56,189,248,0.08); }
+    .metric { font-size: 0.82rem; color: var(--accent-2); font-family: monospace; margin-top: 6px; }
+    .pill { display: inline-block; padding: 4px 10px; margin: 4px; border-radius: 6px; background: #1e293b; border: 1px solid var(--border); font-size: 0.85rem; cursor: pointer; }
+    .pill:hover { border-color: var(--accent); }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>🎸 FretGraph Engine <span class="badge">SDK Computacional • Estructuras de Datos</span></h1>
+    <div style="color: var(--muted); font-size: 0.85rem; margin-top: 4px;">Motor generativo de armonía, digitaciones (Backtracking + Heap), grafos (Dijkstra) y árboles (BFS/DFS)</div>
+  </div>
+  <div id="perf-badge" class="badge">Listo</div>
+</header>
+
+<!-- PARÁMETROS FÍSICOS GLOBALES DEL INSTRUMENTO -->
+<div class="controls-bar">
+  <div class="field">
+    <label>Instrumento / Afinación (Matriz O(1))</label>
+    <select id="tuning" onchange="refreshCurrentTab()">
+      <option value="STANDARD">Guitarra 6 Cuerdas (E A D G B E)</option>
+      <option value="DROP_D">Guitarra Drop D (D A D G B E)</option>
+      <option value="DADGAD">Guitarra Celta (D A D G A D)</option>
+      <option value="GUITAR_7">Guitarra 7 Cuerdas (B E A D G B E)</option>
+      <option value="BASS_4">Bajo Eléctrico 4 Cuerdas (E A D G)</option>
+      <option value="UKULELE">Ukelele Reentrante (g4 C4 E4 A4)</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Trastes</label>
+    <select id="frets" onchange="refreshCurrentTab()">
+      <option value="12">12 Trastes</option>
+      <option value="15">15 Trastes</option>
+      <option value="22">22 Trastes</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Apertura Máx. Mano (Poda)</label>
+    <select id="span" onchange="refreshCurrentTab()">
+      <option value="2">2 Trastes (Mano pequeña)</option>
+      <option value="3">3 Trastes (Cómodo)</option>
+      <option value="4" selected>4 Trastes (Estándar)</option>
+      <option value="5">5 Trastes (Extendido)</option>
+    </select>
+  </div>
+  <div class="field">
+    <label>Zona del Mástil (Poda Espacial)</label>
+    <select id="fret-zone" onchange="refreshCurrentTab()">
+      <option value="ALL" selected>Todo el mástil (0 - Máx)</option>
+      <option value="0-4">Zona Abierta / Grave (Trastes 0 - 4)</option>
+      <option value="3-7">Zona Media-Baja (Trastes 3 - 7)</option>
+      <option value="5-9">Zona Central (Trastes 5 - 9)</option>
+      <option value="7-12">Zona Aguda (Trastes 7 - 12)</option>
+      <option value="9-15">Zona Alta / Solos (Trastes 9 - 15)</option>
+    </select>
+  </div>
+</div>
+
+<!-- PESTAÑAS DE DEMOSTRACIÓN -->
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('voicings', this)">1. Digitaciones (Backtracking + Heap)</div>
+  <div class="tab" onclick="switchTab('progression', this)">2. Progresiones (Grafo + Dijkstra)</div>
+  <div class="tab" onclick="switchTab('identify', this)">3. Reconocimiento Inverso (Clic en Mástil)</div>
+  <div class="tab" onclick="switchTab('harmony', this)">4. Escalas, Armonía y Árbol (BFS)</div>
+</div>
+
+<!-- MÁSTIL INTERACTIVO COMPARTIDO -->
+<div class="panel">
+  <div style="display:flex; justify-content:space-between; align-items:center;">
+    <strong id="board-title">Vista Física del Mástil</strong>
+    <span style="font-size:0.8rem; color:var(--muted);">Verde = Fundamental • Azul = Nota pisada/al aire • Clic para probar reconocimiento inverso</span>
+  </div>
+  <div class="fretboard-wrapper" id="fretboard-container"></div>
+</div>
+
+<!-- TAB 1: VOICINGS -->
+<div id="tab-voicings" class="panel">
+  <div class="controls-bar" style="margin-bottom:12px;">
+    <div class="field">
+      <label>Nota Fundamental (Root)</label>
+      <select id="chord-root">
+        <option value="0">C</option><option value="1">C# / Db</option><option value="2">D</option>
+        <option value="3">D# / Eb</option><option value="4">E</option><option value="5">F</option>
+        <option value="6">F# / Gb</option><option value="7">G</option><option value="8">G# / Ab</option>
+        <option value="9">A</option><option value="10">A# / Bb</option><option value="11">B</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Tipo de Acorde (ChordType)</label>
+      <select id="chord-type">
+        <option value="MAJOR">Mayor</option>
+        <option value="MINOR">Menor</option>
+        <option value="DOMINANT_7">7 (Dominante)</option>
+        <option value="MAJOR_7">Maj7</option>
+        <option value="MINOR_7">m7</option>
+        <option value="SUS2">sus2</option>
+        <option value="SUS4">sus4</option>
+        <option value="ADD9">add9</option>
+        <option value="DIMINISHED">Disminuido</option>
+      </select>
+    </div>
+    <button onclick="loadVoicings()">Calcular Digitaciones</button>
+    <div class="field">
+      <label>Variaciones</label>
+      <select id="chord-limit">
+        <option value="6">Top 6</option>
+        <option value="12" selected>Top 12 (CAGED + Tríadas)</option>
+        <option value="18">Top 18 (Explorar todo el mástil)</option>
+      </select>
+    </div>
+  </div>
+  <div id="voicings-info" style="margin-bottom:10px; color:var(--muted);"></div>
+  <div id="voicings-list" class="grid-2"></div>
+</div>
+
+<!-- TAB 2: PROGRESIONES (DIJKSTRA) -->
+<div id="tab-progression" class="panel hidden">
+  <div class="controls-bar" style="margin-bottom:12px;">
+    <div class="field">
+      <label>Tónica Base</label>
+      <select id="prog-root" onchange="applyProgPreset()">
+        <option value="0">C</option><option value="1">C# / Db</option><option value="2">D</option>
+        <option value="3">D# / Eb</option><option value="4">E</option><option value="5">F</option>
+        <option value="6">F# / Gb</option><option value="7">G</option><option value="8">G# / Ab</option>
+        <option value="9">A</option><option value="10">A# / Bb</option><option value="11">B</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Estilo / Progresión Sugerida</label>
+      <select id="prog-preset" onchange="applyProgPreset()">
+        <option value="POP">Pop / Rock (I - V - vi - IV)</option>
+        <option value="JAZZ">Jazz II - V - I (ii7 - V7 - Imaj7)</option>
+        <option value="MODAL">Intercambio Modal (I - III - IV - iv)</option>
+        <option value="ANDALUSIAN">Cadencia Andaluza (i - bVII - bVI - V7)</option>
+        <option value="DOOWOP">Balada / 50s (I - vi - IV - V)</option>
+        <option value="BLUES">Blues Básico (I7 - IV7 - I7 - V7)</option>
+      </select>
+    </div>
+    <div class="field" style="flex:1; min-width:220px;">
+      <label>Secuencia (Editable: pitchClass:TIPO)</label>
+      <input id="prog-input" value="0:MAJOR, 7:MAJOR, 9:MINOR, 5:MAJOR" />
+    </div>
+    <button onclick="loadProgression()">Optimizar Ruta (Dijkstra)</button>
+  </div>
+
+  <!-- Selector de Rutas Alternativas por Zona del Mástil -->
+  <div id="prog-routes-bar" style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:12px;"></div>
+
+  <div id="prog-summary" style="font-size:0.85rem; color:var(--muted); margin-bottom:10px;"></div>
+  <div id="prog-steps" class="grid-2"></div>
+</div>
+
+<!-- TAB 3: RECONOCIMIENTO INVERSO -->
+<div id="tab-identify" class="panel hidden">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+    <div><strong>Haz clic directamente en los trastes del mástil superior</strong> para armar cualquier postura y deducir qué acorde e inversión estás tocando.</div>
+    <button class="secondary" onclick="clearCustomPositions()">Limpiar Mástil</button>
+  </div>
+  <div id="identify-results" class="card">Selecciona al menos 3 notas distintas en el mástil...</div>
+</div>
+
+<!-- TAB 4: ARMONÍA Y ÁRBOL DE ESCALAS -->
+<div id="tab-harmony" class="panel hidden">
+  <div class="controls-bar" style="margin-bottom:12px;">
+    <div class="field">
+      <label>Tónica de la Escala</label>
+      <select id="scale-root" onchange="loadHarmony()">
+        <option value="0">C</option><option value="1">C# / Db</option><option value="2">D</option>
+        <option value="3">D# / Eb</option><option value="4">E</option><option value="5">F</option>
+        <option value="6">F# / Gb</option><option value="7">G</option><option value="8">G# / Ab</option>
+        <option value="9">A</option><option value="10">A# / Bb</option><option value="11">B</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Tipo de Escala (ScaleType)</label>
+      <select id="scale-type" onchange="loadHarmony()">
+        <option value="MAJOR">Mayor (Jónica)</option>
+        <option value="MINOR_NATURAL">Menor Natural (Eólica)</option>
+        <option value="MINOR_HARMONIC">Menor Armónica</option>
+        <option value="MINOR_MELODIC">Menor Melódica</option>
+        <option value="PENTATONIC_MAJOR">Pentatónica Mayor</option>
+        <option value="PENTATONIC_MINOR">Pentatónica Menor</option>
+        <option value="BLUES">Escala de Blues</option>
+        <option value="DORIAN">Dórico (Modo II)</option>
+        <option value="PHRYGIAN">Frigio (Modo III)</option>
+        <option value="LYDIAN">Lidio (Modo IV)</option>
+        <option value="MIXOLYDIAN">Mixolidio (Modo V)</option>
+        <option value="LOCRIAN">Locrio (Modo VII)</option>
+      </select>
+    </div>
+    <button onclick="loadHarmony()">Ver Escala en Mástil</button>
+  </div>
+  <div class="grid-2">
+    <div class="card">
+      <strong>Ortografía Enarmónica + Acordes Diatónicos</strong>
+      <div id="harmony-notes" style="margin:8px 0; color:var(--accent);"></div>
+      <div id="harmony-diatonic"></div>
+      <hr style="border-color:var(--border); margin:12px 0;">
+      <strong>Acordes Prestados (Intercambio Modal)</strong>
+      <div id="harmony-borrowed" style="margin-top:6px;"></div>
+    </div>
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <strong>Árbol Jerárquico de Modos y Pentatónicas</strong>
+        <span style="font-size:0.75rem; color:var(--accent);">Clic en cualquier nodo para proyectar en el mástil</span>
+      </div>
+      <div style="font-size:0.78rem; color:var(--muted); margin:4px 0 10px 0;">
+        Nivel 0 (Raíz) → Nivel 1 (Modos Griegos por rotación) → Nivel 2 (Pentatónicas derivadas)
+      </div>
+      <div id="harmony-tree" style="max-height: 340px; overflow-y: auto; padding-right: 4px;"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  let currentTab = 'voicings';
+  let currentBoard = null;
+  let activePositions = [];
+  let currentRootPc = 0;
+  let customClicks = [];
+
+  function switchTab(tab, el) {
+    currentTab = tab;
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    ['voicings', 'progression', 'identify', 'harmony'].forEach(id => {
+      document.getElementById('tab-' + id).classList.toggle('hidden', id !== tab);
+    });
+    refreshCurrentTab();
+  }
+
+  function refreshCurrentTab() {
+    if (currentTab === 'voicings') loadVoicings();
+    else if (currentTab === 'progression') loadProgression();
+    else if (currentTab === 'identify') runIdentify();
+    else if (currentTab === 'harmony') loadHarmony();
+  }
+
+  function baseParams() {
+    const totalFrets = document.getElementById('frets').value;
+    const zone = document.getElementById('fret-zone').value;
+    let minFret = 0;
+    let maxFret = totalFrets;
+
+    if (zone !== 'ALL') {
+      const parts = zone.split('-');
+      minFret = parts[0];
+      maxFret = Math.min(parseInt(parts[1]), parseInt(totalFrets));
+    }
+
+    return `tuning=${document.getElementById('tuning').value}&frets=${totalFrets}&span=${document.getElementById('span').value}&minFret=${minFret}&maxFret=${maxFret}`;
+  }
+
+  function renderFretboard(board, positions, rootPc) {
+    currentBoard = board;
+    activePositions = positions || [];
+    currentRootPc = rootPc;
+
+    const posSet = new Set(activePositions.map(p => `${p[0]}-${p[1]}`));
+    let html = '<table class="fretboard"><thead><tr><th>Cuerda</th>';
+    for (let f = 0; f <= board.frets; f++) {
+      html += `<th>${f === 0 ? 'Aire' : f}</th>`;
+    }
+    html += '</tr></thead><tbody>';
+
+    // Dibujamos de la cuerda más aguda (arriba) a la más grave (abajo), como una tablatura real
+    for (let s = board.strings - 1; s >= 0; s--) {
+      html += `<tr><th>S${s + 1} (${board.grid[s][0].note})</th>`;
+      for (let f = 0; f <= board.frets; f++) {
+        const cell = board.grid[s][f];
+        const isSelected = posSet.has(`${s}-${f}`);
+        const isRoot = isSelected && cell.pc === rootPc;
+        const dotClass = isRoot ? 'dot root' : (isSelected ? 'dot active' : 'dot');
+        html += `<td class="${f === 0 ? 'nut' : ''}" onclick="onFretClick(${s}, ${f})">
+                   <span class="${dotClass}">${cell.note}</span>
+                 </td>`;
+      }
+      html += '</tr>';
+    }
+    html += '</tbody></table>';
+    document.getElementById('fretboard-container').innerHTML = html;
+  }
+
+  async function loadVoicings() {
+    const root = parseInt(document.getElementById('chord-root').value);
+    const type = document.getElementById('chord-type').value;
+    const limit = document.getElementById('chord-limit').value;
+    const res = await fetch(`/api/voicings?${baseParams()}&root=${root}&type=${type}&limit=${limit}`);
+    const data = await res.json();
+
+    document.getElementById('perf-badge').textContent = `Tiempo Motor Java: ${data.elapsedMs} ms`;
+    document.getElementById('voicings-info').textContent = `Acorde: ${data.chordName} • Notas teóricas (HashSet): [${data.notes.join(', ')}]`;
+
+    const listEl = document.getElementById('voicings-list');
+    listEl.innerHTML = '';
+    data.voicings.forEach((v, idx) => {
+      const stringsUsed = v.positions.length;
+      const minS = v.positions[0][0];
+      const maxS = v.positions[stringsUsed - 1][0];
+      const hasMuteGap = (maxS - minS + 1) > stringsUsed;
+
+      let categoryTag = 'Forma Completa (CAGED)';
+      if (hasMuteGap) categoryTag = 'Spread / Arpegio';
+      else if (stringsUsed === 3) categoryTag = 'Tríada Compacta';
+
+      const card = document.createElement('div');
+      card.className = 'card' + (idx === 0 ? ' selected' : '');
+      card.innerHTML = `<strong>Opción #${idx + 1}</strong> • <span style="color:var(--accent); font-size:0.82rem;">${categoryTag}</span>
+                        <div style="font-size:0.78rem; color:var(--muted);">Score ergonómico: ${v.score}</div>
+                        <div class="metric">${v.positions.map(p => `[S${p[0]+1}-T${p[1]}]`).join(' ')}</div>`;
+      card.onclick = () => {
+        document.querySelectorAll('#voicings-list .card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        renderFretboard(data.board, v.positions, root);
+      };
+      listEl.appendChild(card);
+    });
+
+    const firstPos = data.voicings.length > 0 ? data.voicings[0].positions : [];
+    renderFretboard(data.board, firstPos, root);
+  }
+
+  let currentRoutes = [];
+  let currentProgBoard = null;
+
+  function applyProgPreset() {
+    const r = parseInt(document.getElementById('prog-root').value);
+    const preset = document.getElementById('prog-preset').value;
+    const t = (offset) => (r + offset) % 12;
+
+    const formulas = {
+      POP:        `${t(0)}:MAJOR, ${t(7)}:MAJOR, ${t(9)}:MINOR, ${t(5)}:MAJOR`,
+      JAZZ:       `${t(2)}:MINOR_7, ${t(7)}:DOMINANT_7, ${t(0)}:MAJOR_7`,
+      MODAL:      `${t(0)}:MAJOR, ${t(4)}:MAJOR, ${t(5)}:MAJOR, ${t(5)}:MINOR`,
+      ANDALUSIAN: `${t(0)}:MINOR, ${t(10)}:MAJOR, ${t(8)}:MAJOR, ${t(7)}:DOMINANT_7`,
+      DOOWOP:     `${t(0)}:MAJOR, ${t(9)}:MINOR, ${t(5)}:MAJOR, ${t(7)}:MAJOR`,
+      BLUES:      `${t(0)}:DOMINANT_7, ${t(5)}:DOMINANT_7, ${t(0)}:DOMINANT_7, ${t(7)}:DOMINANT_7`
+    };
+
+    document.getElementById('prog-input').value = formulas[preset];
+    loadProgression();
+  }
+
+  async function loadProgression() {
+    const chords = encodeURIComponent(document.getElementById('prog-input').value);
+    const res = await fetch(`/api/progression?${baseParams()}&chords=${chords}`);
+    const data = await res.json();
+
+    document.getElementById('perf-badge').textContent = `Dijkstra Multi-Zona: ${data.elapsedMs} ms`;
+    currentRoutes = data.routes || [];
+    currentProgBoard = data.board;
+
+    const routesBar = document.getElementById('prog-routes-bar');
+    routesBar.innerHTML = '';
+
+    if (currentRoutes.length === 0) {
+      document.getElementById('prog-summary').textContent = 'No se encontraron posturas conectables en esta zona. Prueba ampliar la Zona del Mástil.';
+      document.getElementById('prog-steps').innerHTML = '';
+      return;
+    }
+
+    currentRoutes.forEach((route, rIdx) => {
+      const btn = document.createElement('button');
+      btn.className = rIdx === 0 ? '' : 'secondary';
+      btn.textContent = `${route.label} (Desplazamiento total: ${route.totalJump} trastes)`;
+      btn.onclick = () => selectProgressionRoute(rIdx);
+      routesBar.appendChild(btn);
+    });
+
+    selectProgressionRoute(0);
+  }
+
+  function selectProgressionRoute(routeIdx) {
+    const route = currentRoutes[routeIdx];
+    const buttons = document.querySelectorAll('#prog-routes-bar button');
+    buttons.forEach((b, idx) => b.className = (idx === routeIdx ? '' : 'secondary'));
+
+    document.getElementById('prog-summary').innerHTML =
+      `Mostrando: <strong style="color:var(--accent);">${route.label}</strong> • Desplazamiento acumulado de mano: <strong>${route.totalJump} trastes</strong>. Haz clic en cada paso para ver la transición en el mástil:`;
+
+    const stepsEl = document.getElementById('prog-steps');
+    stepsEl.innerHTML = '';
+
+    route.steps.forEach((step, idx) => {
+      const card = document.createElement('div');
+      card.className = 'card' + (idx === 0 ? ' selected' : '');
+      const posText = step.voicing ? step.voicing.positions.map(p => `[S${p[0]+1}-T${p[1]}]`).join(' ') : 'Sin postura válida';
+      const jumpBadge = idx === 0
+        ? '<span style="color:var(--accent-2); font-size:0.78rem;">Posición inicial</span>'
+        : `<span style="color:var(--warn); font-size:0.78rem;">Δ Desplazamiento mano: ${step.jump} trastes</span>`;
+
+      card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center;">
+                          <strong>Paso ${idx + 1}: ${step.chord}</strong>
+                          ${jumpBadge}
+                        </div>
+                        <div class="metric">${posText}</div>`;
+      card.onclick = () => {
+        document.querySelectorAll('#prog-steps .card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        renderFretboard(currentProgBoard, step.voicing ? step.voicing.positions : [], -1);
+      };
+      stepsEl.appendChild(card);
+    });
+
+    const first = route.steps[0]?.voicing?.positions || [];
+    renderFretboard(currentProgBoard, first, -1);
+  }
+
+  function onFretClick(s, f) {
+    if (currentTab !== 'identify') {
+      // Si hace clic en el mástil desde otra pestaña, pasamos automáticamente a reconocimiento inverso
+      const tabs = document.querySelectorAll('.tab');
+      switchTab('identify', tabs[2]);
+      customClicks = [[s, f]];
+    } else {
+      const idx = customClicks.findIndex(p => p[0] === s && p[1] === f);
+      if (idx >= 0) customClicks.splice(idx, 1);
+      else {
+        // Reemplaza si ya había otro traste pisado en esa misma cuerda
+        customClicks = customClicks.filter(p => p[0] !== s);
+        customClicks.push([s, f]);
+      }
+    }
+    runIdentify();
+  }
+
+  function clearCustomPositions() {
+    customClicks = [];
+    runIdentify();
+  }
+
+  async function runIdentify() {
+    const posParam = customClicks.map(p => `${p[0]}-${p[1]}`).join(',');
+    const res = await fetch(`/api/identify?${baseParams()}&positions=${posParam}`);
+    const data = await res.json();
+
+    renderFretboard(data.board, customClicks, -1);
+    const out = document.getElementById('identify-results');
+    if (customClicks.length < 3) {
+      out.innerHTML = `Notas marcadas: <strong>${customClicks.length}</strong>. Marca al menos 3 notas en el mástil para identificar el acorde.`;
+    } else if (data.matches.length === 0) {
+      out.innerHTML = `No se encontró un acorde estándar exacto para esta combinación de notas.`;
+    } else {
+      out.innerHTML = `<div style="margin-bottom:10px;"><strong>Acordes e Inversiones Detectados (ordenados por bajo MIDI):</strong></div>` +
+        data.matches.map(m => `
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 10px; margin-bottom:8px; background:#1e293b; border:1px solid var(--border); border-radius:6px;">
+            <span style="color:var(--accent-2); font-weight:700;">${m.label}</span>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              <button style="padding:5px 10px; font-size:0.8rem;" onclick="jumpToChord(${m.root}, '${m.type}')">
+                Ver digitaciones (Tab 1)
+              </button>
+              <button class="secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="jumpToProgression(${m.root}, '${m.type}')">
+                Armar progresiones (Tab 2)
+              </button>
+              <button class="secondary" style="padding:5px 10px; font-size:0.8rem;" onclick="jumpToScale(${m.root}, '${m.suggestedScale}')">
+                Escalas y modos (Tab 4)
+              </button>
+            </div>
+          </div>
+        `).join('');
+    }
+  }
+
+  function jumpToProgression(root, chordType) {
+    document.getElementById('prog-root').value = root;
+
+    // Elegimos un estilo de progresión coherente con la cualidad del acorde detectado
+    let preset = 'POP';
+    if (chordType.includes('MINOR')) {
+      preset = 'ANDALUSIAN';
+    } else if (chordType === 'DOMINANT_7') {
+      preset = 'BLUES';
+    } else if (chordType.includes('7')) {
+      preset = 'JAZZ';
+    }
+
+    document.getElementById('prog-preset').value = preset;
+    switchTab('progression', document.querySelectorAll('.tab')[1]);
+    applyProgPreset();
+  }
+
+  function jumpToScale(root, scaleType) {
+    document.getElementById('scale-root').value = root;
+    document.getElementById('scale-type').value = scaleType;
+    switchTab('harmony', document.querySelectorAll('.tab')[3]);
+  }
+
+  async function loadHarmony() {
+    const root = parseInt(document.getElementById('scale-root').value);
+    const scale = document.getElementById('scale-type').value;
+    const res = await fetch(`/api/harmony?${baseParams()}&root=${root}&scale=${scale}`);
+    const data = await res.json();
+
+    renderFretboard(data.board, data.scalePositions, root);
+
+    document.getElementById('harmony-notes').textContent = `Escala (${data.scaleName}): [ ${data.spelledNotes.join(' - ')} ]`;
+    document.getElementById('harmony-diatonic').innerHTML = data.diatonic
+      .map(c => `<span class="pill" onclick="jumpToChord(${c.root}, '${c.type}')">${c.label}</span>`).join('');
+    document.getElementById('harmony-borrowed').innerHTML = data.borrowed
+      .map(b => `<span class="pill" onclick="jumpToChord(${b.root}, '${b.type}')">${b.label}</span>`).join('');
+
+    // Renderizado jerárquico del Árbol N-ario (Raíz -> Modos -> Pentatónicas)
+    const treeEl = document.getElementById('harmony-tree');
+    const nodes = data.treeNodes || [];
+    const rootNode = nodes.find(n => n.level === 0);
+    const modes = nodes.filter(n => n.level === 1);
+    const pentatonics = nodes.filter(n => n.level === 2);
+
+    let html = '';
+    if (rootNode) {
+      html += `<div class="pill" style="display:block; border-color:var(--accent-2); margin-bottom:8px;"
+                    onclick="previewScaleNode(${rootNode.root}, '${rootNode.scaleType}')">
+                 <strong>🌳 Raíz: ${rootNode.label}</strong>
+                 <span style="color:var(--muted); font-size:0.8rem;">[${rootNode.notes.join(' - ')}]</span>
+               </div>`;
+    }
+
+    modes.forEach(m => {
+      // Buscamos la pentatónica hija (Nivel 2) que comparte la misma tónica que este modo
+      const childPenta = pentatonics.find(p => p.root === m.root);
+      html += `<div style="border-left: 2px solid var(--border); margin-left: 10px; padding-left: 10px; margin-bottom: 8px;">
+                 <div class="pill" style="display:block; margin:2px 0;"
+                      onclick="previewScaleNode(${m.root}, '${m.scaleType}')">
+                   <span style="color:var(--accent); font-weight:700;">Grado ${m.degree}:</span> ${m.label}
+                   <span style="color:var(--muted); font-size:0.78rem;">[${m.notes.join(', ')}]</span>
+                 </div>`;
+      if (childPenta) {
+        html += `<div class="pill" style="display:block; margin:2px 0 2px 18px; background:#0f172a; font-size:0.8rem;"
+                      onclick="previewScaleNode(${childPenta.root}, '${childPenta.scaleType}')">
+                   <span style="color:var(--accent-2);">↳ Pentatónica derivada:</span> ${childPenta.label}
+                   <span style="color:var(--muted);">[${childPenta.notes.join(', ')}]</span>
+                 </div>`;
+      }
+      html += `</div>`;
+    });
+
+    treeEl.innerHTML = html;
+  }
+
+  function previewScaleNode(rootPc, scaleType) {
+    document.getElementById('scale-root').value = rootPc;
+    document.getElementById('scale-type').value = scaleType;
+    loadHarmony();
+  }
+
+  function jumpToChord(root, type) {
+    document.getElementById('chord-root').value = root;
+    document.getElementById('chord-type').value = type;
+    switchTab('voicings', document.querySelectorAll('.tab')[0]);
+  }
+
+  // Arranque inicial
+  loadVoicings();
+</script>
+</body>
+</html>
