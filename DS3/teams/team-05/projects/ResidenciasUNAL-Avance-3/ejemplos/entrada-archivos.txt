@@ -1,0 +1,12 @@
+13
+ejemplos/datos-demo.properties
+CARGAR
+12
+datos-demo-guardados.properties
+14
+reporte-demo.csv
+13
+datos-demo-guardados.properties
+CARGAR
+7
+0
