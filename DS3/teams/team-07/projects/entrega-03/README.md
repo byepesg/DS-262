@@ -101,7 +101,7 @@ Cubren el montículo simple e indexado, la tabla hash (con colisiones forzadas y
 
 ## Estructuras de datos y complejidad
 
-Todas están implementadas por el equipo, sin colecciones de `java.util`.
+Son estructuras propias, sin colecciones de `java.util`.
 
 | Estructura | Para qué |
 |---|---|

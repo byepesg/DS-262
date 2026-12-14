@@ -79,7 +79,7 @@ Estructuras de Datos (DS3, grupo 03) --- team-07 --- 2026-2
 
 % 1. TÍTULO, AUTORES Y RESUMEN
 \begin{abstract}
-En la sede Bogotá de la Universidad Nacional de Colombia, la prioridad institucional ordena las citas de inscripción, pero deja de tener efecto después: no hay listas de espera y cada cupo liberado lo obtiene quien recargue primero el sistema. El objetivo del proyecto es diseñar, implementar y evaluar en Java un sistema, SISO-UNAL, que complemente las citas con listas de espera por prioridad y reasignación automática de cupos. El desarrollo fue incremental, en tres entregas, con estructuras de datos implementadas por el equipo, pruebas automáticas y mediciones con datos sintéticos. La solución final usa un montículo binario por grupo, acompañado de una tabla hash con encadenamiento que guarda la posición de cada estudiante; árboles AVL para buscar por código; y un grafo dirigido para los prerrequisitos. Las 89 pruebas automáticas pasan. Con 20.000 estudiantes en una espera, preguntar si uno está en ella toma 208~$\mu$s recorriendo el montículo y 0,02~$\mu$s con la tabla hash. En una simulación con 28.700 estudiantes, la tabla hash redujo el tiempo de las citas de 472 a 243~ms, con cerca de 2~MB de memoria adicional y sin cambiar los resultados ni violar reglas. La conclusión principal es que combinar el montículo con un índice conserva el orden de prioridad y elimina las búsquedas lineales, a cambio de inserciones y extracciones más lentas.
+En la sede Bogotá de la Universidad Nacional de Colombia, la prioridad institucional ordena las citas de inscripción, pero deja de tener efecto después: no hay listas de espera y cada cupo liberado lo obtiene quien recargue primero el sistema. El objetivo del proyecto es diseñar, implementar y evaluar en Java un sistema, SISO-UNAL, que complemente las citas con listas de espera por prioridad y reasignación automática de cupos. El desarrollo fue incremental, en tres entregas, con estructuras de datos propias, pruebas automáticas y mediciones con datos sintéticos. La solución final usa un montículo binario por grupo, acompañado de una tabla hash con encadenamiento que guarda la posición de cada estudiante; árboles AVL para buscar por código; y un grafo dirigido para los prerrequisitos. Las 89 pruebas automáticas pasan. Con 20.000 estudiantes en una espera, preguntar si uno está en ella toma 208~$\mu$s recorriendo el montículo y 0,02~$\mu$s con la tabla hash. En una simulación con 28.700 estudiantes, la tabla hash redujo el tiempo de las citas de 472 a 243~ms, con cerca de 2~MB de memoria adicional y sin cambiar los resultados ni violar reglas. La conclusión principal es que combinar el montículo con un índice conserva el orden de prioridad y elimina las búsquedas lineales, a cambio de inserciones y extracciones más lentas.
 \end{abstract}
 
 \renewcommand\IEEEkeywordsname{Palabras clave}
@@ -99,7 +99,7 @@ Las citas deciden \emph{cuándo} entra cada estudiante, pero después la priorid
 \subsection{Relevancia y dificultades}
 El problema afecta a los estudiantes de pregrado cada semestre: que un cupo dependa de la velocidad de conexión contradice el criterio de equidad de las citas y obliga a vigilar el sistema. Resolverlo plantea varias dificultades computacionales:
 \begin{itemize}
-    \item \textbf{Escala:} decenas de miles de estudiantes y más de cien mil inscripciones en pocos días.
+    \item \textbf{Escala:} decenas de miles de estudiantes y más de cien mil solicitudes en pocos días.
     \item \textbf{Orden por prioridad:} los estudiantes llegan a la espera en cualquier orden y deben salir según la prioridad.
     \item \textbf{Acceso por identidad:} la espera también debe responder si un estudiante concreto está en ella y permitir que salga, algo que una cola de prioridad simple solo hace recorriéndola.
     \item \textbf{Restricciones académicas:} un estudiante solo puede tomar una asignatura si aprobó sus prerrequisitos, que forman una red de dependencias que no debe tener ciclos.
@@ -165,7 +165,7 @@ RF18 & Buscar en la espera sin recorrerla. & Hecho \\
 
 \subsection{Restricciones y supuestos}
 \begin{itemize}
-    \item Java 17 o superior, ejecución por consola y estructuras implementadas por el equipo, sin colecciones de \texttt{java.util}.
+    \item Java 17 o superior, ejecución por consola y estructuras propias, sin colecciones de \texttt{java.util}.
     \item Los datos de prioridad y las asignaturas aprobadas son \emph{datos de entrada}; el sistema no calcula el IPA ni el historial.
     \item Un prerrequisito se cumple si la asignatura está \emph{aprobada}; cursarla en el semestre actual no cuenta.
     \item El plan de estudios y las aprobadas se cargan antes de las inscripciones y no cambian durante ellas.
@@ -481,7 +481,7 @@ Las mediciones se hicieron en un AMD Ryzen 5 5600H con 16~GB de RAM, Windows 11 
 
 \textbf{Benchmark.} Cada medida es la mediana de 5 corridas después de 3 de calentamiento. (A) Insertar $n$ estudiantes y sacarlos todos con tres colas. (B) Con una espera de tamaño fijo $w$, 10.000 consultas \texttt{contains} (mitad presentes, mitad ausentes) y 10.000 pares \texttt{remove}+\texttt{insert}. (C) $n$ búsquedas por código en AVL y tabla hash. (D) Orden topológico de planes aleatorios con hasta 3 requisitos por asignatura.
 
-\textbf{Simulación.} 28.700 estudiantes, 300 asignaturas con 4 grupos cada una (200 con uno o dos prerrequisitos entre las 100 básicas) y dos franjas semanales por grupo. Cada estudiante tiene aprobada cada básica con probabilidad 0,7. El 30\,\% de las solicitudes va a 20 asignaturas populares. En las citas, en orden de prioridad, cada estudiante pide 4 o 5 grupos y, si queda en espera, la mitad de las veces pide otro grupo de la asignatura. Luego hay 28.700 solicitudes de adición y 28.700 intentos de salida de espera o cancelación. Se corre con cupos de 100 y de 60, con ambas colas; se reporta la mediana de 3 corridas tras una de calentamiento. La memoria se estima con \texttt{Runtime} después de \texttt{System.gc}, por lo que es aproximada. Al final se verifica que ningún grupo exceda su cupo, que no haya cruces, asignaturas repetidas ni requisitos incumplidos, y que nadie espere una asignatura que ya tiene. Estos parámetros son supuestos, no datos de demanda de la UNAL.
+\textbf{Simulación.} 28.700 estudiantes, 300 asignaturas con 4 grupos cada una (200 con uno o dos prerrequisitos entre las 100 básicas) y dos franjas semanales por grupo. Cada estudiante tiene aprobada cada básica con probabilidad 0,7. El 30\,\% de las solicitudes se dirige a 20 asignaturas populares; el resto, a cualquiera de las 300. En las citas, en orden de prioridad, cada estudiante pide 4 o 5 grupos y, si queda en espera, la mitad de las veces pide otro grupo de la asignatura. Luego hay 28.700 solicitudes de adición y 28.700 intentos de salida de espera o cancelación. Se corre con cupos de 100 y de 60, con ambas colas; se reporta la mediana de 3 corridas tras una de calentamiento. La memoria se estima con \texttt{Runtime} después de \texttt{System.gc}, por lo que es aproximada. Al final se verifica que ningún grupo exceda su cupo, que no haya cruces, asignaturas repetidas ni requisitos incumplidos, y que nadie espere una asignatura que ya tiene. Estos parámetros son supuestos, no datos de demanda de la UNAL.
 
 % 10. RESULTADOS
 \section{Resultados}
@@ -490,7 +490,7 @@ Las mediciones se hicieron en un AMD Ryzen 5 5600H con 16~GB de RAM, Windows 11 
 Las 89 pruebas pasan. En las dos simulaciones no se violó ninguna regla y ambas colas produjeron las mismas inscripciones, esperas y espera máxima.
 
 \subsection{Lista de espera}
-La Tabla~\ref{tab:llenar} muestra que, si solo se llena y vacía la cola, el índice es un sobrecosto: con 10.000 y 20.000 estudiantes la versión indexada tarda cerca del doble que el montículo simple. Ambas están muy por debajo de la lista ordenada.
+La Tabla~\ref{tab:llenar} muestra que, si solo se llena y vacía la cola, el índice es un sobrecosto: con 10.000 y 20.000 estudiantes la versión indexada tarda cerca del doble que el montículo simple. A partir de 5.000 estudiantes, ambas quedan muy por debajo de la lista ordenada; con 1.000, la indexada es más lenta (1,84 frente a 1,35~ms).
 
 \begin{table}[htbp]
 \caption{Experimento A: llenar y vaciar la espera (ms)}
@@ -583,7 +583,7 @@ $V$ & $E$ & \textbf{Tiempo} \\
 \end{table}
 
 \subsection{Simulación de la inscripción}
-La Tabla~\ref{tab:sim} presenta el sistema completo. La versión indexada fue entre 1,7 y 2,1 veces más rápida en las citas y en los ajustes, con 2 a 3~MB más de memoria (menos del 2\,\%).
+La Tabla~\ref{tab:sim} presenta el sistema completo. La versión indexada fue entre 1,7 y 2,2 veces más rápida en las citas y en los ajustes, con 2 a 3~MB más de memoria (menos del 2\,\%).
 
 \begin{table}[htbp]
 \caption{Simulación con 28.700 estudiantes}
@@ -603,7 +603,7 @@ Memoria (MB) & 167,0 & 169,0 & 166,8 & 169,8 \\
 \end{tabular}
 \end{table}
 
-La Tabla~\ref{tab:salida} describe la carga generada. Con cupo 60 hay más estudiantes en espera y la más larga crece de 554 a 638. Las solicitudes por falta de prerrequisitos casi no cambian, porque no dependen del cupo. Las inscripciones por reasignación no aparecen como solicitudes \textsc{Enrolled}.
+La Tabla~\ref{tab:salida} describe la carga generada. Un estudiante puede estar en varias esperas, así que las entradas superan a los estudiantes. Con cupo 60 hay más entradas en espera y la lista más larga crece de 554 a 638. Las solicitudes por falta de prerrequisitos casi no cambian, porque no dependen del cupo. Las inscripciones por reasignación no aparecen como solicitudes \textsc{Enrolled}.
 
 \begin{table}[htbp]
 \caption{Estado final y resultado de las solicitudes simuladas}
@@ -615,7 +615,7 @@ La Tabla~\ref{tab:salida} describe la carga generada. Con cupo 60 hay más estud
 \textbf{Medida} & \textbf{Cupo 100} & \textbf{Cupo 60} \\
 \midrule
 Inscripciones al final & 55.402 & 51.959 \\
-Estudiantes en espera (suma) & 40.247 & 47.724 \\
+Entradas en listas de espera & 40.247 & 47.724 \\
 Espera más larga & 554 & 638 \\
 \midrule
 \textsc{Enrolled} & 71.083 & 61.917 \\
@@ -634,16 +634,16 @@ Espera más larga & 554 & 638 \\
 
 \textbf{Decisiones de mayor impacto.} Pasar de la lista ordenada al montículo evitó el costo cuadrático. El índice hash tuvo el mayor efecto de esta entrega, porque \texttt{isWaiting} se ejecuta en cada solicitud y casi siempre con respuesta negativa, el peor caso de un recorrido lineal.
 
-\textbf{Comportamiento al crecer.} El montículo simple creció al menos linealmente en el experimento B. Entre 10.000 y 20.000 el tiempo creció unas tres veces, más que el doble teórico; una explicación probable es la jerarquía de memoria, porque cada comparación sigue una referencia al estudiante y a su código, pero no se midió. El indexado se mantuvo por debajo de medio microsegundo.
+\textbf{Comportamiento al crecer.} En el experimento B, el montículo simple creció linealmente o más. Entre 10.000 y 20.000 el tiempo creció unas tres veces, más que el doble teórico; una explicación probable es la jerarquía de memoria, porque cada comparación sigue una referencia al estudiante y a su código, pero no se midió. El indexado se mantuvo por debajo de medio microsegundo.
 
-\textbf{Teoría y práctica.} Los resultados concuerdan con el análisis: $O(1)$ frente a $O(w)$ en \texttt{contains}, y $O(\log w)$ frente a $O(w)$ en \texttt{remove}. También se ve lo que la notación oculta: el índice duplica aproximadamente el costo de llenar y vaciar. Por eso el reporte \texttt{topDemand}, que nunca busca elementos, usa el montículo simple. A la escala simulada, la ganancia total es de unos cientos de milisegundos sobre toda la inscripción: real, pero poco perceptible para un usuario individual. El índice importa sobre todo si las esperas son largas y muy consultadas.
+\textbf{Teoría y práctica.} Los resultados concuerdan con el análisis: $O(1)$ frente a $O(w)$ en \texttt{contains}, y $O(\log w)$ frente a $O(w)$ en \texttt{remove}. También se ve lo que la notación oculta: con 10.000 estudiantes o más, el índice duplica aproximadamente el costo de llenar y vaciar. Por eso el reporte \texttt{topDemand}, que nunca busca elementos, usa el montículo simple. A la escala simulada, la ganancia total es de unos cientos de milisegundos sobre toda la inscripción: real, pero poco perceptible para un usuario individual. El índice importa sobre todo si las esperas son largas y muy consultadas.
 
 \textbf{Limitaciones y mejoras.} Los datos son sintéticos y no hay concurrencia, que en un sistema real sería central. El peor caso de la tabla depende de la calidad de \texttt{hashCode}. La reasignación sigue siendo lineal en la espera cuando hay que descartar candidatos. Se podrían usar tablas hash en lugar de los AVL que no necesitan orden, representar requisitos alternativos y leer los datos desde archivos.
 
 % 12. CONCLUSIONES
 \section{Conclusiones}
 
-Se construyó un sistema funcional que asigna los cupos liberados según la prioridad institucional, respetando horarios, fases y prerrequisitos, con todas las estructuras implementadas por el equipo y 89 pruebas que pasan. Las contribuciones técnicas son un montículo indexado por una tabla hash que extiende el montículo sin duplicar su código, y un grafo de prerrequisitos que rechaza ciclos y produce un orden de estudio.
+Se construyó un sistema funcional que asigna los cupos liberados según la prioridad institucional, respetando horarios, fases y prerrequisitos, con estructuras de datos propias y 89 pruebas que pasan. Las contribuciones técnicas son un montículo indexado por una tabla hash que extiende el montículo sin duplicar su código, y un grafo de prerrequisitos que rechaza ciclos y produce un orden de estudio.
 
 El principal hallazgo es que una sola estructura rara vez responde bien todas las preguntas. El montículo es adecuado para saber quién sigue y malo para saber dónde está alguien; la tabla hash complementa esa debilidad con poca memoria (menos del 2\,\% en la simulación), pero hace más lentas las inserciones y extracciones y cambia una garantía de peor caso por un buen promedio.
 
