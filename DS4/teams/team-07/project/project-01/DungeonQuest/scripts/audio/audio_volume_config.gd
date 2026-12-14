@@ -5,6 +5,7 @@ extends Resource
 @export var sfx_volume_percent: Dictionary = {
 	"ui_hover": 100.0,
 	"ui_confirm": 100.0,
+	"target_select": 100.0,
 	"ui_cancel": 100.0,
 	"scene_transition": 100.0,
 	"combat_transition": 100.0,
@@ -13,6 +14,7 @@ extends Resource
 	"player_heal": 100.0,
 	"player_attack": 100.0,
 	"door_open": 100.0,
+	"help_hint": 100.0,
 	"enemy_alert": 100.0,
 	"enemy_attack_rat": 100.0,
 	"enemy_attack_snake": 100.0,

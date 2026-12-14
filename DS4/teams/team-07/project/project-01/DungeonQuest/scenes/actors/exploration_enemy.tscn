@@ -16,6 +16,7 @@ collision_mask = 5
 script = ExtResource("1_enemy")
 
 [node name="VisionCone" type="Node2D" parent="." unique_id=1492462098]
+visible = false
 script = ExtResource("2_vision")
 
 [node name="AnimatedSprite" type="AnimatedSprite2D" parent="." unique_id=1323960124]

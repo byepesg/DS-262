@@ -61,11 +61,12 @@ text = "30/30"
 label_settings = ExtResource("3_labels")
 horizontal_alignment = 1
 
-[node name="AttackButton" type="Button" parent="." unique_id=1803377649]
+[node name="TargetButton" type="Button" parent="." unique_id=1803377649]
 unique_name_in_owner = true
-offset_left = -22.0
-offset_top = -44.0
-offset_right = 22.0
+offset_left = -31.0
+offset_top = -88.0
+offset_right = 31.0
+offset_bottom = 18.0
 focus_mode = 0
 mouse_default_cursor_shape = 2
 flat = true

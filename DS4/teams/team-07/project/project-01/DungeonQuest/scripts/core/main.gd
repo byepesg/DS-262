@@ -232,6 +232,9 @@ func _win(door: Node2D) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("help") and not event.is_echo():
+		var audio := get_node_or_null("/root/AudioManager")
+		if audio != null:
+			audio.play_sfx("help_hint", -9.0)
 		_show_hint()
 	var key := event as InputEventKey
 	if key != null and key.pressed and not key.echo and key.keycode == KEY_K:

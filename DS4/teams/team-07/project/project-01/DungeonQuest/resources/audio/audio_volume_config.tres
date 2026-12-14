@@ -12,7 +12,7 @@ sfx_volume_percent = {
 "boss_hurt": 100.0,
 "combat_defeat": 100.0,
 "combat_transition": 80.0,
-"combat_victory": 100.0,
+"combat_victory": 80.0,
 "combo_break": 100.0,
 "door_open": 100.0,
 "enemy_alert": 100.0,
@@ -20,6 +20,7 @@ sfx_volume_percent = {
 "enemy_attack_rat": 100.0,
 "enemy_attack_snake": 70.0,
 "enemy_hurt": 80.0,
+"help_hint": 100.0,
 "parry_good": 60.0,
 "parry_miss": 60.0,
 "parry_perfect": 60.0,
@@ -33,5 +34,6 @@ sfx_volume_percent = {
 "skill_unlock": 100.0,
 "ui_cancel": 100.0,
 "ui_confirm": 100.0,
-"ui_hover": 80.0
+"ui_hover": 80.0,
+"target_select": 100.0
 }

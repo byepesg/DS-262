@@ -3,6 +3,7 @@ extends Node
 const SFX_PATHS := {
 	"ui_hover": "res://assets/audio/sfx/ui/ui_hover.wav",
 	"ui_confirm": "res://assets/audio/sfx/ui/ui_confirm.wav",
+	"target_select": "res://assets/audio/sfx/ui/target_select.wav",
 	"ui_cancel": "res://assets/audio/sfx/ui/ui_cancel.wav",
 	"scene_transition": "res://assets/audio/sfx/world/scene_transition.wav",
 	"combat_transition": "res://assets/audio/sfx/world/combat_transition.wav",
@@ -11,6 +12,7 @@ const SFX_PATHS := {
 	"player_heal": "res://assets/audio/sfx/player/player_heal.wav",
 	"player_attack": "res://assets/audio/sfx/player/player_attack.wav",
 	"door_open": "res://assets/audio/sfx/world/door_open.wav",
+	"help_hint": "res://assets/audio/sfx/world/help_hint.wav",
 	"enemy_alert": "res://assets/audio/sfx/world/enemy_alert.wav",
 	"enemy_attack_rat": "res://assets/audio/sfx/enemies/enemy_attack_rat.wav",
 	"enemy_attack_snake": "res://assets/audio/sfx/enemies/enemy_attack_snake.wav",

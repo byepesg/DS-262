@@ -1,6 +1,6 @@
 # Audio de DungeonQuest
 
-Los efectos deben conservar sus rutas y nombres para que el juego los encuentre. Los archivos que todavía sean marcadores silenciosos usan **44.1 kHz, PCM 16-bit, mono**; reemplázalos manteniendo el mismo nombre.
+Los efectos deben conservar sus rutas y nombres para que el juego los encuentre. Los archivos que todavía sean marcadores silenciosos usan **44.1 kHz, PCM 16-bit, mono**; reemplázalos manteniendo el mismo nombre. Las duraciones de las tablas son objetivos de diseño, no mediciones garantizadas del contenido actual.
 
 ## Instrucciones generales
 
@@ -40,6 +40,7 @@ Los valores de efectos son porcentajes de la ganancia ya indicada en el código 
 |---|---:|---:|---|
 | `sfx/ui/ui_hover.wav` | 0.05–0.15 s | −16 dB | Chasquido o tono muy breve |
 | `sfx/ui/ui_confirm.wav` | 0.12–0.25 s | −8 dB | Confirmación clara y corta |
+| `sfx/ui/target_select.wav` | 0.12–0.20 s | −10 dB | Clic cálido y breve al seleccionar un enemigo |
 | `sfx/ui/ui_cancel.wav` | 0.12–0.25 s | −10 dB | Cierre o cancelación, tono descendente |
 
 ## Transiciones
@@ -63,6 +64,7 @@ Los valores de efectos son porcentajes de la ganancia ya indicada en el código 
 | Archivo | Duración | Volumen relativo | Descripción |
 |---|---:|---:|---|
 | `sfx/world/door_open.wav` | 0.50–1.00 s | −8 dB | Giro o apertura de puerta medieval |
+| `sfx/world/help_hint.wav` | 1.00 s | −9 dB | Objetivo: brillo mágico suave al pulsar H, sincronizado con el halo de puerta |
 | `sfx/world/enemy_alert.wav` | 0.40–0.70 s | −8 dB | Señal breve de que el enemigo detectó al jugador |
 
 ## Enemigos

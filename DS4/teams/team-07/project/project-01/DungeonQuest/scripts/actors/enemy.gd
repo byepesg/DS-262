@@ -26,6 +26,7 @@ const MASK_DOORS := 4          # capa 3: pilares de las puertas
 const MASK_PLAYER := 2         # capa 2: jugador
 const BODY_RADIUS := 6.0
 const WORLD_SPRITE_PX := 32.0
+const ALERT_BURST_DURATION := 0.4
 
 
 var room_id: int = 0
@@ -48,6 +49,7 @@ func _ready() -> void:
 	collision_mask = MASK_WALLS | MASK_DOORS
 	z_index = 0
 	$ContactArea.body_entered.connect(_on_body_entered)
+	vision_cone.visible = false
 	vision_cone.configure(sight_radius, vision_angle_degrees, facing_direction)
 	_play_animation("idle")
 
@@ -105,7 +107,7 @@ func reset() -> void:
 	sprite.modulate = Color.WHITE
 	sprite.rotation = 0.0
 	_reset_alert_burst()
-	vision_cone.visible = true
+	vision_cone.visible = false
 	vision_cone.configure(sight_radius, vision_angle_degrees, facing_direction)
 	_play_animation("idle")
 
@@ -171,10 +173,13 @@ func alert() -> void:
 	alert_mark.visible = true
 	alert_mark.scale = Vector2(0.55, 0.55)
 	_alert_tween = create_tween()
-	_alert_tween.tween_property(alert_mark, "scale", Vector2(1.18, 1.18), 0.1) \
+	_alert_tween.tween_property(alert_mark, "scale", Vector2(1.18, 1.18),
+			ALERT_BURST_DURATION * 0.5) \
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_alert_tween.parallel().tween_property(alert_mark, "modulate:a", 0.0, 0.16) \
-			.set_delay(0.04).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_alert_tween.parallel().tween_property(alert_mark, "modulate:a", 0.0,
+			ALERT_BURST_DURATION * 0.8) \
+			.set_delay(ALERT_BURST_DURATION * 0.2) \
+			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_alert_tween.tween_callback(_finish_alert_burst)
 	_play_animation("move")
 

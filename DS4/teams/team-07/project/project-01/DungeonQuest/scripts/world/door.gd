@@ -5,6 +5,9 @@ signal door_crossed(from_room: int, to_room: int, door: Node2D)
 
 enum View { FRONT, BACK, LEFT, RIGHT }
 
+const GLOW_FADE_DURATION := 0.5
+const GLOW_DURATION := GLOW_FADE_DURATION * 2.0
+
 @export var is_exit: bool = false
 
 @export var from_room: int = 0
@@ -28,8 +31,8 @@ func _ready() -> void:
 
 func door_glow() -> void:
 	var glow_tween = create_tween()
-	glow_tween.tween_property(sprite_glow, "modulate:a", 1.0, 0.5)
-	glow_tween.tween_property(sprite_glow, "modulate:a", 0.0, 0.5)
+	glow_tween.tween_property(sprite_glow, "modulate:a", 1.0, GLOW_FADE_DURATION)
+	glow_tween.tween_property(sprite_glow, "modulate:a", 0.0, GLOW_FADE_DURATION)
 
 func _apply_view() -> void:
 	if not is_node_ready():

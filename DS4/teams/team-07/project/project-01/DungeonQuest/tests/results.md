@@ -14,17 +14,19 @@ Generado con `tests/run_tests.gd` (Godot 4.7.2-stable (official)).
 | Union-Find | 4 | 4 |
 | Generación procedural | 10 | 10 |
 | Aparición del jefe | 5 | 5 |
-| Alerta del enemigo | 2 | 2 |
-| Encuentro del jefe | 3 | 3 |
-| Enemigo jefe | 5 | 5 |
-| Configuración del juego | 3 | 3 |
+| Alerta del enemigo | 3 | 3 |
+| Encuentro del jefe | 5 | 5 |
+| Enemigo jefe | 6 | 6 |
+| Objetivos de combate | 15 | 15 |
+| Configuración del juego | 4 | 4 |
 | Música | 20 | 20 |
 | Configuración de volumen | 10 | 10 |
-| Audio | 13 | 13 |
+| Audio | 15 | 16 |
+| Visual de parry | 7 | 7 |
 | SkillTree | 30 | 30 |
 | SkillTree (guardado) | 7 | 7 |
 | Integración | 7 | 7 |
-| **Total** | **165** | **165** |
+| **Total** | **194** | **195** |
 
 ## Generación procedural (n = 8 salas, 16 combinaciones de paredes de entrada/salida, 150 semillas c/u)
 
@@ -69,3 +71,8 @@ Generado con `tests/run_tests.gd` (Godot 4.7.2-stable (official)).
 | 100 | 28.4 | 145 | 0.66 |
 | 500 | 834.3 | 1005 | 2.67 |
 | 2000 | 6104.8 | 5663 | 9.97 |
+
+
+## Fallos
+
+- [Audio] pulsar H tiene un sonido de ayuda de la misma duración que el halo
