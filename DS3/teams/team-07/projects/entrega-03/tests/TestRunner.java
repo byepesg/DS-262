@@ -6,6 +6,8 @@ public class TestRunner
     public static void main(String[] args) {
         PriorityQueueTest.run();
         DictionaryTest.run();
+        HashTableTest.run();
+        IndexedPriorityQueueTest.run();
         TimeSlotTest.run();
         RegistrationSystemTest.run();
         System.out.println();

@@ -13,6 +13,12 @@ public class CourseGroup
     private PriorityQueueADT<Student> waitlist;
 
     public CourseGroup(String courseCode, String courseName, String groupNumber, int capacity) {
+        this(courseCode, courseName, groupNumber, capacity, new IndexedBinaryHeapPriorityQueue<>());
+    }
+
+    /** Permite elegir la implementación de la lista de espera; se usa para comparar rendimientos. */
+    public CourseGroup(String courseCode, String courseName, String groupNumber, int capacity,
+                       PriorityQueueADT<Student> waitlist) {
         if (capacity < 0) throw new IllegalArgumentException("El cupo no puede ser negativo");
         this.courseCode = courseCode;
         this.courseName = courseName;
@@ -20,7 +26,7 @@ public class CourseGroup
         this.capacity = capacity;
         this.schedule = new LinkedList<>();
         this.enrolled = new LinkedList<>();
-        this.waitlist = new BinaryHeapPriorityQueue<>();
+        this.waitlist = waitlist;
     }
 
     public void addTimeSlot(TimeSlot slot) {
@@ -56,7 +62,7 @@ public class CourseGroup
         waitlist.insert(student);
     }
 
-    /** El estudiante retira su aceptación y sale de la lista de espera. O(w). */
+    /** El estudiante retira su aceptación y sale de la lista de espera. O(log w) en promedio. */
     public boolean leaveWaitlist(Student student) {
         return waitlist.remove(student);
     }
