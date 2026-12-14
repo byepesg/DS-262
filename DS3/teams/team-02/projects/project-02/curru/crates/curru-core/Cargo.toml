@@ -1,0 +1,20 @@
+[package]
+name = "curru-core"
+description = "Alert correlation engine for SOC triage: groups security findings into incidents with an explainable risk score."
+authors.workspace = true
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+chrono = { version = "0.4", default-features = false, features = ["std", "serde"] }
+sha1 = "0.10"
+hashbrown = "0.15"
+rayon = "1"
+regex = "1"
+
+[dev-dependencies]
+anyhow = "1"

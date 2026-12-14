@@ -1,0 +1,7 @@
+Curru uses the MITRE ATT&CK(R) knowledge base (technique names, descriptions and relationships, and vectors computed from that text).
+ATT&CK(R) is a registered trademark of The MITRE Corporation. Use of ATT&CK is subject to its Terms of Use:
+https://attack.mitre.org/resources/legal-and-branding/terms-of-use/
+This project is not affiliated with, sponsored by or endorsed by MITRE.
+
+The model that embeds queries is a fine-tuned derivative of Qwen3-Embedding-4B (Qwen team, Alibaba Cloud), see docs/MODEL_CARD.md.
+Training and evaluation also used sentences from TRAM2 (CTID, MITRE Engenuity, Apache-2.0) and, for evaluation only, AnnoCTR (CC-BY-SA 4.0); see docs/DATASHEET.md.

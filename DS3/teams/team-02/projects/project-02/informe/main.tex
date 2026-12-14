@@ -1,0 +1,533 @@
+\documentclass[conference]{IEEEtran}
+
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[utf8]{inputenc}
+  \usepackage[T1]{fontenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{texgyretermes}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+  \setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,ItalicFont=*-italic,BoldItalicFont=*-bolditalic,Scale=MatchLowercase]
+\fi
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{cite}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.16}
+\usepackage{hyperref}
+
+\hypersetup{colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue}
+
+\lstdefinestyle{rs}{
+  basicstyle=\ttfamily\scriptsize, captionpos=b, aboveskip=4pt, keywordstyle=\color{blue!60!black}\bfseries,
+  commentstyle=\color{gray}\itshape, frame=single, breaklines=true,
+  showstringspaces=false, tabsize=2, numbers=left, numberstyle=\tiny, numbersep=4pt,
+  morekeywords={fn,let,mut,pub,struct,impl,while,if,else,for,in,return,self,Self,as,u32,i64,usize,bool}
+}
+\lstset{style=rs}
+
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\emergencystretch=3em
+\newcommand{\bigO}[1]{\ensuremath{\mathcal{O}(#1)}}
+\newcommand{\Th}[1]{\ensuremath{\Theta(#1)}}
+\newcommand{\ack}{\ensuremath{\alpha}}
+
+\title{Curru: Correlación de Hallazgos de Seguridad en Incidentes mediante Union-Find, Grafos de Conocimiento e Índices Dispersos}
+
+\author{
+\IEEEauthorblockN{
+Johan Adrian Torres Robles,
+Esteban Mora Lopez,
+Miguel Angel Rodriguez Bohorquez
+}
+\IEEEauthorblockA{
+\textit{Universidad Nacional de Colombia}\\
+\textit{Sede Bogotá}\\
+Bogotá D.C., Colombia\\
+\{jotorresro, emoral, mrodriguezbo\}@unal.edu.co
+}
+}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Un centro de operaciones de seguridad (SOC) recibe miles de alertas por hora y el analista no puede revisarlas una a una: necesita que las alertas que pertenecen al mismo ataque se agrupen en un \emph{incidente}, que ese incidente se ordene por riesgo y que cada técnica observada se relacione con el conocimiento público de MITRE ATT\&CK.
+Este documento presenta \emph{Curru}, un asistente de triaje escrito en Rust que resuelve ese problema con estructuras de datos del curso: un \emph{Union-Find} con compresión de caminos (path halving) y tope de duración para agrupar alertas; tablas hash y \emph{string interning} a enteros de 32 bits para convertir claves de texto en índices de arreglo; un grafo ponderado de ATT\&CK en listas de adyacencia, recorrido con Dijkstra (montículo binario) y BFS; un vector ordenado con búsqueda binaria para el autocompletado; y un índice disperso TF-IDF para comparar un incidente con casos cerrados.
+Es la evolución de dos entregas anteriores del mismo equipo (SPA en Java y AEGIS en Python).
+Se justifica cada estructura con análisis asintótico y con experimentos propios, reproducibles, en una sola máquina de 8 hilos.
+Con $10^6$ alertas sintéticas de baja cardinalidad, Curru las agrupa en 87\,423 incidentes en 0.87~s; con un generador propio en el que cada hallazgo trae un identificador de evento único tarda 3.6~s. En ambos casos la fase más cara no es el Union-Find ni el ordenamiento sino la normalización e internado de columnas (49\,\% y 80\,\%), cuyo costo depende de cuántos valores distintos hay, como predice el análisis.
+El Union-Find ingenuo hace $n(n-1)/2$ saltos en la entrada adversa y la versión con path halving se mantiene lineal en la práctica; el vector ordenado supera a un trie con tablas hash entre 3 y 6 veces en consulta; y un árbol AVL, que resulta ser la peor opción para obtener el top-$k$ una sola vez, no se justifica en este sistema.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Union-Find, path halving, grafos, Dijkstra, TF-IDF, tablas hash, ordenamiento, SOC, MITRE ATT\&CK
+\end{IEEEkeywords}
+
+%% ------------------------------------------------------------------
+\section{Introducción}
+\subsection{Contexto y problema}
+Los sistemas de detección (en nuestro caso Wazuh) generan un \emph{hallazgo} por cada regla que se dispara: un inicio de sesión fallido, un proceso sospechoso, un cambio de archivo. Un solo ataque produce decenas o miles de hallazgos distintos, y un SOC con varios equipos produce millones al mes. El analista que los lee uno por uno se satura y deja pasar ataques reales (fatiga de alertas).
+El problema que abordamos es: \emph{dado un flujo de hallazgos con marca de tiempo, dirección IP, cuenta de usuario, agente y técnica ATT\&CK, agruparlos en incidentes, calcular un riesgo explicable, ordenarlos y relacionar cada técnica con acciones de mitigación}.
+
+\subsection{Relevancia y dificultades}
+El agrupamiento es un problema de \emph{componentes conexas} sobre un grafo que se construye mientras llegan los datos, y el tamaño ($10^5$ a $10^7$ hallazgos) hace que una solución cuadrática sea inviable. Además hay dificultades propias del dominio: direcciones IP compartidas (un NAT une ataques que no tienen relación), cuentas genéricas (\texttt{root}, \texttt{admin}), eventos duplicados que llegan por dos canales, y un incidente que crece sin límite si se une todo lo que comparte una clave.
+
+\subsection{Propuesta y contribución}
+Proponemos Curru, un asistente de código abierto escrito en Rust (licencia AGPL-3.0). Su núcleo de correlación usa un Union-Find con tope de duración por incidente, y todo el sistema está construido con estructuras de datos elegidas y medidas. Las contribuciones de este documento son: (i)~una descripción de la solución final y de cómo evolucionó desde SPA y AEGIS; (ii)~un análisis de complejidad justificado, operación por operación; (iii)~una batería de experimentos propios que compara la estructura usada con alternativas razonables (Union-Find ingenuo, trie, montículo, \texttt{select\_nth}, árbol AVL), con datos, código y comandos para reproducirlos; y (iv)~una discusión honesta de dónde la práctica coincide con la teoría y dónde no.
+
+%% ------------------------------------------------------------------
+\section{Objetivos y alcance final}
+\subsection{Objetivos}
+\begin{enumerate}
+\item Agrupar hallazgos de seguridad en incidentes de forma determinista y en tiempo casi lineal.
+\item Asignar a cada incidente un riesgo \emph{explicable} (qué factores sumaron) y ordenarlos de mayor a menor riesgo.
+\item Relacionar las técnicas observadas con el grafo de conocimiento de MITRE ATT\&CK (grupos, software, mitigaciones) y calcular la ruta más barata hasta una mitigación.
+\item Ofrecer búsqueda por prefijo (autocompletado) y comparación con incidentes cerrados antes.
+\item Justificar cada estructura de datos con análisis teórico y evidencia experimental.
+\end{enumerate}
+
+\subsection{Funcionalidades implementadas}
+Correlación paralela; riesgo con desglose; detección de secuencia de fuerza bruta (fallos seguidos de un éxito); grafo ATT\&CK local (alrededor de 1\,800 nodos) con Dijkstra y BFS; autocompletado; memoria de casos cerrados con TF-IDF; redacción reversible de datos sensibles antes de enviar texto a un modelo de lenguaje opcional; consola web, API HTTP y almacenamiento en SQLite; lectura de Wazuh 5.x.
+
+\subsection{Restricciones, limitaciones y fuera de alcance}
+Los experimentos de escala usan datos \emph{sintéticos} (generados con semilla fija) porque no se dispone de millones de alertas reales; sólo hay 848 reales. Todo se midió en \emph{una} máquina (AMD Ryzen 5 2400G, 8 hilos, 29~GB de RAM). No se evalúa la calidad del modelo de embeddings (su evaluación está en la documentación del repositorio y no es un tema de estructuras de datos). Neo4j y Qdrant son clientes \emph{opcionales}: se explica su estructura interna pero no se compararon en rendimiento.
+
+%% ------------------------------------------------------------------
+\section{Trabajo relacionado}
+\textbf{Correlación de alertas.} La agregación y correlación de alertas es un problema clásico de gestión de eventos (SIEM). Los productos comerciales y de código abierto (Wazuh, Elastic Security) agrupan por reglas y ventanas; nuestra aportación es modelar la agrupación explícitamente como componentes conexas y analizarla con las herramientas del curso.
+
+\textbf{Union-Find.} Galler y Fischer introdujeron la estructura de conjuntos disjuntos \cite{galler}; Tarjan demostró que con compresión de caminos y unión por rango el costo amortizado por operación es \Th{\ack(n)}, con $\ack$ la inversa de Ackermann \cite{tarjan75}. Tarjan y van Leeuwen estudiaron las variantes de una sola pasada, entre ellas \emph{path halving}, y mostraron que incluso sin unión por rango se obtiene un costo amortizado logarítmico \cite{tarjanleeuwen}. Curru usa path halving.
+
+\textbf{Grafos de conocimiento y caminos mínimos.} Dijkstra \cite{dijkstra} resuelve caminos mínimos con pesos no negativos; con montículo binario cuesta $\bigO{(V+E)\log V}$ \cite{cormen}. ATT\&CK \cite{attack} es la base de conocimiento de tácticas y técnicas adversarias; su formato público es STIX. Neo4j almacena grafos con adyacencia sin índice (\emph{index-free adjacency}) \cite{robinson}.
+
+\textbf{Recuperación de información.} TF-IDF \cite{salton} pondera términos por su frecuencia y rareza, y se usa para comparar documentos por coseno. Para vectores densos, Qdrant usa un índice HNSW \cite{hnsw}.
+
+\textbf{Estructuras de búsqueda por prefijo.} El trie es la estructura clásica para prefijos \cite{cormen}; el arreglo ordenado con búsqueda binaria es la alternativa compacta. Las evaluamos en el Experimento~E4.
+
+\textbf{Diferencia de este trabajo.} No proponemos una estructura nueva. La contribución es la \emph{integración medida}: para cada estructura de Curru se compara con la alternativa natural y se dice cuándo la teoría y la práctica no coinciden.
+
+%% ------------------------------------------------------------------
+\section{Metodología y diseño de la solución}
+\subsection{Evolución del proyecto}
+El proyecto se desarrolló en tres etapas. \textbf{Entrega~1 (SPA, Java):} un sistema de priorización con colas enlazadas, montículo, árbol AVL como índice, pila, Heap-Sort, árbol de decisión y grafo de sedes con BFS y Dijkstra. \textbf{Entrega~2 (AEGIS, Python):} el mismo problema aplicado a seguridad, con 13 estructuras escritas a mano (AVL, trie, montículo, tabla hash, LRU, grafo) y correlación de alertas. \textbf{Entrega~3 (Curru, Rust):} reescritura de AEGIS para que escale a $10^6$ hallazgos en menos de un segundo y se pueda desplegar. Al reescribir se tomaron decisiones medibles: el trie propio se reemplazó por un vector ordenado, las tablas hash propias por \texttt{HashMap}, y se añadió el internado de claves y el paralelismo con \texttt{rayon}. El profesor aceptó el uso de bibliotecas siempre que se implementen y expliquen las estructuras relevantes; en Curru implementamos \emph{a mano} el Union-Find con tope de duración, el internado de columnas, el grafo con Dijkstra y BFS, el índice TF-IDF y el autocompletado, y usamos de la biblioteca estándar \texttt{HashMap}, \texttt{HashSet}, \texttt{BinaryHeap} y \texttt{VecDeque}.
+
+\subsection{Arquitectura}
+Curru se organiza en dos paquetes (\emph{crates}): \texttt{curru-core}, el motor de correlación y el redactor, sin entrada/salida; y \texttt{curru}, que contiene el catálogo ATT\&CK, el análisis de incidentes, la memoria de casos, los clientes (Wazuh, Qdrant, Neo4j, LLM), el almacenamiento SQLite y el servidor HTTP. El flujo de datos es: Wazuh $\rightarrow$ hallazgos (SQLite) $\rightarrow$ \texttt{correlate()} $\rightarrow$ incidentes ordenados por riesgo $\rightarrow$ análisis (grafo ATT\&CK, memoria de casos) $\rightarrow$ consola web.
+
+\subsection{Algoritmo de correlación}
+El algoritmo (Algoritmo~\ref{alg:corr}) transforma $n$ hallazgos en incidentes. Los pasos 1--3 convierten texto en enteros; el paso~4 ordena por tiempo; el paso~5 busca para cada clave (IP, cuenta) el hallazgo anterior más reciente dentro de una ventana de tiempo y propone un enlace; el paso~6 aplica los enlaces en el Union-Find, rechazando uno si el incidente resultante duraría más que un tope; y los pasos 7--8 construyen cada incidente y los ordenan por riesgo.
+
+\begin{figure}[t]
+\centering
+\begin{minipage}{0.97\columnwidth}\small
+\textbf{Algoritmo 1.} \textsc{Correlate}$(A, \text{ventana}, \text{tope})$
+\begin{enumerate}\itemsep0pt
+\item \emph{Parsear} marcas de tiempo (paralelo).
+\item \emph{Internar} cada columna (ip, usuario, agente, técnica, regla, evento): texto $\rightarrow$ id \texttt{u32}.
+\item Construir filas compactas (\texttt{Row}).
+\item \emph{Ordenar} filas por tiempo (desempate por id).
+\item Para cada clave: \texttt{last[k]} $\leftarrow$ última fila vista; si $t_i - t_j \le$ ventana, emitir par $(j,i)$.
+\item Ordenar pares ``el más viejo primero''; para cada par, \textsc{UnionCapped}$(j,i)$: unir sólo si $t_{hi}-t_{lo} \le$ tope.
+\item Agrupar por raíz; construir incidentes (en paralelo).
+\item Ordenar incidentes por riesgo descendente.
+\end{enumerate}
+\end{minipage}
+\caption{Pseudocódigo de la correlación (resumen de \texttt{correlate.rs}).}
+\label{alg:corr}
+\end{figure}
+
+El Union-Find mantiene, además del padre, la fila más antigua (\texttt{lo}) y la más reciente (\texttt{hi}) de cada componente, de modo que verificar el tope de duración antes de unir cuesta $\bigO{1}$ extra:
+
+\begin{lstlisting}[caption={Union-Find de \texttt{correlate.rs} (resumido).},label={lst:dsu}]
+fn find(&mut self, mut x: u32) -> u32 {
+  while self.parent[x as usize] != x {
+    let p = self.parent[x as usize];
+    self.parent[x as usize] = self.parent[p as usize]; // path halving
+    x = self.parent[x as usize];
+  }
+  x
+}
+fn union_capped(&mut self, a: u32, b: u32, rows: &[Row], cap: i64) -> bool {
+  let (ra, rb) = (self.find(a), self.find(b));
+  if ra == rb { return true; }
+  let lo = self.lo[ra as usize].min(self.lo[rb as usize]);
+  let hi = self.hi[ra as usize].max(self.hi[rb as usize]);
+  if rows[hi as usize].t - rows[lo as usize].t > cap { return false; }
+  self.parent[rb as usize] = ra; self.lo[ra as usize] = lo; self.hi[ra as usize] = hi;
+  true
+}
+\end{lstlisting}
+
+%% ------------------------------------------------------------------
+\section{Estructuras de datos y algoritmos}\label{sec:ds}
+Para cada estructura se indica qué resuelve, qué operaciones soporta, por qué se eligió y qué alternativa se consideró.
+
+\subsection{Union-Find con path halving y tope de duración}
+\textbf{Resuelve:} agrupar hallazgos en incidentes (componentes conexas) a medida que se descubren enlaces. \textbf{Representa:} un bosque de árboles en un arreglo \texttt{parent: Vec<u32>} (más \texttt{lo} y \texttt{hi}). \textbf{Operaciones:} \texttt{find} y \texttt{union\_capped}. \textbf{Por qué:} el número de uniones es $\bigO{n}$ y no se necesita eliminar ni separar; un recorrido por grafo requeriría construir listas de adyacencia explícitas. \textbf{Alternativas:} DFS/BFS sobre un grafo explícito ($\Th{n+m}$ memoria extra), o Union-Find ingenuo (sin compresión), que mostramos degenera a $\Th{n^2}$ (E2). \textbf{Observación:} Curru \emph{no} usa unión por rango; su elección es path halving solo (verificado en el Listado~\ref{lst:dsu}).
+
+\subsection{Internado de cadenas (string interning) y tablas hash}
+\textbf{Resuelve:} comparar y agrupar por clave (IP, cuenta) sin comparar texto repetidamente. Cada columna se recorre una vez para obtener sus valores distintos (\texttt{HashSet} por hilo, fusionados), se ordenan (determinismo) y se asigna un id \texttt{u32}. Así la tabla \texttt{last} del paso~5 es un \texttt{Vec<u32>} indexado por id, no un \texttt{HashMap<String,\_>}. \textbf{Alternativa:} usar la cadena como clave en cada pasada (medida en E3).
+
+\subsection{Ordenamiento paralelo}
+Se ordena dos veces: filas por tiempo (\texttt{par\_sort\_by}, $n$ elementos) y pares de enlaces; y al final los incidentes por riesgo. \texttt{rayon} implementa un ordenamiento mezcla-rápido paralelo \cite{rayon}; el costo secuencial equivalente es \Th{n\log n}.
+
+\subsection{Grafo de ATT\&CK: listas de adyacencia, Dijkstra y BFS}
+\textbf{Representa:} nodos (técnicas, grupos, software, mitigaciones) y aristas dirigidas con costo en décimas: \texttt{USES}=10, \texttt{MITIGATED\_BY}=5, \texttt{SUBTECHNIQUE\_OF}=2. \textbf{Estructura:} \texttt{HashMap<String,Vec<Edge>{}>} (lista de adyacencia, apropiada porque el grafo es disperso: $E \ll V^2$). \textbf{Operaciones:} Dijkstra con \texttt{BinaryHeap<Reverse<(costo,nodo)>{}>} desde una técnica hasta la mitigación más barata; BFS con \texttt{VecDeque} de profundidad 2 para medir el alcance. \textbf{Alternativa:} matriz de adyacencia ($\Th{V^2}$ memoria, para $V\approx 1.8\times10^3$ serían $3.2\times10^6$ celdas casi vacías) o Floyd--Warshall (\Th{V^3}).
+
+\subsection{Vector ordenado y búsqueda binaria para autocompletado}
+\textbf{Representa:} una lista de \texttt{(clave normalizada, texto, id, nombre, tipo)} ordenada por clave. \textbf{Operación:} \texttt{partition\_point} para hallar el primer elemento $\ge$ prefijo y avanzar mientras \texttt{starts\_with}. \textbf{Alternativa:} un trie, que fue la implementación original en AEGIS y se reemplazó; el Experimento~E4 mide por qué.
+
+\subsection{Índice disperso TF-IDF}
+\textbf{Resuelve:} encontrar los casos cerrados más parecidos a un incidente. Cada caso es un vector disperso \texttt{Vec<(u32,f64)>} (término, peso$\times$idf), con norma precalculada. La consulta calcula el coseno contra cada fila en paralelo y ordena los resultados. \textbf{Alternativa:} recalcular frecuencias de documento en cada consulta (la versión original, medida en E5).
+
+\subsection{Otras estructuras}
+Mapa de fallos de autenticación \texttt{Mutex<HashMap<IpAddr,(Instant,u32)>{}>} con limpieza perezosa cuando supera 10\,000 entradas; \texttt{OnceLock} para constantes; SQLite (almacén de hallazgos y casos) cuyo índice interno es un árbol B \cite{comer}. Qdrant y Neo4j son opcionales: Qdrant organiza los vectores en un grafo HNSW \cite{hnsw} que da búsqueda aproximada de vecinos cercanos en tiempo sublineal; Neo4j guarda nodos y relaciones como registros de tamaño fijo con punteros directos (adyacencia sin índice) \cite{robinson}, de modo que recorrer una relación cuesta $\bigO{1}$ independientemente del tamaño total del grafo. Se citan para explicar su estructura interna; no se midieron.
+
+%% ------------------------------------------------------------------
+\section{Análisis de complejidad}
+Notación: $n$ = hallazgos; $d$ = valores distintos de una columna; $m$ = enlaces propuestos ($m\le 2n$); $c$ = incidentes; $V,E$ = nodos y aristas del grafo; $L$ = longitud máxima de una clave; $k$ = tamaño del resultado; $F$ = total de rasgos de los casos cerrados; $N$ = casos cerrados; $p$ = hilos.
+
+\begin{table*}[t]
+\centering
+\caption{Complejidad de las operaciones relevantes de Curru.}
+\label{tab:cx}
+\small
+\begin{tabular}{@{}L{3.5cm}L{3.5cm}L{3.3cm}L{1.9cm}L{4.4cm}@{}}
+\toprule
+Operación & Estructura & Tiempo & Espacio & Caso \\
+\midrule
+\texttt{find} (path halving) & Union-Find & \bigO{\log n} amortizado, peor caso & \Th{n} & Tarjan--van Leeuwen \cite{tarjanleeuwen}: $\bigO{\log_{1+m/n} n}$ por operación sin rango \\
+$m$ uniones con tope & Union-Find (\texttt{lo},\texttt{hi}) & \bigO{m\log n}, casi lineal & \Th{n} & el chequeo del tope es \bigO{1} \\
+Internar una columna & \texttt{HashSet}, orden, \texttt{HashMap} & \bigO{n + d\log d} esperado & \Th{d} & peor caso hash \bigO{n^2}; en la práctica no se observa \\
+Pasada de enlace por clave & \texttt{Vec<u32>} \texttt{last} & \Th{n} & \Th{d} & una lectura/escritura de arreglo por fila \\
+Ordenar filas por tiempo & \texttt{par\_sort\_by} & \Th{n\log n} sec.; $\Th{(n\log n)/p}$ ideal & \Th{n} & mezcla-rápido paralelo \\
+Detección de fuerza bruta & \texttt{HashMap} de \texttt{Vec} & \bigO{k\log k} por incidente & \Th{k} & \texttt{partition\_point} en cada éxito \\
+Ordenar incidentes por riesgo & \texttt{par\_sort\_by} & \Th{c\log c} & \Th{c} & $c\le n$ \\
+Dijkstra (ruta a mitigación) & lista de adyacencia + \texttt{BinaryHeap} & \bigO{(V+E)\log V} & \Th{V+E} & borrado perezoso: el montículo guarda $\le E$ entradas \\
+BFS a 2 saltos & lista de adyacencia + \texttt{VecDeque} & \bigO{V+E} (cota); real = alcance & \Th{V} & medido: alcance medio 298 nodos \\
+Autocompletado & vector ordenado & \bigO{L\log N_k + k}, $N_k$=claves & \Th{N_k} & \texttt{partition\_point} + recorrido contiguo \\
+Construir índice TF-IDF & filas dispersas & \Th{F} esperado & \Th{F} & hash por rasgo \\
+Consulta TF-IDF & filas dispersas + sort & \bigO{F/p + N\log N} & \Th{N} & el \texttt{sort} de $N$ puntajes domina \\
+Mapa de fallos (auth) & \texttt{HashMap} por IP & \bigO{1} esperado; limpieza \bigO{h} amortizada & \Th{h} & $h$ = IPs con fallos; limpia si $>10^4$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Justificación}
+\textbf{Union-Find.} Con $m$ uniones y path halving sin unión por rango, Tarjan y van Leeuwen \cite{tarjanleeuwen} acotan el costo total por $\bigO{n + m\log_{1+m/n} n}$. Como aquí $m\le 2n$, $\log_{1+m/n}n=\Th{\log n}$; la cota no es lineal pero tampoco cuadrática. Con unión por rango el costo amortizado bajaría a $\bigO{\ack(n)}$, constante en la práctica; Curru no la implementa y el Experimento~E2 mide si importa.
+
+\textbf{Internado.} Cada elemento se inserta en un \texttt{HashSet} ($\bigO{1}$ esperado, suponiendo hash uniforme); los $d$ valores distintos se ordenan ($d\log d$) para que los ids sean deterministas; luego cada fila se traduce con una consulta a una tabla de tamaño $d$. El total es $\bigO{n+d\log d}$ esperado. En el \emph{peor caso} de colisiones el hash degrada a $\bigO{n^2}$, pero \texttt{HashMap} de Rust usa SipHash, resistente a ese ataque.
+
+\textbf{Correlación completa.} Las fases son: parseo $\Th{n}$, internado $\bigO{n+d\log d}$, ordenamiento $\Th{n\log n}$, enlace $\Th{n}$, uniones $\bigO{m\log n}$, componentes $\bigO{n\log n}$ ($n$ búsquedas), construcción de incidentes $\Th{n}$ más el ordenamiento interno de cada incidente, y ordenamiento por riesgo $\Th{c\log c}$. El término dominante \emph{asintótico} es $\Th{n\log n}$ y el espacio es $\Th{n}$. Dijimos \emph{asintótico}: el Experimento~E1 muestra que los términos lineales de baja constante pesan más en el tiempo real.
+
+\textbf{Consulta TF-IDF.} El código calcula el coseno contra las $N$ filas y luego ordena \emph{todos} los puntajes aunque sólo se pidan $k=3$. Es $\bigO{N\log N}$ cuando $\bigO{N + k\log N}$ bastaría con un montículo de tamaño $k$, o $\bigO{N}$ esperado con selección rápida \cite{hoare}. Es una mejora posible que evaluamos en E6.
+
+%% ------------------------------------------------------------------
+\section{Implementación}
+\textbf{Organización.} Dos \emph{crates}: \texttt{curru-core} (1 archivo de 387 líneas para la correlación, más modelos y redactor) y \texttt{curru} (19 archivos fuente: \texttt{attack.rs} 206 líneas, \texttt{memory.rs} 143, \texttt{analysis.rs} 196, \texttt{server.rs} 535, etc.). \textbf{Bibliotecas:} \texttt{rayon} (paralelismo de datos), \texttt{serde}/\texttt{serde\_json}, \texttt{rusqlite} (SQLite embebido), \texttt{axum}/\texttt{tokio} (servidor), \texttt{regex}, \texttt{unicode-normalization}, \texttt{argon2}/\texttt{hmac}/\texttt{sha2} (autenticación y firma de webhooks). Las estructuras de la sección~\ref{sec:ds} están escritas en el repositorio, no importadas.
+
+\textbf{Decisiones de diseño.} (i) Identificadores \texttt{u32} para filas y claves: la mitad de memoria que \texttt{usize} y mejor localidad. (ii) Determinismo: se desempata por id y se ordenan los valores distintos, de modo que la misma entrada produce los mismos incidentes y los mismos identificadores. (iii) Paralelismo sólo donde escala: parseo, internado, ordenamiento, construcción de incidentes; las dos pasadas de enlace se ejecutan en dos hilos con \texttt{rayon::join}. (iv) Entradas inválidas: una marca de tiempo no interpretable no tumba el sistema; la fila queda con \texttt{valid=false} y no participa en enlaces.
+
+\textbf{Entradas y errores.} Las IP se normalizan (IPv4/IPv6, mayúsculas, formas mapeadas); direcciones privadas, compartidas o NAT configuradas no unen incidentes; los usuarios genéricos tampoco; un fallo de autenticación no enlaza por cuenta (la cuenta es la víctima, no el atacante). \textbf{Reproducibilidad:} Rust estable (\texttt{rustc 1.100}), \texttt{cargo build --release}; las dependencias se fijan en \texttt{Cargo.lock}.
+
+%% ------------------------------------------------------------------
+\section{Pruebas y metodología de evaluación}
+\subsection{Pruebas de corrección}
+El repositorio contiene pruebas unitarias dentro de los módulos, pruebas de integración (\texttt{tests/}) y pruebas \emph{golden}: la salida de \texttt{correlate()} sobre un conjunto fijo debe coincidir exactamente con la salida de referencia de la implementación anterior (Python). Incluyen casos límite (listas vacías, marcas de tiempo inválidas, IP privadas, usuarios genéricos, eventos duplicados), pruebas de inyección en el texto del analista y auditorías de seguridad de la API. Se ejecutan con \texttt{cargo test --workspace --release}; en la versión entregada pasan las 49 pruebas (30 en el paquete \texttt{curru} y 19 en \texttt{curru-core}) con 0 fallos.
+
+\subsection{Metodología de los experimentos}
+\textbf{Plataforma:} AMD Ryzen 5 2400G, 8 hilos, 29~GB de RAM, Linux 7.3, \texttt{rustc} 1.100, perfil \texttt{release} con \texttt{lto=fat}, \texttt{codegen-units=1}. \textbf{Procedimiento:} cada medición se realiza tras un calentamiento y se reporta la \emph{mediana} de 7 repeticiones (E1 usa el mejor de 5). \textbf{Datos:} $20\,000$, $200\,000$ y $10^6$ alertas sintéticas con semilla fija, y 848 alertas reales; los generadores de los demás experimentos usan un congruencial lineal con semilla fija. \textbf{Réplicas aisladas:} el Union-Find, el trie, el AVL y el internado se midieron en un programa aparte (\texttt{paper\_bench.rs}) que \emph{replica} el algoritmo para poder compararlo con variantes; \texttt{Catalog}, \texttt{memory::Index} y \texttt{correlate()} se midieron con el código real. \textbf{Comandos:} ver el README.
+
+\begin{table}[t]
+\centering
+\caption{Experimentos realizados.}
+\label{tab:exps}
+\small
+\begin{tabular}{@{}lL{3.9cm}L{3.0cm}@{}}
+\toprule
+Id & Qué compara & Código medido \\
+\midrule
+E1 & \texttt{correlate()} vs.\ $n$; fases; datos propios (E1b) & real (\texttt{bench}, \texttt{CURRU\_PROFILE}) \\
+E2 & Union-Find: halving, halving+rango, ingenuo & réplica \\
+E3 & Internado a \texttt{u32} vs.\ texto & réplica \\
+E4 & Autocompletado: vector vs.\ trie & réplica de ambos \\
+E5 & Índice TF-IDF vs.\ búsqueda lineal & real (\texttt{mem\_bench}) \\
+E6 & Top-$k$ por riesgo: sort, heap, select, AVL & réplica \\
+E7 & Grafo ATT\&CK: carga, Dijkstra, BFS & real (\texttt{Catalog}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+%% ------------------------------------------------------------------
+\section{Resultados}
+\subsection{E1: correlación completa}
+La Tabla~\ref{tab:e1} y la Figura~\ref{fig:e1} muestran el tiempo de \texttt{correlate()}. Al multiplicar $n$ por 10 (de $2\times10^4$ a $2\times10^5$) el tiempo se multiplicó por 12.8; la teoría $n\log n$ predice 12.3. De $2\times10^5$ a $10^6$ ($\times5$) se multiplicó por 6.6 y la teoría predice 5.6.
+
+\begin{table}[t]
+\centering
+\caption{E1. Tiempo de \texttt{correlate()} (mejor de 5, incluye parseo de tiempos). Fila de 848: datos reales.}
+\label{tab:e1}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ alertas & Incidentes & Tiempo (ms) & $t/n$ ($\mu$s) \\
+\midrule
+848 & 143 & 0.8 & 0.94 \\
+20\,000 & 1\,735 & 10.3 & 0.52 \\
+200\,000 & 17\,438 & 131.6 & 0.66 \\
+1\,000\,000 & 87\,423 & 870.0 & 0.87 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\columnwidth,height=5.2cm,xmode=log,ymode=log,xlabel={$n$ (alertas)},ylabel={Tiempo (ms)},grid=both,legend pos=north west,legend style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[mark=*,thick,blue] coordinates {(20000,10.3)(200000,131.6)(1000000,870)};
+\addplot[dashed,red,domain=20000:1000000] {10.3*(x*ln(x))/(20000*ln(20000))};
+\legend{medido,$c\,n\log n$ (ajustada en $n=2\!\times\!10^4$)}
+\end{axis}
+\end{tikzpicture}
+\caption{E1. \texttt{correlate()} frente a $n$, escala log--log, con la curva teórica $n\log n$ ajustada a la primera medición.}
+\label{fig:e1}
+\end{figure}
+
+\paragraph{Fases.} La Tabla~\ref{tab:fases} descompone el tiempo con el perfilador del código real (\texttt{CURRU\_PROFILE=1}). La fase más cara con $10^6$ alertas es el internado de columnas (406.6~ms, 48.6\,\%); el ordenamiento por tiempo es el 11.2\,\%, el enlace con Union-Find 12.6\,\% y el ordenamiento final por riesgo sólo 2.4\,\%.
+
+\begin{table}[t]
+\centering
+\caption{E1b. Fases de \texttt{correlate()} (ms; una corrida representativa).}
+\label{tab:fases}
+\small
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Fase & $2\!\times\!10^4$ & $2\!\times\!10^5$ & $10^6$ \\
+\midrule
+parseo de tiempos & 0.6 & 4.4 & 22.7 \\
+internado de columnas & 4.4 & 58.6 & 406.6 \\
+construir filas & 0.7 & 6.1 & 31.5 \\
+ordenar por tiempo & 0.5 & 11.2 & 93.8 \\
+enlace (pasadas + pares + uniones) & 1.0 & 10.2 & 105.3 \\
+componentes & 0.5 & 6.1 & 37.2 \\
+construir incidentes & 1.8 & 26.5 & 119.2 \\
+ordenar por riesgo & 0.3 & 2.8 & 19.7 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E1b: datos generados por el repositorio}
+Los archivos sintéticos de E1 provienen de herramientas anteriores de AEGIS que no están en el repositorio. Para que cualquiera pueda repetir la medición escribimos \texttt{gen\_alerts.rs}, un generador determinista (semilla 42): tres días de tráfico, un pool de $n/5$ direcciones IP, $n/20$ usuarios, 40\,\% de fallos de autenticación y 10\,\% de éxitos. La Tabla~\ref{tab:e1b} muestra que los resultados \emph{cambian de magnitud}: con un \texttt{evento\_id} único por hallazgo (lo habitual en Wazuh, donde cada evento tiene su identificador) $10^6$ alertas tardan 3.6~s, 4 veces más que en E1. Con 1\,000 identificadores de evento distintos tarda 1.5~s. La causa es el internado: tiene que ordenar los $d$ valores distintos de cada columna ($d\log d$); con un evento único por fila, $d=n$ en esa columna y esa fase pasa a ser el 80\,\% del tiempo (2\,876 de 3\,607~ms).
+
+\begin{table}[t]
+\centering
+\caption{E1b. \texttt{correlate()} sobre datos generados por \texttt{gen\_alerts} (mejor de 5, ms).}
+\label{tab:e1b}
+\small
+\begin{tabular}{@{}rlrrr@{}}
+\toprule
+$n$ & \texttt{evento\_id} & Incidentes & Total & Internado \\
+\midrule
+20\,000 & único & 904 & 30.4 & 22.3 \\
+200\,000 & único & 8\,595 & 490.1 & 388.5 \\
+1\,000\,000 & único & 42\,772 & 3\,607 & 2\,876 \\
+1\,000\,000 & 1\,000 distintos & 42\,468 & 1\,513 & 841 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E2: Union-Find}
+La Tabla~\ref{tab:e2} compara tres variantes con $m=1.5n$ uniones aleatorias. La variante \emph{ingenua} (sin compresión ni rango) crece $\approx n^{2.3}$: pasa de 25.3~ms con $10^4$ a 4\,662~ms con $10^5$ (184 veces). Con compresión el tiempo es casi lineal. En la entrada adversa (uniones $(0,i)$) el ingenuo hace exactamente $n(n-1)/2$ saltos (Tabla~\ref{tab:chain}, Figura~\ref{fig:e2}), mientras que path halving se mantiene lineal.
+
+\begin{table}[t]
+\centering
+\caption{E2. Union-Find, $m=1.5n$ uniones aleatorias (ms, mediana de 7).}
+\label{tab:e2}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & halving + rango & halving (Curru) & ingenuo \\
+\midrule
+10\,000 & 0.14 & 0.26 & 25.3 \\
+100\,000 & 3.20 & 4.40 & 4\,661.7 \\
+1\,000\,000 & 154.1 & 141.2 & --- \\
+4\,000\,000 & 838.6 & 1\,481.6 & --- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{E2b. Entrada adversa: uniones $(0,i)$, $i=1\ldots n{-}1$.}
+\label{tab:chain}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+$n$ & halving+rango (ms) & ingenuo (ms) & saltos ingenuo \\
+\midrule
+2\,000 & 0.010 & 2.8 & 1\,997\,001 \\
+4\,000 & 0.020 & 12.3 & 7\,994\,001 \\
+8\,000 & 0.039 & 44.8 & 31\,988\,001 \\
+16\,000 & 0.078 & 179.8 & 127\,976\,001 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\columnwidth,height=5cm,xmode=log,ymode=log,xlabel={$n$},ylabel={Tiempo (ms)},grid=both,legend pos=north west,legend style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[mark=square*,thick,red] coordinates {(2000,2.8)(4000,12.3)(8000,44.8)(16000,179.8)};
+\addplot[mark=*,thick,blue] coordinates {(2000,0.010)(4000,0.020)(8000,0.039)(16000,0.078)};
+\legend{ingenuo (cuadrático),halving + rango}
+\end{axis}
+\end{tikzpicture}
+\caption{E2b. Entrada adversa. Cada duplicación de $n$ cuadruplica el tiempo del ingenuo y duplica el de la variante con compresión.}
+\label{fig:e2}
+\end{figure}
+
+\subsection{E3: internado frente a texto}
+La Tabla~\ref{tab:e3} mide la pasada de enlace por clave en un solo hilo. Aun contando la construcción del internado, la versión con enteros es 1.6--1.9 veces más rápida que usar \texttt{HashMap<\&str,\_>}; la pasada en sí es 28--36 veces más rápida. Ambas producen exactamente los mismos pares.
+
+\begin{table}[t]
+\centering
+\caption{E3. Pasada de enlace (ms, 1 hilo): a) \texttt{HashMap<\&str>}; b) internado + \texttt{Vec<u32>}; c) sólo la pasada de b.}
+\label{tab:e3}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Alertas & Claves & a) texto & b) internado & c) pasada \\
+\midrule
+100\,000 & 10\,000 & 7.93 & 4.64 & 0.28 \\
+1\,000\,000 & 100\,000 & 252.28 & 154.33 & 6.96 \\
+1\,000\,000 & 1\,000 & 68.54 & 37.02 & 2.33 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E4: autocompletado}
+La Tabla~\ref{tab:e4} compara el vector ordenado de Curru con un trie con \texttt{HashMap} por nodo. El vector se construye entre 4 y 15 veces más rápido y consulta entre 3 y 6 veces más rápido; ambos devuelven los mismos resultados (verificado). Al pasar de $10^3$ a $10^6$ claves, la consulta del vector crece 24 veces, coherente con $\bigO{\log N}$.
+
+\begin{table}[t]
+\centering
+\caption{E4. Autocompletado, claves aleatorias de 6--19 letras.}
+\label{tab:e4}
+\small
+\begin{tabular}{@{}rrrrr@{}}
+\toprule
+Claves & build vec & build trie & cons. vec & cons. trie \\
+ & (ms) & (ms) & ($\mu$s) & ($\mu$s) \\
+\midrule
+1\,000 & 0.1 & 1.5 & 0.14 & 0.43 \\
+10\,000 & 1.5 & 20.0 & 0.25 & 1.09 \\
+100\,000 & 28.9 & 230.8 & 0.81 & 4.57 \\
+1\,000\,000 & 684.4 & 2\,686.2 & 3.40 & 14.34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E5: índice TF-IDF}
+La búsqueda lineal crece $\times10.7$ por cada $\times10$ en el número de casos ($\bigO{N}$). Con el índice, la consulta pasa de 426.2~ms a 3.79~ms con $10^5$ casos (112 veces menos) y la construcción, que se paga una vez, tarda 265~ms (Tabla~\ref{tab:e5}).
+
+\begin{table}[t]
+\centering
+\caption{E5. Búsqueda de casos similares (ms).}
+\label{tab:e5}
+\small
+\begin{tabular}{@{}rrrr@{}}
+\toprule
+Casos & Lineal & Con índice & Construir índice \\
+\midrule
+1\,000 & 4.0 & 0.16 & 2.8 \\
+10\,000 & 42.7 & 0.55 & 26.6 \\
+100\,000 & 426.2 & 3.79 & 265.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{E6: top-$k$ por riesgo}
+Curru ordena todos los incidentes por riesgo con \texttt{par\_sort\_by}. Se compara con alternativas para obtener los 20 de mayor riesgo (Tabla~\ref{tab:e6}, Figura~\ref{fig:e6}). \texttt{select\_nth\_unstable} (selección, \bigO{n} esperado) es 13 veces más rápido que \texttt{sort} con $10^6$ elementos y 3.8 veces más que \texttt{par\_sort}. Un árbol AVL propio construye en 1\,244~ms con $10^6$ elementos (14 veces más que \texttt{sort}), aunque responde el top-20 en 0.6~$\mu$s; su altura medida (24) respeta la cota $1.44\log_2 n=28.7$ y el top-20 coincide con el de \texttt{sort}. Con altas incrementales (1\,000 altas sobre $10^5$ incidentes) re-ordenar cada vez cuesta 187~ms, insertar con búsqueda binaria en un vector 16.6~ms y el AVL 41~ms (incluida su construcción).
+
+\begin{table}[t]
+\centering
+\caption{E6. Top-20 por riesgo entre $n$ incidentes (ms).}
+\label{tab:e6}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+$n$ & sort & par\_sort & heap & select & AVL \\
+\midrule
+1\,000 & 0.025 & 0.048 & 0.025 & 0.003 & 0.150 \\
+10\,000 & 0.349 & 0.325 & 0.256 & 0.029 & 2.061 \\
+100\,000 & 6.679 & 1.817 & 2.536 & 0.496 & 39.771 \\
+1\,000\,000 & 86.455 & 25.336 & 25.551 & 6.655 & 1\,244.0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.92\columnwidth,height=5.2cm,xmode=log,ymode=log,xlabel={$n$ (incidentes)},ylabel={Tiempo (ms)},grid=both,legend pos=north west,legend style={font=\scriptsize},tick label style={font=\scriptsize},label style={font=\small}]
+\addplot[mark=*,thick,blue] coordinates {(1000,0.025)(10000,0.349)(100000,6.679)(1000000,86.455)};
+\addplot[mark=square*,thick,teal] coordinates {(1000,0.048)(10000,0.325)(100000,1.817)(1000000,25.336)};
+\addplot[mark=triangle*,thick,orange] coordinates {(1000,0.003)(10000,0.029)(100000,0.496)(1000000,6.655)};
+\addplot[mark=diamond*,thick,red] coordinates {(1000,0.150)(10000,2.061)(100000,39.771)(1000000,1244.0)};
+\legend{sort,par\_sort,select\_nth,AVL (construir)}
+\end{axis}
+\end{tikzpicture}
+\caption{E6. Obtener el top-20 por riesgo.}
+\label{fig:e6}
+\end{figure}
+
+\subsection{E7: grafo ATT\&CK}
+Cargar y construir todo el catálogo desde el archivo STIX toma 624~ms (706 técnicas con nombre). Ejecutar la expansión (BFS a 2 saltos, y Dijkstra cuando la técnica no tiene mitigación directa) para las 706 técnicas toma 414~ms: 587~$\mu$s por consulta. Para 106 técnicas (15\,\%) fue necesario Dijkstra; el alcance medio a 2 saltos es de 298 nodos y el máximo de 1\,078. El autocompletado tarda $\approx7.4~\mu$s con prefijos cortos y 0.8~$\mu$s con un prefijo selectivo.
+
+%% ------------------------------------------------------------------
+\section{Discusión}
+\textbf{¿La práctica coincide con la teoría?} En lo esencial sí. $n\log n$ explica E1 entre $2\times10^4$ y $2\times10^5$ (12.8 frente a 12.3 esperado); el cuadrado del Union-Find ingenuo aparece exacto (E2b: $n(n-1)/2$ saltos); el vector ordenado crece como $\log n$ (E4); y la búsqueda lineal frente al índice se comporta como $\bigO{N}$ frente a casi constante (E5).
+
+\textbf{Dónde no coincide.} (i)~Entre $2\times10^5$ y $10^6$ el tiempo creció 6.6 veces cuando $n\log n$ predice 5.6: las tablas más grandes dejan de caber en caché. (ii)~Con entradas aleatorias de $10^6$ elementos path halving \emph{solo} (141~ms) igualó a halving más rango (154~ms); con $4\times10^6$ el rango sí ayudó (839 frente a 1\,482~ms). La unión por rango es una garantía de peor caso, que las entradas aleatorias rara vez ejercitan; la cota \bigO{\ack(n)} no se puede observar en una medición. (iii)~La fase más cara de la correlación es el internado (49\,\% en E1, 80\,\% en E1b), no el ordenamiento ni el Union-Find: un análisis que sólo contara comparaciones habría apuntado a la fase equivocada. Y su costo depende de la cardinalidad, no sólo de $n$: el mismo $n=10^6$ tarda 0.87~s, 1.5~s o 3.6~s según cuántos valores distintos haya (E1, E1b). Es el término $d\log d$ del análisis; la cifra de ``un millón en menos de un segundo'' es cierta sólo para datos de baja cardinalidad. (iv)~El trie, que la teoría presenta como \bigO{L} por consulta, perdió frente al vector ordenado: con $L\le19$ la constante y la localidad de caché dominan.
+
+\textbf{Decisiones de mayor impacto.} El internado a enteros (E3) cambia el costo de la pasada de enlace 28--36 veces; el índice TF-IDF (E5) lo cambia 112 veces; el Union-Find con compresión evita un comportamiento cuadrático en el peor caso (E2b). El paralelismo con \texttt{rayon} reduce el ordenamiento a 0.29 veces del secuencial con $10^6$ elementos (E6).
+
+\textbf{El AVL.} El curso (y nuestra primera entrega) usó un AVL como índice ordenado. En Curru el ranking por riesgo se calcula una vez por consulta y se descarta; ahí el AVL es la peor opción (E6), porque el costo de construirlo con $\Th{n\log n}$ rotaciones y asignaciones domina. Sólo compensaría si la lista se mantuviera viva con altas y bajas constantes, y aun así un vector con inserción binaria fue más rápido hasta $10^5$ elementos (E6, incremental). Preferimos reportarlo así a forzar un árbol sin necesidad técnica.
+
+\textbf{Limitaciones.} (i)~Datos sintéticos de escala (los de E1 proceden de herramientas previas no incluidas en el repositorio; E1b usa un generador propio incluido); sólo 848 alertas reales, de modo que no sabemos cuánta cardinalidad tendrá el tráfico de un SOC grande. (ii)~Una sola máquina y una sola medición por tamaño en E1 (sin intervalo de confianza); el resto usa la mediana de 7. (iii)~El AVL y el trie medidos son nuestras réplicas, no versiones optimizadas; la comparación es de orden de magnitud, no del mejor trie posible. (iv)~El catálogo ATT\&CK usa \texttt{HashMap<String,\_>} y clona cadenas en cada arista, sin el internado que sí usa la correlación: es una mejora pendiente cuya ganancia no medimos. (v)~El internado ordena los valores distintos aun cuando sólo necesitaría una tabla hash; ordenar $d$ valores para obtener ids deterministas es el costo dominante en E1b y admite una alternativa (ids por orden de aparición con desempate posterior) que no evaluamos. (vi)~El ordenamiento completo de los puntajes TF-IDF para devolver 3 resultados es $\bigO{N\log N}$ y podría ser $\bigO{N}$ (E6 sugiere un factor $\approx13$ en ese paso). (vii)~No se midió el consumo de memoria, sólo se razonó. (viii)~No comparamos Neo4j ni Qdrant en rendimiento.
+
+%% ------------------------------------------------------------------
+\section{Conclusiones}
+Curru agrupa $10^6$ hallazgos en entre 0.87~s y 3.6~s según la cardinalidad de los datos (87\,423 incidentes en el mejor caso medido) en una máquina de 8 hilos. La solución se apoya en estructuras del curso, cada una justificada con análisis y medida: Union-Find con path halving y tope de duración (evita el comportamiento cuadrático), internado a enteros (28--36 veces más rápida la pasada de enlace), grafo con Dijkstra y BFS (587~$\mu$s por consulta), vector ordenado para autocompletado (3--6 veces mejor que un trie) e índice disperso TF-IDF (112 veces menos tiempo con $10^5$ casos).
+
+\textbf{Aprendizajes.} Medir cambió dos de nuestras suposiciones: el cuello de botella de la correlación es el internado y no el Union-Find, y depende de cuántos valores distintos haya; y el árbol AVL, la estructura que más trabajamos en la primera entrega, no es la correcta para este problema.
+
+\textbf{Trabajo futuro.} Internar el grafo ATT\&CK; usar selección en lugar de ordenamiento completo en la consulta TF-IDF; añadir unión por rango y medirla con entradas del peor caso real; medir la memoria; y evaluar el sistema con alertas reales a mayor escala.
+
+\section*{Declaración de ayudas y reproducibilidad}
+Se utilizó Claude (Anthropic), un asistente de inteligencia artificial, como apoyo en la implementación del código, en el diseño y ejecución de los experimentos y en la redacción de este documento. El equipo revisó, ejecutó y comprende el código y las decisiones presentadas. Los experimentos se reproducen con \texttt{cargo run --release -p curru --example paper\_bench -- all data/enterprise-attack.json} y \texttt{-- chain}, y \texttt{gen\_alerts} para generar los datos de E1b (\texttt{cargo run --release -p curru-core --example gen\_alerts -- 1000000 42 salida.json}); \texttt{CURRU\_PROFILE=1 cargo run --release --example bench -- data/synthetic\_1000000.alerts.json}.
+
+\begin{thebibliography}{00}
+\bibitem{cormen} T. H. Cormen, C. E. Leiserson, R. L. Rivest y C. Stein, \textit{Introduction to Algorithms}, 4th ed. Cambridge, MA, USA: MIT Press, 2022.
+\bibitem{galler} B. A. Galler y M. J. Fischer, ``An improved equivalence algorithm,'' \textit{Communications of the ACM}, vol.~7, no.~5, pp.~301--303, 1964.
+\bibitem{tarjan75} R. E. Tarjan, ``Efficiency of a good but not linear set union algorithm,'' \textit{Journal of the ACM}, vol.~22, no.~2, pp.~215--225, 1975.
+\bibitem{tarjanleeuwen} R. E. Tarjan y J. van Leeuwen, ``Worst-case analysis of set union algorithms,'' \textit{Journal of the ACM}, vol.~31, no.~2, pp.~245--281, 1984.
+\bibitem{dijkstra} E. W. Dijkstra, ``A note on two problems in connexion with graphs,'' \textit{Numerische Mathematik}, vol.~1, pp.~269--271, 1959.
+\bibitem{hoare} C. A. R. Hoare, ``Algorithm 65: Find,'' \textit{Communications of the ACM}, vol.~4, no.~7, pp.~321--322, 1961.
+\bibitem{salton} G. Salton y C. Buckley, ``Term-weighting approaches in automatic text retrieval,'' \textit{Information Processing \& Management}, vol.~24, no.~5, pp.~513--523, 1988.
+\bibitem{comer} D. Comer, ``The ubiquitous B-tree,'' \textit{ACM Computing Surveys}, vol.~11, no.~2, pp.~121--137, 1979.
+\bibitem{hnsw} Yu. A. Malkov y D. A. Yashunin, ``Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs,'' \textit{IEEE Trans. Pattern Analysis and Machine Intelligence}, vol.~42, no.~4, pp.~824--836, 2020.
+\bibitem{robinson} I. Robinson, J. Webber y E. Eifrem, \textit{Graph Databases}, 2nd ed. Sebastopol, CA, USA: O'Reilly Media, 2015.
+\bibitem{attack} B. E. Strom \textit{et al.}, ``MITRE ATT\&CK: Design and philosophy,'' MITRE Product MP180360R1, The MITRE Corporation, McLean, VA, USA, mar. 2020.
+\bibitem{rayon} N. Matsakis, J. Stone \textit{et al.}, \textit{Rayon: A data parallelism library for Rust}. [En línea]. Disponible: \url{https://github.com/rayon-rs/rayon}
+\end{thebibliography}
+\end{document}

@@ -1,0 +1,24 @@
+### generado n=20000
+  intern columns             22.3 ms
+  sort                        0.5 ms
+  link                        1.1 ms
+  groups: 904 | largest: [18671, 8, 6, 6, 6]
+20000 alerts -> 904 incidents | JSON load 31.500409ms | correlate (best of 5, includes timestamp parsing) 30.4 ms
+### generado n=200000
+  intern columns            388.5 ms
+  sort                       12.8 ms
+  link                       19.1 ms
+  groups: 8595 | largest: [187490, 9, 8, 8, 8]
+200000 alerts -> 8595 incidents | JSON load 314.824274ms | correlate (best of 5, includes timestamp parsing) 490.1 ms
+### generado n=1000000
+  intern columns           2993.6 ms
+  sort                      117.8 ms
+  link                      146.4 ms
+  groups: 42772 | largest: [937813, 10, 8, 8, 8]
+1000000 alerts -> 42772 incidents | JSON load 1.539955725s | correlate (best of 5, includes timestamp parsing) 3654.5 ms
+## g1000000
+  intern columns           2876.4 ms
+1000000 alerts -> 42772 incidents | JSON load 1.562162624s | correlate (best of 5, includes timestamp parsing) 3607.0 ms
+## g1000000_ev1000
+  intern columns            840.8 ms
+1000000 alerts -> 42468 incidents | JSON load 1.553805922s | correlate (best of 5, includes timestamp parsing) 1513.0 ms

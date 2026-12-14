@@ -1,0 +1,45 @@
+### n=20000
+  sort                        0.5 ms
+  link                        1.0 ms
+  groups: 1735 | largest: [9097, 7188, 1654, 18, 11]
+  components                  0.4 ms
+  build incidents             2.0 ms
+  order by risk               0.3 ms
+  timestamps                  0.6 ms
+  intern columns              4.4 ms
+  build rows                  0.7 ms
+  sort                        0.5 ms
+  link                        1.0 ms
+  groups: 1735 | largest: [9097, 7188, 1654, 18, 11]
+  components                  0.5 ms
+  build incidents             1.8 ms
+### n=200000
+  sort                       11.8 ms
+  link                       10.9 ms
+  groups: 17438 | largest: [90362, 61728, 28032, 14, 14]
+  components                  5.7 ms
+  build incidents            20.8 ms
+  order by risk               2.8 ms
+  timestamps                  4.4 ms
+  intern columns             58.6 ms
+  build rows                  6.1 ms
+  sort                       11.2 ms
+  link                       10.2 ms
+  groups: 17438 | largest: [90362, 61728, 28032, 14, 14]
+  components                  6.1 ms
+  build incidents            26.5 ms
+### n=1000000
+  sort                       91.7 ms
+  link                      104.2 ms
+  groups: 87423 | largest: [450903, 286078, 164573, 17, 16]
+  components                 37.2 ms
+  build incidents           114.7 ms
+  order by risk              19.7 ms
+  timestamps                 22.7 ms
+  intern columns            406.6 ms
+  build rows                 31.5 ms
+  sort                       93.8 ms
+  link                      105.3 ms
+  groups: 87423 | largest: [450903, 286078, 164573, 17, 16]
+  components                 37.2 ms
+  build incidents           119.2 ms

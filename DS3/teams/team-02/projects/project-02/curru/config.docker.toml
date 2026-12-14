@@ -1,0 +1,26 @@
+# Copy to data/config.toml. Hostnames are the compose service names; secrets are files under /data/secrets (mode 600).
+[embedding]
+url = "http://embeddings:8097"
+model = "curru-embed"
+
+[qdrant]
+url = "http://qdrant:6333"
+collection = "aegis_tecnicas"
+# api_key_file = "/data/secrets/qdrant_readonly_key"
+
+# [wazuh]
+# url = "https://wazuh.indexer:9200"
+# user = "curru"
+# password_file = "/data/secrets/wazuh_password"
+# ca_file = "/data/secrets/wazuh_ca.pem"
+
+# [llm]
+# name = "ollama"
+# url = "http://host.docker.internal:11434/v1"
+# model = "qwen3:8b"
+
+[server]
+bind = "0.0.0.0:8000"
+store = "/data/curru.db"
+stix = "/opt/curru/enterprise-attack.json"
+web = "/opt/curru/web"

@@ -1,0 +1,16 @@
+[workspace]
+members = ["crates/curru-core", "crates/curru"]
+resolver = "2"
+
+[workspace.package]
+version = "0.1.0"
+authors = ["Maracuya"]
+edition = "2021"
+license = "AGPL-3.0-or-later"
+repository = "https://github.com/Maracuya4263/curru"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
