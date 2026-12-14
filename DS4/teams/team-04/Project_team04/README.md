@@ -92,15 +92,54 @@ Project_team04/
 
 ## Requisitos y Dependencias
 
-* **Java Development Kit (JDK):** Versión **17 o superior** (probado en JDK 17, 21, 25 LTS y 27).
-* **Dependencias externas:** Ninguna. Construido íntegramente con la biblioteca estándar de Java (`java.awt`, `javax.swing`, `javax.imageio`) para garantizar portabilidad entre Windows, Linux y macOS[cite: 3].
-
----
+* **JDK 17 o superior** (se compila con `--release 17`).
+* **Dependencias externas:** ninguna.
 
 ## Compilación y Ejecución
 
-Ubíquese en la raíz del proyecto (`Project_team04/`) y ejecute los siguientes comandos en su terminal:
+Desde `Project_team04/` (Windows, Linux o macOS):
 
-### 1. Compilar el código fuente y las pruebas
 ```bash
-javac --release 17 -encoding UTF-8 -d out -sourcepath "src;test" src/unal/ds/textureeditor/Main.java test/unal/ds/textureeditor/TestRunner.java test/unal/ds/textureeditor/GuiSmokeTest.java test/unal/ds/textureeditor/Benchmark.java
+javac --release 17 -encoding UTF-8 -d out -sourcepath src src/unal/ds/textureeditor/Main.java
+java -cp out unal.ds.textureeditor.Main
+```
+
+## Pruebas y Benchmark
+
+```bash
+javac --release 17 -encoding UTF-8 -d out -cp out test/unal/ds/textureeditor/TestRunner.java test/unal/ds/textureeditor/GuiSmokeTest.java test/unal/ds/textureeditor/Benchmark.java
+java -cp out unal.ds.textureeditor.TestRunner
+java -cp out unal.ds.textureeditor.GuiSmokeTest
+java -cp out unal.ds.textureeditor.Benchmark
+```
+
+`GuiSmokeTest` necesita un entorno gráfico.
+
+## Uso
+
+| Tecla | Acción |
+| :--- | :--- |
+| P, E, B, I | Lápiz, borrador, bote, cuentagotas |
+| W, R, S | Varita, selección rectangular, selección libre |
+| Shift / Ctrl (Cmd en macOS) | Sumar / restar selección |
+| Ctrl+Z / Ctrl+Y | Deshacer / rehacer |
+| Ctrl+D | Quitar selección |
+| + / - | Tamaño del pincel |
+| V | Cambiar vista (2D, 3D, 2D + 3D) |
+| F1 | Ayuda |
+
+En 2D, la rueda hace zoom y el clic central o Alt+arrastrar desplaza. En 3D, el clic derecho, el central o Alt+arrastrar rota.
+
+**Ejemplo:** crear un bloque de 16×16, pintar la cara frontal, pulsar V para verla en 3D y exportar el PNG.
+
+## Limitaciones
+
+* Solo bloques cúbicos con caras cuadradas y texturas estáticas.
+* El relleno contiguo no cruza de una cara a otra.
+* La selección rectangular solo funciona en 2D.
+* Los cambios de selección no se deshacen.
+* El render 3D se ejecuta en CPU.
+* No hay capas.
+* La importación y exportación solo admiten archivos PNG con las seis caras en cruz (4n × 3n); no se puede cargar ni guardar una sola cara.
+* El manejo de archivos es básico: usa el selector estándar de Java, sin vista previa ni arrastrar y soltar.
+* Al exportar sobre un archivo existente o al importar, no se pide confirmación. Importar reemplaza el bloque actual y borra el historial.
