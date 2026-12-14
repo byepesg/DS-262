@@ -5,6 +5,7 @@ public class RegistrationSystem
     private Dictionary<String, LinkedList<CourseGroup>> enrolledGroups;
     private Dictionary<String, LinkedList<CourseGroup>> waitingGroups;
     private Dictionary<String, LinkedList<CourseGroup>> groupsByCourse;
+    private final Curriculum curriculum = new Curriculum();
     private Phase phase;
 
     public RegistrationSystem() {
@@ -30,6 +31,42 @@ public class RegistrationSystem
             groupsByCourse.put(group.getCourseCode(), sameCourse);
         }
         sameCourse.addLast(group);
+        curriculum.addCourse(group.getCourseCode());
+    }
+
+    /**
+     * Declara un prerrequisito. El plan de estudios y las asignaturas aprobadas
+     * se cargan antes de las inscripciones: por eso basta revisar los
+     * prerrequisitos al pedir un grupo y no otra vez al reasignar un cupo.
+     */
+    public void addPrerequisite(String courseCode, String prerequisiteCode) {
+        curriculum.addPrerequisite(courseCode, prerequisiteCode);
+    }
+
+    public LinkedList<String> getPrerequisites(String courseCode) {
+        requireCourse(courseCode);
+        return curriculum.directPrerequisites(courseCode);
+    }
+
+    public LinkedList<String> getAllPrerequisites(String courseCode) {
+        requireCourse(courseCode);
+        return curriculum.allPrerequisites(courseCode);
+    }
+
+    public LinkedList<String> missingPrerequisites(String studentCode, String courseCode) {
+        Student student = require(students.get(studentCode), "estudiante " + studentCode);
+        requireCourse(courseCode);
+        return curriculum.missingPrerequisites(student, courseCode);
+    }
+
+    public LinkedList<String> studyOrder() {
+        return curriculum.studyOrder();
+    }
+
+    /** Nombre de la asignatura según sus grupos; si no tiene grupos, su código. */
+    public String getCourseName(String courseCode) {
+        LinkedList<CourseGroup> sameCourse = groupsByCourse.get(courseCode);
+        return sameCourse == null ? courseCode : sameCourse.iterator().next().getCourseName();
     }
 
     public Student findStudent(String code) {
@@ -55,6 +92,7 @@ public class RegistrationSystem
         if (group.isWaiting(student))
             throw new IllegalStateException(student.getName() + " ya está en espera en " + group);
         if (enrolledInCourse(student, group.getCourseCode()) != null) return RequestResult.ALREADY_IN_COURSE;
+        if (!meetsPrerequisites(student, group)) return RequestResult.MISSING_PREREQUISITES;
         if (clashesWithSchedule(student, group)) return RequestResult.SCHEDULE_CLASH;
         if (group.hasSeat()) {
             enrollAndClean(student, group);
@@ -87,6 +125,7 @@ public class RegistrationSystem
         Student student = require(students.get(studentCode), "estudiante " + studentCode);
         CourseGroup group = require(groups.get(groupKey), "grupo " + groupKey);
         LinkedList<CourseGroup> suggestions = new LinkedList<>();
+        if (!meetsPrerequisites(student, group)) return suggestions;
         for (CourseGroup other : groupsByCourse.get(group.getCourseCode()))
             if (other != group && other.hasSeat() && !clashesWithSchedule(student, other))
                 suggestions.addLast(other);
@@ -158,6 +197,15 @@ public class RegistrationSystem
         for (CourseGroup enrolled : enrolledGroups.get(student.getCode()))
             if (enrolled.clashesWith(group)) return true;
         return false;
+    }
+
+    private boolean meetsPrerequisites(Student student, CourseGroup group) {
+        return curriculum.missingPrerequisites(student, group.getCourseCode()).isEmpty();
+    }
+
+    private void requireCourse(String courseCode) {
+        if (!curriculum.containsCourse(courseCode))
+            throw new IllegalArgumentException("No existe la asignatura " + courseCode);
     }
 
     private static <T> T require(T value, String description) {

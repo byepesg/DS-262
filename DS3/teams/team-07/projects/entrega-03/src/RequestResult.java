@@ -9,5 +9,7 @@ public enum RequestResult
     REJECTED,
     SCHEDULE_CLASH,
     ALREADY_IN_COURSE,
-    PHASE_CLOSED
+    PHASE_CLOSED,
+    /** Le falta aprobar al menos un prerrequisito de la asignatura. */
+    MISSING_PREREQUISITES
 }

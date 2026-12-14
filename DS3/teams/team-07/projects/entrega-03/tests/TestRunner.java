@@ -8,8 +8,10 @@ public class TestRunner
         DictionaryTest.run();
         HashTableTest.run();
         IndexedPriorityQueueTest.run();
+        DirectedGraphTest.run();
         TimeSlotTest.run();
         RegistrationSystemTest.run();
+        PrerequisiteTest.run();
         System.out.println();
         System.out.println(passed + " pruebas correctas, " + failed + " fallidas");
         if (failed > 0) System.exit(1);

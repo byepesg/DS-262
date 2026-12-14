@@ -19,6 +19,8 @@ public class Student implements Comparable<Student>
     private double curricularProgress;           // Porcentaje de avance (ej: 85.0 para 85%)
     private double ipa;                          // Índice de Prioridad de Asignación (dato oficial, solo Grupo 4)
 
+    private final HashTable<String, String> approvedCourses = new HashTable<>();
+
     public Student(String code, String name, boolean hasDisability, double papa,
                    boolean academicVulnerability, double curricularProgress, double ipa) {
         this.code = code;
@@ -28,6 +30,21 @@ public class Student implements Comparable<Student>
         this.academicVulnerability = academicVulnerability;
         this.curricularProgress = curricularProgress;
         this.ipa = ipa;
+    }
+
+    /** Registra una asignatura ya aprobada (dato de entrada, como el IPA). */
+    public void addApprovedCourse(String courseCode) {
+        approvedCourses.put(courseCode, courseCode);
+    }
+
+    /** O(1) en promedio. */
+    public boolean hasApproved(String courseCode) {
+        return approvedCourses.containsKey(courseCode);
+    }
+
+    /** Códigos de las asignaturas aprobadas, sin orden definido. */
+    public LinkedList<String> getApprovedCourses() {
+        return approvedCourses.values();
     }
 
     // Grupo 1: Discapacidad

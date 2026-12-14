@@ -15,7 +15,7 @@ public class Menu
     }
 
     public void run() {
-        System.out.println("SISO-UNAL — estudiantes de ejemplo: 2024101 a 2024105");
+        System.out.println("SISO-UNAL — estudiantes de ejemplo: 2024101 a 2024107");
         while (true) {
             printOptions();
             String option = ask("Opción");
@@ -36,7 +36,8 @@ public class Menu
         System.out.println("1. Ver grupos           2. Ver un grupo        3. Buscar estudiante");
         System.out.println("4. Pedir un grupo       5. Cancelar un grupo   6. Salir de una lista de espera");
         System.out.println("7. Sugerir otro grupo   8. Grupos con más demanda");
-        System.out.println("9. Cambiar de fase      0. Terminar");
+        System.out.println("9. Cambiar de fase      10. Ver prerrequisitos  11. Orden del plan de estudios");
+        System.out.println("0. Terminar");
     }
 
     private void handle(String option) {
@@ -54,7 +55,11 @@ public class Menu
                 String code = ask("Código del estudiante");
                 String key = ask("Clave del grupo");
                 boolean accepts = ask("¿Acepta la asignación automática si no hay cupo? (s/n)").equalsIgnoreCase("s");
-                System.out.println(describe(system.request(code, key, accepts)));
+                RequestResult result = system.request(code, key, accepts);
+                System.out.println(describe(result));
+                if (result == RequestResult.MISSING_PREREQUISITES)
+                    System.out.println("Le falta aprobar: "
+                            + courses(system.missingPrerequisites(code, group(key).getCourseCode())));
                 break;
             case "5":
                 Student promoted = system.cancel(ask("Código del estudiante"), ask("Clave del grupo"));
@@ -65,8 +70,7 @@ public class Menu
                 System.out.println(left ? "Salió de la lista de espera." : "No estaba en esa lista de espera.");
                 break;
             case "7":
-                LinkedList<CourseGroup> options = system.suggestAlternatives(ask("Código del estudiante"), ask("Clave del grupo lleno"));
-                System.out.println(options.isEmpty() ? "No hay otro grupo con cupo y sin cruce." : "Puede pedir: " + keys(options));
+                suggest(ask("Código del estudiante"), ask("Clave del grupo lleno"));
                 break;
             case "8":
                 LinkedList<CourseGroup> top = system.topDemand(Integer.parseInt(ask("¿Cuántos grupos?")));
@@ -76,6 +80,13 @@ public class Menu
                 break;
             case "9":
                 changePhase();
+                break;
+            case "10":
+                showPrerequisites(ask("Código de la asignatura (ej. 1000006)"));
+                break;
+            case "11":
+                System.out.println("Cada asignatura aparece después de sus prerrequisitos:");
+                for (String courseCode : system.studyOrder()) System.out.println("  " + course(courseCode));
                 break;
             default:
                 System.out.println("Opción no válida.");
@@ -96,7 +107,38 @@ public class Menu
         Student student = system.findStudent(code);
         if (student == null) throw new IllegalArgumentException("No existe el estudiante " + code);
         System.out.println(student + " | inscrito en: " + keys(system.getEnrolledGroups(code))
-                + " | en espera en: " + keys(system.getWaitingGroups(code)));
+                + " | en espera en: " + keys(system.getWaitingGroups(code))
+                + " | aprobadas: " + courses(student.getApprovedCourses()));
+    }
+
+    private void suggest(String studentCode, String groupKey) {
+        LinkedList<CourseGroup> options = system.suggestAlternatives(studentCode, groupKey);
+        if (!options.isEmpty()) {
+            System.out.println("Puede pedir: " + keys(options));
+            return;
+        }
+        LinkedList<String> missing = system.missingPrerequisites(studentCode, group(groupKey).getCourseCode());
+        System.out.println(missing.isEmpty() ? "No hay otro grupo con cupo y sin cruce."
+                : "Le falta aprobar: " + courses(missing));
+    }
+
+    private void showPrerequisites(String courseCode) {
+        System.out.println(course(courseCode) + " exige: " + courses(system.getPrerequisites(courseCode)));
+        System.out.println("Cadena completa: " + courses(system.getAllPrerequisites(courseCode)));
+    }
+
+    private String course(String courseCode) {
+        String name = system.getCourseName(courseCode);
+        return name.equals(courseCode) ? courseCode : courseCode + " " + name;
+    }
+
+    private String courses(LinkedList<String> courseCodes) {
+        StringBuilder sb = new StringBuilder("[");
+        for (String courseCode : courseCodes) {
+            if (sb.length() > 1) sb.append(", ");
+            sb.append(course(courseCode));
+        }
+        return sb.append("]").toString();
     }
 
     private CourseGroup group(String key) {
@@ -140,6 +182,7 @@ public class Menu
             case REJECTED:          return "Sin cupo y sin aceptar la asignación automática: no entra a la lista.";
             case SCHEDULE_CLASH:    return "Rechazado: se cruza con su horario.";
             case ALREADY_IN_COURSE: return "Rechazado: ya tiene un grupo de esa asignatura.";
+            case MISSING_PREREQUISITES: return "Rechazado: no ha aprobado los prerrequisitos.";
             default:                return "Rechazado: la fase actual no permite inscribir.";
         }
     }

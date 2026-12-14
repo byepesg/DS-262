@@ -72,6 +72,29 @@ public class Main
         cart.push(calculo1);
         cart.push(algebra);
         System.out.println("Deshacer -> se quita: " + cart.pop() + "; queda: " + cart.peek());
+
+        title("7. Prerrequisitos (plan de estudios ficticio)");
+        system.setPhase(Phase.ADD_AND_DROP);
+        CourseGroup integral = group("1000005", "Cálculo Integral", "Gr-1", 1, "MIE", 7, 9);
+        CourseGroup varias = group("1000006", "Cálculo en Varias Variables", "Gr-1", 2, "JUE", 7, 9);
+        system.addGroup(integral);
+        system.addGroup(varias);
+        system.addPrerequisite(integral.getCourseCode(), calculo1.getCourseCode());
+        system.addPrerequisite(varias.getCourseCode(), integral.getCourseCode());
+        system.addPrerequisite(varias.getCourseCode(), algebra.getCourseCode());
+        show(felipe, system.request(felipe.getCode(), integral.getKey(), true));
+        System.out.println("   Le falta aprobar: " + system.missingPrerequisites(felipe.getCode(), integral.getCourseCode()));
+        felipe.addApprovedCourse(calculo1.getCourseCode());
+        System.out.println("Se registra que Felipe aprobó " + calculo1.getCourseName());
+        show(felipe, system.request(felipe.getCode(), integral.getKey(), true));
+        System.out.println("Cadena de prerrequisitos de " + varias.getCourseName() + ": "
+                + system.getAllPrerequisites(varias.getCourseCode()));
+        System.out.println("Orden del plan de estudios: " + system.studyOrder());
+        try {
+            system.addPrerequisite(calculo1.getCourseCode(), varias.getCourseCode());
+        } catch (IllegalArgumentException e) {
+            System.out.println("Prerrequisito rechazado: " + e.getMessage());
+        }
     }
 
     private static CourseGroup group(String code, String name, String number, int capacity,
@@ -96,6 +119,7 @@ public class Main
             case REJECTED:          return "sin cupo; no aceptó la asignación automática, no entra a la lista";
             case SCHEDULE_CLASH:    return "rechazado: se cruza con su horario";
             case ALREADY_IN_COURSE: return "rechazado: ya tiene un grupo de esa asignatura";
+            case MISSING_PREREQUISITES: return "rechazado: no ha aprobado los prerrequisitos";
             default:                return "rechazado: la fase actual no permite inscribir";
         }
     }
