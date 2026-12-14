@@ -1,0 +1,27 @@
+Equipo de medición: AMD Ryzen 5 5600H, 16 GB de RAM, Windows 11, OpenJDK 25 (compilado con --release 17).
+Fecha: 2026-12-13. Comando: java -cp out Simulation
+
+Escenario: 28700 estudiantes, 1200 grupos de cupo 100
+  heap               citas    472,3 ms | ajustes    301,4 ms | memoria aprox.  167,0 MB
+  heap + tabla hash  citas    242,5 ms | ajustes    135,5 ms | memoria aprox.  169,0 MB
+  inscripciones: 55402 | en espera: 40247 | espera más larga: 554
+  solicitudes ENROLLED: 71083
+  solicitudes WAITLISTED: 52812
+  solicitudes SCHEDULE_CLASH: 18705
+  solicitudes ALREADY_IN_COURSE: 768
+  solicitudes MISSING_PREREQUISITES: 29571
+  mismo resultado con ambas colas: true
+  reglas violadas: 0
+
+Escenario: 28700 estudiantes, 1200 grupos de cupo 60
+  heap               citas    483,7 ms | ajustes    307,2 ms | memoria aprox.  166,8 MB
+  heap + tabla hash  citas    225,8 ms | ajustes    180,2 ms | memoria aprox.  169,8 MB
+  inscripciones: 51959 | en espera: 47724 | espera más larga: 638
+  solicitudes ENROLLED: 61917
+  solicitudes WAITLISTED: 66586
+  solicitudes SCHEDULE_CLASH: 17152
+  solicitudes ALREADY_IN_COURSE: 618
+  solicitudes MISSING_PREREQUISITES: 29654
+  mismo resultado con ambas colas: true
+  reglas violadas: 0
+
