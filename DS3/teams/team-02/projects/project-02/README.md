@@ -5,13 +5,9 @@
 
 ## Integrantes
 
-| Integrante | Usuario de GitHub | Contribución |
-|---|---|---|
-| Johan Adrian Torres Robles | jotorresro | Entrega 1 (SPA, Java), PR #20: sistema de priorización de atención del que parte el proyecto. |
-| Esteban Mora Lopez | emoritax | Entrega 2 (AEGIS, Python), PR #38: versión del problema aplicada a seguridad, de la que Curru es la reescritura. |
-| Miguel Angel Rodriguez Bohorquez | Maracuya4263 | Entrega 1 rehecha (PR #36). Entrega 3: diseño e implementación de Curru en Rust, experimentos, informe y este paquete. |
-
-Las contribuciones de Johan y Esteban listadas son las que constan en los pull requests públicos de las entregas anteriores; el equipo puede ampliarlas.
+- Johan Adrian Torres Robles (`jotorresro`)
+- Esteban Mora Lopez (`emoritax`)
+- Miguel Angel Rodriguez Bohorquez (`Maracuya4263`)
 
 ## Contenido
 
