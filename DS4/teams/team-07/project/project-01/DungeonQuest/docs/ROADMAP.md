@@ -2,7 +2,7 @@
 
 Plan incremental del proyecto universitario de Estructuras de Datos. El objetivo inmediato es preparar la Entrega 2; las ideas de alcance final se mantienen separadas para no distraer de esa entrega.
 
-Última actualización: 20 de noviembre de 2026.
+Última actualización: 13 de diciembre de 2026.
 
 Leyenda: ✅ implementado/documentado · 🟡 parcial o por verificar · ⬜ pendiente · ⏸️ en espera · ❌ descartado
 
@@ -14,8 +14,8 @@ La Entrega 2 es una evolución del documento técnico presentado en la Entrega 1
 
 - ✅ El juego incluye exploración procedural, grafo y BFS, enemigos, combate por turnos, combos, árbol de habilidades y guardado.
 - ✅ Las estructuras y scripts están organizados en `scripts/`.
-- ✅ `tests/run_tests.gd` contiene pruebas de estructuras de datos, algoritmos, persistencia y sus interacciones. `tests/results.md` registra 101/101 verificaciones, mediciones de rendimiento y 2400 generaciones de mapas.
-- 🟡 Las pruebas automatizadas se enfocan deliberadamente en las estructuras de datos y algoritmos del curso; ese es el alcance previsto para esta etapa, no una tarea pendiente de convertir en una suite de pruebas de escenas.
+- ✅ `tests/run_tests.gd` cubre estructuras de datos, algoritmos, persistencia y comprobaciones funcionales seleccionadas de combate, interfaz y audio. `tests/results.md` conserva el resultado y los benchmarks de la ejecución más reciente.
+- 🟡 La suite no automatiza una partida visual completa: las escenas y efectos todavía requieren comprobación manual en ejecución.
 - 🟡 El README y el documento técnico deben coincidir con la implementación exacta, incluidas las reglas actuales de combos y la versión de Godot.
 - ⬜ Completar y revisar el PDF técnico partiendo del documento de Entrega 1, no creando uno independiente.
 - ⬜ Preparar la demostración y la sustentación; todos los integrantes deben poder explicar las estructuras, las operaciones, sus complejidades, pruebas y resultados.
@@ -30,13 +30,13 @@ La Entrega 2 es una evolución del documento técnico presentado en la Entrega 1
 5. ⬜ Registrar el estado actual y el trabajo que se propone para la entrega final, incluyendo la parte del proyecto que el equipo considera completada.
 6. ⬜ Hacer una ejecución de prueba y una demostración de las funciones principales; confirmar instrucciones de arranque y versión de Godot.
 7. ⬜ Revisar que PDF, código, README y demostración representen la misma versión.
-8. ✅ Fecha vigente confirmada por el usuario: 22 de noviembre de 2026. El PDF de instrucciones conserva la fecha original del 15 de noviembre.
+8. ✅ Revisión de documentación y referencias realizada el 13 de diciembre de 2026. El PDF de instrucciones conserva la fecha original del 15 de noviembre.
 
 ### Alcance de las pruebas de esta etapa
 
-Las pruebas automatizadas están dirigidas a verificar las estructuras de datos y algoritmos implementados: min-heap, cola circular, trie, grafo, BFS, Union-Find, generación procedural, árbol de habilidades, persistencia e integración entre estructuras. Los resultados y benchmarks se mantienen en `tests/results.md`; no se deben presentar como pruebas automatizadas de todo el flujo visual del juego.
+Las pruebas automatizadas verifican min-heap, cola circular, trie, grafo, BFS, Union-Find, generación procedural, árbol de habilidades y persistencia, además de casos seleccionados de combate, parry, audio e integración. Los resultados y benchmarks se mantienen en `tests/results.md`; no deben presentarse como una validación visual completa ni como una partida end-to-end.
 
-La sustentación y la demostración complementan esa evidencia mostrando el funcionamiento principal del juego. Ampliar la suite a pruebas de escenas queda fuera de las prioridades actuales, salvo que el equipo o el docente lo soliciten.
+La sustentación y la demostración complementan esa evidencia mostrando el funcionamiento principal del juego. Antes de entregar, todavía se deben probar manualmente las escenas y transiciones en ejecución.
 
 ### Mejoras de juego en curso
 
@@ -76,7 +76,7 @@ La sustentación y la demostración complementan esa evidencia mostrando el func
 ### Fase 3 — enemigos 🟡
 
 - ✅ Enemigos por sala, detección de jugador, alerta de grupo y reinicio al salir.
-- ✅ Tres tipos con estadísticas distintas; la variedad depende de la distancia a la entrada.
+- ✅ Tres tipos con estadísticas distintas en `GameConfig.ENEMY_STATS`, expuestas a través de `EnemyTypes`; la variedad depende de la distancia a la entrada.
 - 🟡 Apariciones con marcadores y validación de espacio; falta revisar el resultado visual en ejecución.
 - 🟡 Cono de visión direccional con bloqueo por paredes; falta validación visual.
 - 🟡 Sprites propios para búho y serpiente integrados; la rata requiere ajustar sus tiras mixtas.
@@ -107,7 +107,7 @@ La sustentación y la demostración complementan esa evidencia mostrando el func
 - Pulido de pantallas, sprites, música y efectos de sonido.
 - Recuperación de vida y salas especiales.
 - Inventario con árbol binario de búsqueda.
-- Jefe con heap de amenaza.
+- IA de jefe con heap de amenaza.
 - Efectos de estado con lista enlazada, si se confirma su inclusión en el alcance final.
 - Récords, semilla visible y modo reto.
 

@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="AudioVolumeConfig" format=3 uid="uid://ddwxo5pxir6y2"]
+
+[ext_resource type="Script" uid="uid://b0ri6wopecjs7" path="res://scripts/audio/audio_volume_config.gd" id="1_config"]
+
+[resource]
+script = ExtResource("1_config")
+music_volume_percent = 80.0
+sfx_volume_percent = {
+"boss_attack": 80.0,
+"boss_defeat": 100.0,
+"boss_entrance": 100.0,
+"boss_hurt": 100.0,
+"combat_defeat": 100.0,
+"combat_transition": 80.0,
+"combat_victory": 80.0,
+"combo_break": 100.0,
+"door_open": 100.0,
+"enemy_alert": 100.0,
+"enemy_attack_owl": 100.0,
+"enemy_attack_rat": 100.0,
+"enemy_attack_snake": 70.0,
+"enemy_hurt": 80.0,
+"help_hint": 100.0,
+"parry_good": 60.0,
+"parry_miss": 60.0,
+"parry_perfect": 60.0,
+"player_attack": 80.0,
+"player_heal": 100.0,
+"player_hurt": 70.0,
+"player_step": 40.0,
+"power_cast": 100.0,
+"scene_transition": 80.0,
+"skill_locked": 100.0,
+"skill_unlock": 100.0,
+"ui_cancel": 100.0,
+"ui_confirm": 100.0,
+"ui_hover": 80.0,
+"target_select": 100.0
+}

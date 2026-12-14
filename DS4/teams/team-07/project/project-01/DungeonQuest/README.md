@@ -136,20 +136,20 @@ El tamaño y la separación de las salas también aparecen en `GameConfig`, pero
 | Acción | Control |
 |---|---|
 | Moverse | Flechas o WASD |
-| Mostrar una pista hacia la salida | H |
+| Mostrar una pista hacia la salida | H (halo de puerta y sonido) |
 | Abrir/cerrar el árbol de habilidades | K |
-| Atacar durante el combate | Clic en el botón del enemigo |
-| Defenderse | Botón **Defender** |
-| Consultar los combos | Menú desplegable **Combos** (arriba a la izquierda), en tu turno |
-| Iniciar un poder | Botón **Poder** y luego ingresar de memoria la secuencia de flechas |
-| Hacer parry | Espacio, al cerrarse el aro del golpe enemigo |
+| Seleccionar objetivo | Clic en el enemigo durante tu turno (marca y sonido breves) |
+| Ataque normal | Seleccionar primero un enemigo y pulsar **Ataque normal** |
+| Iniciar un poder | Seleccionar primero un enemigo, pulsar **Poder** e ingresar la secuencia de flechas |
+| Consultar los combos | Menú **Combos** (no aparece durante la batalla contra Zorro) |
+| Hacer parry | Espacio, cuando el aro del golpe enemigo se acerca al centro; pulsarlo demasiado pronto durante el ataque cuenta como fallo |
 | Cancelar el ingreso de un combo | Esc |
 
 En el árbol de habilidades, haz clic en un nodo para desbloquearlo. Usa clic derecho sobre una habilidad desbloqueada para reiniciar esa rama y recuperar sus puntos. Puedes mover la vista con el ratón o las flechas/WASD; la rueda del ratón cambia el zoom y **Home** centra el árbol.
 
 ## Combate y enemigos
 
-El combate es por turnos; el orden se determina según la velocidad de cada combatiente. El jugador puede atacar, defenderse o usar poderes. Los enemigos anuncian sus golpes con un indicador: un parry perfecto con Espacio evita el daño y contraataca; un bloqueo a tiempo reduce el daño. El resultado del parry aparece con un efecto de impacto, y los cambios de escena usan transiciones visuales.
+El combate es por turnos; el orden se determina según la velocidad de cada combatiente. En el turno del jugador, primero selecciona al enemigo y después elige **Ataque normal** o **Poder**; un aro bajo sus pies confirma el objetivo. Los poderes de objetivo único golpean al enemigo seleccionado, mientras que los poderes de área conservan su alcance indicado. Los enemigos anuncian sus golpes con un aro que se cierra hacia la zona perfecta: un parry perfecto con Espacio evita el daño y contraataca; un bloqueo cercano reduce el daño; pulsar demasiado pronto o tarde durante el ataque consume el golpe como fallo, sin almacenar la tecla para un intento posterior. El escudo de resultado aparece frente al jugador, separado del texto y del indicador de tiempo.
 
 | Enemigo | Vida | Ataque | Velocidad | Golpes por turno |
 |---|---:|---:|---:|---:|
@@ -161,21 +161,21 @@ La variedad de enemigos posibles aumenta con la distancia de la sala desde la en
 
 ## Audio
 
-El proyecto incluye `AudioManager` como autoload central. Administra música, efectos de interfaz, combate, puertas, enemigos y habilidades mediante buses de `Music`, `SFX` y `UI`.
+El proyecto incluye `AudioManager` para los efectos y `MusicManager` para las pistas musicales. La música se enruta por `Music` y los efectos por `SFX`. El volumen se configura en `resources/audio/audio_volume_config.tres`, sin un menú en el juego. En Godot, abre ese recurso desde el panel **FileSystem**; en el **Inspector**, modifica `music_volume_percent` o el valor del efecto concreto dentro de `sfx_volume_percent`. 100 % conserva el nivel que ya tenía esa llamada de sonido, 50 % lo reduce a la mitad y 0 % lo silencia. Guarda el recurso para conservar los cambios.
 
-Los archivos temporales están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
+Los archivos de audio están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. El lanzamiento de poderes reproduce `sfx/skills/power_cast.wav`; seleccionar un enemigo usa `sfx/ui/target_select.wav`. La tecla H reproduce `sfx/world/help_hint.wav`; su duración objetivo es 1 s para acompañar el halo, aunque la última ejecución automatizada detectó una diferencia de duración (ver `tests/results.md`). El WAV se conserva sin cambios. Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
 
 Las transiciones entre escenas incluyen `scene_transition.wav`; al entrar o salir del combate se utiliza `combat_transition.wav`. El botón de inicio y otras acciones principales reproducen `ui_confirm.wav`.
 
 ## HUD
 
-Durante la exploración, el HUD muestra el nombre del jugador, su vida y sus puntos de habilidad. El minimapa permite orientarse por la mazmorra. En combate se muestran la vida de los combatientes, los puntos de acción (PA), el orden de turnos, los mensajes del combate y los indicadores de combo y parry.
+Durante la exploración, el HUD muestra el nombre del jugador, su vida y sus puntos de habilidad. El minimapa permite orientarse por la mazmorra. En combate se muestran la vida de los combatientes, los puntos de acción (PA), el orden de turnos, los mensajes y los indicadores de combo y parry. El panel inferior agrupa estadísticas, acciones y registro de combate; al seleccionar un enemigo, el aro y el clic confirman el objetivo. Contra Zorro, el borde superior muestra una barra enmarcada y el nombre, en lugar del orden de turnos y el menú **Combos**.
 
 ## Combos ocultos
 
-Los poderes se desbloquean en el árbol de habilidades. Los desbloqueados aparecen en el menú desplegable **Combos** (arriba a la izquierda, en tu turno), con su secuencia y su costo; los que no alcanzas por falta de PA salen en gris.
+Los poderes se desbloquean en el árbol de habilidades. Los desbloqueados aparecen en el menú desplegable **Combos** (arriba a la izquierda, en tu turno), con su secuencia y su costo; los que no alcanzas por falta de PA salen en gris. El menú está oculto durante la batalla contra Zorro; los poderes siguen disponibles desde el botón **Poder**.
 
-Al pulsar **Poder**, el juego **no muestra la secuencia**: solo ves las flechas que llevas y una barra de tiempo, así que hay que recordarla. Cada tecla debe ingresarse en menos de 2 segundos; si se agota el tiempo, **pierdes el turno**. Una tecla equivocada rompe el combo y **también pierdes el turno**; **Esc** lo cancela sin perderlo. Completar un poder sin los PA necesarios muestra **SIN PA** y también consume el turno. El botón **Poder** se desactiva cuando los PA no alcanzan ni para el poder más barato.
+Después de seleccionar el objetivo y pulsar **Poder**, el juego **no muestra la secuencia**: solo ves las flechas que llevas y una barra de tiempo, así que hay que recordarla. Cada tecla debe ingresarse en menos de 2 segundos; si se agota el tiempo, **pierdes el turno**. Una tecla equivocada rompe el combo y **también pierdes el turno**; **Esc** lo cancela sin perderlo. Completar un poder sin los PA necesarios muestra **SIN PA** y también consume el turno. El botón **Poder** se desactiva cuando no hay objetivo, no se desbloquearon poderes o los PA no alcanzan ni para el poder más barato.
 
 Al completar un combo, el nombre del poder se presenta en un impacto visual de su color y permanece en pantalla alrededor de un segundo. Las flechas completadas también toman el color del tipo de poder.
 

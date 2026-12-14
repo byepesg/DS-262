@@ -25,10 +25,6 @@ content_margin_top = 2.0
 content_margin_right = 4.0
 content_margin_bottom = 2.0
 bg_color = Color(0.05, 0.05, 0.1, 0.6)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
 
 [sub_resource type="StyleBoxFlat" id="bar_bg"]
 bg_color = Color(0.18039216, 0.13333334, 0.18431373, 1)
@@ -41,10 +37,6 @@ corner_detail = 1
 
 [sub_resource type="StyleBoxFlat" id="bar_combo"]
 bg_color = Color(1, 0.88, 0.4, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
 
 [sub_resource type="StyleBoxFlat" id="btn_normal"]
 content_margin_left = 6.0
@@ -87,36 +79,32 @@ content_margin_left = 6.0
 content_margin_top = 3.0
 content_margin_right = 6.0
 content_margin_bottom = 3.0
-bg_color = Color(0.28, 0.27, 0.34, 1)
+bg_color = Color(0.15, 0.12, 0.19, 1)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.2, 0.2, 0.26, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
+border_color = Color(0.39, 0.32, 0.43, 1)
 
 [sub_resource type="StyleBoxFlat" id="panel_bottom"]
 content_margin_left = 5.0
 content_margin_top = 4.0
 content_margin_right = 5.0
 content_margin_bottom = 4.0
-bg_color = Color(0.18039216, 0.13333334, 0.18431373, 0.7764706)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.9490196, 0.9254902, 0.54509807, 1)
-
-[sub_resource type="StyleBoxFlat" id="bar_player"]
-bg_color = Color(0.9843137, 0.7254902, 0.32941177, 1)
+bg_color = Color(0.075, 0.048, 0.09, 0.96)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.9490196, 0.9254902, 0.54509807, 1)
+border_color = Color(0.66, 0.48, 0.34, 1)
+
+[sub_resource type="StyleBoxFlat" id="bar_player"]
+bg_color = Color(0.88, 0.59, 0.3, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.84, 0.56, 1)
 
 [sub_resource type="LabelSettings" id="LabelSettings_id1t6"]
 font = ExtResource("5_42t48")
@@ -154,6 +142,52 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.9843137, 0.7254902, 0.32941177, 1)
+
+[sub_resource type="StyleBoxFlat" id="boss_header"]
+bg_color = Color(0.065, 0.035, 0.08, 0.98)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.73, 0.54, 0.34, 1)
+
+[sub_resource type="StyleBoxFlat" id="boss_hp_bg"]
+bg_color = Color(0.105, 0.045, 0.075, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.78, 0.59, 0.38, 1)
+
+[sub_resource type="StyleBoxFlat" id="boss_hp_fill"]
+bg_color = Color(0.62, 0.16, 0.22, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.84, 0.34, 0.3, 1)
+
+[sub_resource type="StyleBoxFlat" id="turn_plate"]
+bg_color = Color(0.06, 0.035, 0.075, 0.86)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.43, 0.34, 0.45, 0.85)
+
+[sub_resource type="LabelSettings" id="boss_name_settings"]
+font = ExtResource("5_42t48")
+font_size = 20
+font_color = Color(1, 0.86, 0.58, 1)
+shadow_size = 2
+shadow_color = Color(0.04, 0.01, 0.035, 1)
+
+[sub_resource type="LabelSettings" id="boss_hp_settings"]
+font = ExtResource("5_42t48")
+font_size = 9
+font_color = Color(0.96, 0.89, 0.79, 1)
+shadow_size = 1
+shadow_color = Color(0.04, 0.01, 0.035, 1)
 
 [node name="CombatScene" type="CanvasLayer" unique_id=1686166617]
 process_mode = 3
@@ -208,29 +242,131 @@ grow_vertical = 2
 mouse_filter = 2
 theme = SubResource("theme_small")
 
+[node name="TurnPlate" type="Panel" parent="UI" unique_id=1914302829]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 66.0
+offset_top = 3.0
+offset_right = 472.0
+offset_bottom = 32.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("turn_plate")
+
 [node name="TurnLabel" type="Label" parent="UI" unique_id=1914302830]
 unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 10
 anchor_right = 1.0
-offset_left = 64.0
-offset_top = 4.0
-offset_right = -8.0
-offset_bottom = 28.0
+offset_left = 72.0
+offset_top = 5.0
+offset_right = -12.0
+offset_bottom = 30.0
 grow_horizontal = 2
 text = "Turno de:"
 label_settings = SubResource("LabelSettings_pbf1j")
 horizontal_alignment = 1
 autowrap_mode = 3
 
+[node name="BossHUD" type="Panel" parent="UI" unique_id=1058312047]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 40.0
+grow_horizontal = 2
+mouse_filter = 2
+z_index = 2
+theme_override_styles/panel = SubResource("boss_header")
+
+[node name="BossAccent" type="ColorRect" parent="UI/BossHUD" unique_id=1058312051]
+offset_left = 2.0
+offset_top = 2.0
+offset_right = 4.0
+offset_bottom = 38.0
+mouse_filter = 2
+color = Color(0.72, 0.28, 0.22, 1)
+
+[node name="BossNameRuleLeft" type="ColorRect" parent="UI/BossHUD" unique_id=1058312055]
+offset_left = 108.0
+offset_top = 14.0
+offset_right = 122.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.73, 0.54, 0.34, 1)
+
+[node name="BossNameRuleRight" type="ColorRect" parent="UI/BossHUD" unique_id=1058312056]
+offset_left = 358.0
+offset_top = 14.0
+offset_right = 372.0
+offset_bottom = 16.0
+mouse_filter = 2
+color = Color(0.73, 0.54, 0.34, 1)
+
+[node name="BossNameLabel" type="Label" parent="UI/BossHUD" unique_id=1058312048]
+unique_name_in_owner = true
+offset_left = 126.0
+offset_top = 0.0
+offset_right = 354.0
+offset_bottom = 22.0
+text = "Zorro"
+label_settings = SubResource("boss_name_settings")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BossHPLabel" type="Label" parent="UI/BossHUD" unique_id=1058312049]
+unique_name_in_owner = true
+offset_left = 374.0
+offset_top = 2.0
+offset_right = 468.0
+offset_bottom = 19.0
+text = "180 / 180"
+label_settings = SubResource("boss_hp_settings")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="BossHPBar" type="ProgressBar" parent="UI/BossHUD" unique_id=1058312050]
+unique_name_in_owner = true
+offset_left = 12.0
+offset_top = 23.0
+offset_right = 468.0
+offset_bottom = 35.0
+clip_contents = true
+theme_override_styles/background = SubResource("boss_hp_bg")
+theme_override_styles/fill = SubResource("boss_hp_fill")
+show_percentage = false
+
+[node name="Segment1" type="ColorRect" parent="UI/BossHUD/BossHPBar" unique_id=1058312052]
+offset_left = 112.0
+offset_top = 1.0
+offset_right = 114.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.16, 0.055, 0.08, 0.72)
+
+[node name="Segment2" type="ColorRect" parent="UI/BossHUD/BossHPBar" unique_id=1058312053]
+offset_left = 226.0
+offset_top = 1.0
+offset_right = 228.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.16, 0.055, 0.08, 0.72)
+
+[node name="Segment3" type="ColorRect" parent="UI/BossHUD/BossHPBar" unique_id=1058312054]
+offset_left = 340.0
+offset_top = 1.0
+offset_right = 342.0
+offset_bottom = 11.0
+mouse_filter = 2
+color = Color(0.16, 0.055, 0.08, 0.72)
+
 [node name="ParryView" type="Control" parent="UI" unique_id=634831930]
 unique_name_in_owner = true
-anchors_preset = 0
-offset_left = 58.0
-offset_top = 40.0
-offset_right = 258.0
-offset_bottom = 230.0
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
 mouse_filter = 2
+clip_contents = false
 script = ExtResource("2_parry")
 
 [node name="ComboBox" type="Panel" parent="UI" unique_id=2060478879]
@@ -292,27 +428,45 @@ anchors_preset = 12
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_top = -76.0
+offset_top = -80.0
 grow_horizontal = 2
 grow_vertical = 0
 theme_override_styles/panel = SubResource("panel_bottom")
 
+[node name="StatsDivider" type="ColorRect" parent="UI/BottomPanel"]
+layout_mode = 0
+offset_left = 121.0
+offset_top = 9.0
+offset_right = 122.0
+offset_bottom = 71.0
+mouse_filter = 2
+color = Color(0.44, 0.33, 0.43, 0.85)
+
+[node name="ActionDivider" type="ColorRect" parent="UI/BottomPanel"]
+layout_mode = 0
+offset_left = 251.0
+offset_top = 9.0
+offset_right = 252.0
+offset_bottom = 71.0
+mouse_filter = 2
+color = Color(0.44, 0.33, 0.43, 0.85)
+
 [node name="PlayerName" type="Label" parent="UI/BottomPanel" unique_id=828300588]
 layout_mode = 0
-offset_left = 8.0
-offset_top = 4.0
-offset_right = 118.0
-offset_bottom = 18.0
+offset_left = 9.0
+offset_top = 5.0
+offset_right = 114.0
+offset_bottom = 19.0
 text = "Jugador"
 label_settings = ExtResource("3_yi6w0")
 
 [node name="PlayerBar" type="ProgressBar" parent="UI/BottomPanel" unique_id=1599113843]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 8.0
-offset_top = 22.0
-offset_right = 118.0
-offset_bottom = 32.0
+offset_left = 9.0
+offset_top = 23.0
+offset_right = 114.0
+offset_bottom = 33.0
 theme_override_styles/background = SubResource("bar_bg")
 theme_override_styles/fill = SubResource("bar_player")
 show_percentage = false
@@ -320,72 +474,72 @@ show_percentage = false
 [node name="PlayerHPLabel" type="Label" parent="UI/BottomPanel" unique_id=1516326958]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 8.0
-offset_top = 36.0
-offset_right = 118.0
-offset_bottom = 52.0
+offset_left = 9.0
+offset_top = 38.0
+offset_right = 114.0
+offset_bottom = 53.0
 text = "60/60"
 label_settings = SubResource("LabelSettings_id1t6")
 
 [node name="APLabel" type="Label" parent="UI/BottomPanel" unique_id=1966614222]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 8.0
-offset_top = 52.0
-offset_right = 118.0
-offset_bottom = 70.0
+offset_left = 9.0
+offset_top = 56.0
+offset_right = 114.0
+offset_bottom = 72.0
 text = "PA 2/6"
 label_settings = SubResource("LabelSettings_dyexf")
 
 [node name="PowerButton" type="Button" parent="UI/BottomPanel" unique_id=1133491255]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 126.0
-offset_top = 8.0
+offset_left = 128.0
+offset_top = 43.0
 offset_right = 246.0
-offset_bottom = 36.0
+offset_bottom = 72.0
 focus_mode = 0
 theme_override_colors/font_color = Color(0.15, 0.12, 0.22, 1)
 theme_override_colors/font_pressed_color = Color(0.15, 0.12, 0.22, 1)
 theme_override_colors/font_hover_color = Color(0.15, 0.12, 0.22, 1)
 theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.58, 1)
 theme_override_fonts/font = ExtResource("5_42t48")
-theme_override_font_sizes/font_size = 20
-theme_override_styles/normal = SubResource("btn_normal")
-theme_override_styles/pressed = SubResource("StyleBoxFlat_c3q6u")
-theme_override_styles/hover = SubResource("StyleBoxFlat_351qk")
-theme_override_styles/disabled = SubResource("btn_disabled")
-text = "Poder"
-clip_text = true
-
-[node name="DefendButton" type="Button" parent="UI/BottomPanel" unique_id=1014221672]
-unique_name_in_owner = true
-layout_mode = 0
-offset_left = 126.0
-offset_top = 40.0
-offset_right = 246.0
-offset_bottom = 68.0
-focus_mode = 0
-theme_override_colors/font_color = Color(0.15, 0.12, 0.22, 1)
-theme_override_colors/font_pressed_color = Color(0.15, 0.12, 0.22, 1)
-theme_override_colors/font_hover_color = Color(0.15, 0.12, 0.22, 1)
-theme_override_colors/font_disabled_color = Color(0.5, 0.5, 0.58, 1)
-theme_override_fonts/font = ExtResource("5_42t48")
-theme_override_font_sizes/font_size = 13
+theme_override_font_sizes/font_size = 11
 theme_override_styles/normal = SubResource("StyleBoxFlat_pbf1j")
 theme_override_styles/pressed = ExtResource("7_dyexf")
 theme_override_styles/hover = SubResource("StyleBoxFlat_hf4gd")
 theme_override_styles/disabled = SubResource("btn_disabled")
-text = "Defender (+1 PA)"
+text = "Poder"
+clip_text = true
+
+[node name="NormalAttackButton" type="Button" parent="UI/BottomPanel" unique_id=1014221672]
+unique_name_in_owner = true
+layout_mode = 0
+offset_left = 128.0
+offset_top = 8.0
+offset_right = 246.0
+offset_bottom = 37.0
+focus_mode = 0
+theme_override_colors/font_color = Color(0.22, 0.12, 0.12, 1)
+theme_override_colors/font_pressed_color = Color(0.15, 0.1, 0.12, 1)
+theme_override_colors/font_hover_color = Color(0.12, 0.08, 0.1, 1)
+theme_override_colors/font_disabled_color = Color(0.74, 0.7, 0.79, 1)
+theme_override_fonts/font = ExtResource("5_42t48")
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("btn_normal")
+theme_override_styles/pressed = SubResource("StyleBoxFlat_c3q6u")
+theme_override_styles/hover = SubResource("StyleBoxFlat_351qk")
+theme_override_styles/disabled = SubResource("btn_disabled")
+text = "Ataque normal"
 
 [node name="LogLabel" type="RichTextLabel" parent="UI/BottomPanel" unique_id=213042951]
 unique_name_in_owner = true
 layout_mode = 0
-offset_left = 256.0
+offset_left = 260.0
 offset_top = 6.0
 offset_right = 470.0
-offset_bottom = 68.0
+offset_bottom = 74.0
 theme_override_fonts/normal_font = ExtResource("5_42t48")
-theme_override_font_sizes/normal_font_size = 10
+theme_override_font_sizes/normal_font_size = 9
 text = "default"
 scroll_following = true

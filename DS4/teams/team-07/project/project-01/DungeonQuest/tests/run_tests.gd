@@ -37,8 +37,12 @@ func _run_tests() -> void:
 	await test_alert_burst()
 	test_boss_standoff()
 	test_boss_enemy()
+	await test_combat_target_selection()
 	test_game_config()
+	test_music_manager()
+	test_audio_volume_config()
 	test_audio_feedback()
+	await test_parry_visual()
 	test_player_step_audio()
 	test_skill_tree()
 	test_skill_tree_persistence()
@@ -120,6 +124,9 @@ func test_alert_burst() -> void:
 			and is_equal_approx(glyph.offset_top, -glyph.offset_bottom),
 			"el signo de alerta aparece centrado dentro del estallido")
 	var alert_tween := enemy._alert_tween
+	await create_timer(0.25).timeout
+	check(enemy.alert_mark.visible,
+			"el signo de alerta permanece visible más tiempo que su duración anterior")
 	await alert_tween.finished
 	check(not enemy.alert_mark.visible,
 			"el estallido de alerta se desvanece en lugar de quedarse como estrella")
@@ -136,15 +143,24 @@ func test_boss_standoff() -> void:
 	player.global_position = Vector2(100.0, 0.0)
 	boss.begin_boss_standoff()
 	check(boss.active and boss.state == Enemy.State.BOSS_STANDOFF
-			and is_equal_approx(boss.sprite.rotation, PI / 2.0),
-			"el jefe se queda en guardia y encara al jugador al entrar")
+			and not boss.vision_cone.visible
+			and is_zero_approx(boss.sprite.rotation)
+			and boss.sprite.animation == "idle" and boss.sprite.is_playing(),
+			"el jefe oculta el cono, conserva la orientación y reproduce su animación")
 	boss._physics_process(1.0 / 60.0)
 	check(boss.state == Enemy.State.BOSS_STANDOFF,
 			"el jefe no inicia el combate mientras el jugador está lejos")
+	player.global_position = Vector2(0.0, 100.0)
+	boss._physics_process(1.0 / 60.0)
+	check(is_zero_approx(boss.sprite.rotation)
+			and boss.sprite.animation == "idle",
+			"el jefe no rota su sprite al actualizar hacia dónde mira")
 	player.global_position = Vector2(Enemy.BOSS_ENGAGE_RADIUS, 0.0)
 	boss._physics_process(1.0 / 60.0)
 	check(boss.state == Enemy.State.CHASE,
 			"el jefe inicia el combate al acercarse el jugador")
+	check(not boss.vision_cone.visible and boss._can_see_player(),
+			"los conos son invisibles pero la detección del jefe sigue activa")
 	boss.free()
 	player.free()
 
@@ -159,28 +175,49 @@ func test_boss_enemy() -> void:
 	check(stronger_than_all, "el jefe supera en vida y ataque a todos los enemigos")
 
 	var combatant := Combat.create_enemy_combatant("jefe", 0)
-	check(combatant.display_name == "Jefe 1" and combatant.max_hp == boss_stats["hp"]
+	check(combatant.display_name == "Zorro" and combatant.max_hp == boss_stats["hp"]
 			and combatant.attack == boss_stats["attack"]
 			and is_equal_approx(combatant.speed, boss_stats["speed"])
 			and combatant.hits == boss_stats["hits"]
 			and combatant.get_meta("enemy_type", "") == "jefe",
-			"el combate crea el participante con las estadísticas del jefe")
+			"el combate presenta al jefe como Zorro y conserva sus estadísticas")
+
+	var boss_view_scene := load("res://scenes/actors/combatant_view.tscn") as PackedScene
+	var boss_view := boss_view_scene.instantiate() as FoeView
+	get_root().add_child(boss_view)
+	boss_view.setup(combatant.display_name, combatant.max_hp, combatant.hp,
+			boss_stats["sprite_frames"], null, true)
+	check(boss_view.name_label.text == "Zorro"
+			and not boss_view.name_label.visible
+			and not boss_view.hp_bar.visible
+			and not boss_view.hp_label.visible
+			and boss_view.sprite.position == Vector2(0.0, -24.0),
+			"Zorro conserva el sprite y usa la barra de vida superior")
+	boss_view.free()
 
 	var frames := boss_stats["sprite_frames"] as SpriteFrames
 	check(frames != null, "el sprite bossBase carga sus frames")
 	if frames == null:
 		return
 	var first_frame := frames.get_frame_texture("idle", 0) as AtlasTexture
+	var last_frame := frames.get_frame_texture("idle",
+			frames.get_frame_count("idle") - 1) as AtlasTexture
 	check(first_frame != null and first_frame.atlas.resource_path.ends_with("boss/bossBase.png")
-			and frames.get_frame_count("idle") == 1
-			and first_frame.region.position.x == 224.0,
-			"la animación idle usa el único cuadro visible de bossBase")
+			and last_frame != null and frames.get_frame_count("idle") == 10
+			and first_frame.region.position.x == 0.0
+			and last_frame.region.position.x == 288.0
+			and frames.get_animation_speed("idle") > 0.0
+			and frames.get_animation_loop("idle"),
+			"la animación idle recorre y repite los diez cuadros de bossBase")
 	check(frames.get_animation_names().size() == 1 and frames.has_animation("idle"),
 			"no se anuncian animaciones direccionales o de ataque sin sprites propios")
 
 func test_game_config() -> void:
 	_suite = "Configuración del juego"
 	check(GameConfig.validate(), "los parámetros centrales cumplen sus restricciones")
+	check(GameConfig.PARRY_PERFECT_WINDOW < 0.12
+			and GameConfig.PARRY_GOOD_WINDOW < 0.25,
+			"las ventanas de parry son más cortas y exigentes")
 	check(EnemyTypes.TYPES == GameConfig.ENEMY_STATS
 			and Combat.PLAYER_STATS == GameConfig.PLAYER_STATS
 			and Combat.POWERS == GameConfig.COMBAT_POWERS,
@@ -191,28 +228,369 @@ func test_game_config() -> void:
 			"movimiento del jugador y distancia de activación del jefe son configurables")
 	player.free()
 
+func test_combat_target_selection() -> void:
+	_suite = "Objetivos de combate"
+	var combat_scene := load("res://scenes/game/combat.tscn") as PackedScene
+	var combat := combat_scene.instantiate() as Combat
+	get_root().add_child(combat)
+	combat.player = Combatant.new("Jugador", 60, 10, 14.0, true)
+	var first := Combat.create_enemy_combatant("rata", 0)
+	var second := Combat.create_enemy_combatant("buho", 1)
+	combat.foes = [first, second]
+	combat.available_powers = ["corte"]
+	combat.trie.insert(Combat.POWERS["corte"]["seq"], "corte")
+	combat._setup_ui()
+	combat._set_actions(true)
+
+	var power_button_style := combat.power_button.get_theme_stylebox("normal") \
+			as StyleBoxFlat
+	check(power_button_style != null and power_button_style.bg_color == Color("#cd683d"),
+			"el botón Poder conserva su color naranja original")
+	check(combat.normal_attack_button.disabled and combat.power_button.disabled,
+			"ninguna acción se puede elegir antes de seleccionar un enemigo")
+	combat._select_target(second)
+	check(combat.selected_target == second
+			and combat.foe_rows[second]["view"].arrow.visible
+			and combat.foe_rows[second]["view"].get_node_or_null("TargetRing") == null
+			and not combat.normal_attack_button.disabled
+			and not combat.power_button.disabled
+			and not combat.foe_rows[first]["view"].arrow.visible,
+			"seleccionar un enemigo usa la flecha pixelada sin aro y habilita las acciones")
+	var audio_manager := get_root().get_node_or_null("AudioManager")
+	var target_sound_playing := false
+	if audio_manager != null:
+		for audio_player in audio_manager.get("sfx_players"):
+			if audio_player.playing and audio_player.stream.resource_path \
+					== "res://assets/audio/sfx/ui/target_select.wav":
+				target_sound_playing = true
+				break
+	check(target_sound_playing, "seleccionar un enemigo reproduce el clic de confirmación")
+
+	var premature_space := InputEventKey.new()
+	premature_space.keycode = KEY_SPACE
+	premature_space.pressed = true
+	combat.attacker = second
+	combat.strikes.clear()
+	combat.strikes.enqueue(Combat.StrikeEvent.new(Combat.STRIKE_START))
+	combat.phase_time = 0.0
+	combat.attacking = true
+	var hp_before_premature_press: int = combat.player.hp
+	combat._input(premature_space)
+	var hp_after_premature_press: int = combat.player.hp
+	combat._input(premature_space)
+	check(combat.strikes.is_empty()
+			and hp_after_premature_press < hp_before_premature_press
+			and combat.player.hp == hp_after_premature_press,
+			"un parry anticipado falla y consume el golpe; spamear no recupera ese intento")
+	combat.attacking = false
+
+	var first_hp := first.hp
+	var second_hp := second.hp
+	await combat._on_attack_pressed()
+	check(first.hp == first_hp and second.hp < second_hp,
+			"el ataque normal daña al enemigo seleccionado")
+
+	combat._set_actions(true)
+	combat._select_target(first)
+	combat._on_power_pressed()
+	check(combat.combo_mode and combat.selected_target == first,
+			"el objetivo seleccionado se conserva al iniciar el poder")
+	await combat._cast_power("corte")
+	check(first.hp == first_hp - int(Combat.POWERS["corte"]["value"])
+			and second.hp < second_hp,
+			"un poder de objetivo único golpea al enemigo seleccionado")
+	var expected_shield_position := combat.parry_view.get_global_transform_with_canvas() \
+			.affine_inverse() * combat.player_sprite.get_global_transform_with_canvas().origin \
+			+ Combat.PARRY_SHIELD_OFFSET
+	combat._show_parry_result("perfect")
+	var shield_rect := Rect2(expected_shield_position - ParryView.SHIELD_SIZE / 2.0,
+			ParryView.SHIELD_SIZE)
+	var view_rect := Rect2(Vector2.ZERO, combat.parry_view.size)
+	check(combat.parry_view.shield_position.distance_to(expected_shield_position) < 0.01
+			and combat.parry_view._shield_visible and combat.parry_view.visible
+			and view_rect.encloses(shield_rect),
+			"el escudo queda dentro del lienzo visible, delante del personaje")
+	combat.attacking = false
+	combat._process(0.016)
+	check(combat.parry_view.visible and combat.parry_view.has_feedback(),
+			"el escudo permanece visible tras terminar el turno enemigo")
+	combat.queue_free()
+
+	var boss_battle := combat_scene.instantiate() as Combat
+	get_root().add_child(boss_battle)
+	boss_battle.player = Combatant.new("Jugador", 60, 10, 14.0, true)
+	var boss := Combat.create_enemy_combatant("jefe", 0)
+	boss_battle.foes = [boss]
+	boss_battle._setup_ui()
+	check(boss_battle.boss_hud.visible
+			and not boss_battle.turn_label.visible
+			and not boss_battle.turn_plate.visible
+			and not boss_battle.combo_menu.visible
+			and boss_battle.boss_name_label.text == "Zorro"
+			and boss_battle.boss_name_label.horizontal_alignment == HORIZONTAL_ALIGNMENT_CENTER
+			and boss_battle.boss_name_label.label_settings.font_size >= 18
+			and is_equal_approx(boss_battle.boss_hp_bar.value, boss.max_hp)
+			and boss_battle.boss_hp_bar.size.x > 450.0,
+			"el jefe muestra su nombre centrado y barra superior, sin combos ni turnos")
+	var boss_header_style := boss_battle.boss_hud.get_theme_stylebox("panel") as StyleBoxFlat
+	var boss_hp_fill_style := boss_battle.boss_hp_bar.get_theme_stylebox("fill") as StyleBoxFlat
+	check(boss_header_style != null
+			and boss_header_style.corner_radius_top_left == 0
+			and boss_header_style.corner_radius_top_right == 0
+			and boss_header_style.corner_radius_bottom_left == 0
+			and boss_header_style.corner_radius_bottom_right == 0
+			and boss_hp_fill_style != null
+			and boss_hp_fill_style.corner_radius_top_left == 0
+			and boss_hp_fill_style.corner_radius_top_right == 0
+			and boss_hp_fill_style.corner_radius_bottom_left == 0
+			and boss_hp_fill_style.corner_radius_bottom_right == 0
+			and boss_battle.boss_hp_bar.get_child_count() == 3,
+			"el HUD del jefe conserva esquinas pixeladas y cuatro tramos de vida")
+	boss.take_damage(25)
+	boss_battle._refresh()
+	check(is_equal_approx(boss_battle.boss_hp_bar.value, boss.max_hp - 25)
+			and boss_battle.boss_hp_label.text == "%d / %d" % [
+					boss.max_hp - 25, boss.max_hp],
+			"la barra superior refleja el daño recibido por el jefe")
+	var boss_view: FoeView = boss_battle.foe_rows[boss]["view"]
+	var recoil_direction := 1.0 if boss_view.global_position.x > 240.0 else -1.0
+	boss_view.play_damage(1, &"physical", false)
+	check(boss_view.is_boss and boss_view._motion_tween.is_running()
+			and boss_view.sprite.scale == boss_view._sprite_scale
+			and is_zero_approx(boss_view.sprite.rotation),
+			"el jefe recibe el golpe sin torsión ni deformación")
+	await create_timer(0.04).timeout
+	check((boss_view.sprite.position.x - boss_view._sprite_base.x) * recoil_direction > 0.0,
+			"el jefe retrocede en la dirección opuesta al impacto")
+	boss_battle.queue_free()
+	await process_frame
+
+func test_parry_visual() -> void:
+	_suite = "Visual de parry"
+	var shield := load("res://assets/sprites/characters/parry.png") as Texture2D
+	var view := ParryView.new()
+	get_root().add_child(view)
+	view.show_result("perfect")
+	var initial_scale := view._shield_scale
+	check(view._shield_tween != null and view._shield_tween.is_running()
+			and view._spark_alpha > 0.0 and initial_scale < 1.0,
+			"el bloqueo inicia una entrada animada con destellos pixelados")
+	await create_timer(0.06).timeout
+	check(view._shield_scale > initial_scale and view._spark_travel > 0.0,
+			"el escudo avanza y los destellos se separan durante el impacto")
+	var perfect_shield_visible := view._shield_visible
+	view.show_result("good")
+	var good_shield_visible := view._shield_visible
+	view.show_result("miss")
+	var miss_shield_visible := view._shield_visible
+	check(shield != null and shield.get_size() == Vector2(16.0, 16.0),
+			"el icono de escudo se carga desde parry.png")
+	check(ParryView.SHIELD_SIZE.x >= shield.get_width() * 4.0
+			and ParryView.SHIELD_SIZE.x == ParryView.SHIELD_SIZE.y
+			and perfect_shield_visible and good_shield_visible
+			and not miss_shield_visible,
+			"el escudo cubre mejor al jugador y no aparece al fallar")
+	check(view._result_color == Color("a64c4c")
+			and view._result_color != Color("c100bc"),
+			"el fallo usa terracota apagado en lugar de neón magenta")
+	var physical_space := InputEventKey.new()
+	physical_space.physical_keycode = KEY_SPACE
+	var logical_space := InputEventKey.new()
+	logical_space.keycode = KEY_SPACE
+	check(Combat._is_parry_key(physical_space)
+			and Combat._is_parry_key(logical_space),
+			"el parry reconoce la tecla ESPACIO física y lógica")
+	view.lead = 0.8
+	view.good = 0.25
+	view.perfect = 0.12
+	var radius_at_lead := view._ring_radius(view.lead)
+	var radius_at_perfect_start := view._ring_radius(view.perfect)
+	var radius_at_perfect_end := view._ring_radius(-view.perfect)
+	var radius_at_miss := view._ring_radius(-view.good)
+	check(radius_at_lead > radius_at_perfect_start
+			and radius_at_perfect_start == ParryView.PERFECT_ZONE_OUTER_RADIUS
+			and radius_at_perfect_end == ParryView.PERFECT_ZONE_INNER_RADIUS
+			and radius_at_miss == ParryView.RING_INNER_RADIUS
+			and Combat._parry_grade(Combat.PERFECT_WINDOW) == "perfect"
+			and Combat._parry_grade(Combat.PERFECT_WINDOW + 0.01) == "good"
+			and Combat._parry_grade(Combat.GOOD_WINDOW + 0.01) == "miss",
+			"el aro converge a la ventana perfecta y clasifica los tiempos límite")
+	view.queue_free()
+
+func test_music_manager() -> void:
+	_suite = "Música"
+	var music_manager := get_root().get_node_or_null("MusicManager")
+	check(music_manager != null, "el gestor de música está disponible como autoload")
+	if music_manager == null:
+		return
+
+	var music_script := music_manager.get_script() as GDScript
+	var track_paths: Dictionary = music_script.get_script_constant_map().get(
+			"TRACK_PATHS", {})
+	var expected_tracks := ["menu", "exploration", "combat", "victory", "defeat"]
+	check(track_paths.size() == expected_tracks.size(),
+			"el gestor registra todas las pistas disponibles")
+	for track in expected_tracks:
+		var music_path: String = track_paths.get(track, "")
+		var stream := load(music_path) as AudioStreamWAV if not music_path.is_empty() else null
+		check(stream != null and stream.get_length() > 0.0 and stream.data.size() > 0,
+				"la pista %s carga con datos de audio" % track)
+		var configured_stream := music_manager.call("_load_track", track) as AudioStreamWAV
+		var should_loop: bool = track != "victory"
+		check(configured_stream != null
+				and configured_stream.loop_mode == (
+						AudioStreamWAV.LOOP_FORWARD if should_loop
+						else AudioStreamWAV.LOOP_DISABLED),
+				"la pista %s tiene el modo de reproducción esperado" % track)
+		if should_loop and configured_stream != null:
+			check(configured_stream.loop_begin == 0
+					and configured_stream.loop_end == roundi(
+							configured_stream.get_length() * configured_stream.mix_rate),
+					"la pista %s configura el rango completo como bucle" % track)
+
+	var music_player := music_manager.get("music_player") as AudioStreamPlayer
+	check(music_player != null, "el gestor crea un reproductor persistente")
+	if music_player == null:
+		return
+
+	music_manager.call("play_music", "exploration")
+	check(music_manager.get("current_track") == "exploration"
+			and music_player.bus == "Music" and music_player.playing
+			and is_equal_approx(music_player.volume_db, -3.0),
+			"la exploración se reproduce en Music con su nivel de pista")
+	music_manager.call("play_music", "combat")
+	check(music_manager.get("current_track") == "combat"
+			and music_player.playing
+			and music_player.stream.resource_path == track_paths["combat"],
+			"el combate cambia a su pista y mantiene reproducción")
+	music_manager.call("play_music", "victory")
+	var victory_stream := music_player.stream as AudioStreamWAV
+	check(music_manager.get("current_track") == "victory"
+			and music_player.playing
+			and victory_stream.loop_mode == AudioStreamWAV.LOOP_DISABLED,
+			"la victoria se reproduce una sola vez, sin bucle")
+	music_player.stop()
+
+func test_audio_volume_config() -> void:
+	_suite = "Configuración de volumen"
+	var audio := get_root().get_node_or_null("AudioManager")
+	check(audio != null, "el gestor de audio está disponible para los volúmenes configurables")
+	if audio == null:
+		return
+
+	var volume_config: AudioVolumeConfig = audio.get_script().get_script_constant_map() \
+			.get("VOLUME_CONFIG") as AudioVolumeConfig
+	check(volume_config != null,
+			"el gestor usa el recurso editable de configuración de volumen")
+	if volume_config == null:
+		return
+
+	var music_bus := AudioServer.get_bus_index("Music")
+	var sfx_bus := AudioServer.get_bus_index("SFX")
+	check(music_bus >= 0 and sfx_bus >= 0 and music_bus != sfx_bus,
+			"música y efectos mantienen buses independientes")
+	var music_manager := get_root().get_node_or_null("MusicManager")
+	var music_player := music_manager.get("music_player") as AudioStreamPlayer \
+			if music_manager != null else null
+	check(music_player != null and music_player.bus == "Music",
+			"el reproductor musical usa el bus ajustable de música")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(music_bus),
+			linear_to_db(volume_config.music_volume_percent / 100.0)),
+			"el recurso controla el volumen general de música")
+
+	var sfx_paths: Dictionary = audio.get_script().get_script_constant_map().get(
+			"SFX_PATHS", {})
+	var sfx_volumes: Dictionary = volume_config.sfx_volume_percent
+	check(sfx_volumes.size() == sfx_paths.size(),
+			"el recurso define un nivel individual para cada efecto")
+	var all_effects_configured := true
+	for effect in sfx_paths:
+		if not sfx_volumes.has(effect):
+			all_effects_configured = false
+	check(all_effects_configured,
+			"todas las claves de volumen coinciden con el catálogo de efectos")
+
+	sfx_volumes["player_attack"] = 50.0
+	var lowered_attack_volume: float = audio.call("get_sfx_volume_db",
+			"player_attack", -4.0)
+	sfx_volumes["player_attack"] = 100.0
+	check(is_equal_approx(lowered_attack_volume, -4.0 + linear_to_db(0.5)),
+			"ajustar un efecto modifica su ganancia sin cambiar los demás")
+	sfx_volumes["player_attack"] = 0.0
+	var muted_attack_volume: float = audio.call("get_sfx_volume_db",
+			"player_attack", -4.0)
+	sfx_volumes["player_attack"] = 100.0
+	check(muted_attack_volume <= -80.0,
+			"un efecto con volumen cero queda silenciado")
+	check(is_equal_approx(AudioServer.get_bus_volume_db(sfx_bus), 0.0),
+			"los ajustes individuales conservan la ganancia base del bus SFX")
+
 func test_audio_feedback() -> void:
 	_suite = "Audio"
+	var audio_manager := get_root().get_node_or_null("AudioManager")
+	var sfx_players: Array = audio_manager.get("sfx_players") if audio_manager != null else []
+	var audio_constants: Dictionary = audio_manager.get_script().get_script_constant_map() \
+			if audio_manager != null else {}
+	var sfx_paths: Dictionary = audio_constants.get("SFX_PATHS", {})
+	check(not sfx_players.is_empty() and sfx_players[0].bus == "SFX",
+			"el enrutamiento existente de efectos se mantiene")
+
 	const ENEMY_HURT_PATH := "res://assets/audio/sfx/enemies/enemy_hurt.wav"
-	check(AudioManager.SFX_PATHS.get("enemy_hurt", "") == ENEMY_HURT_PATH,
+	check(sfx_paths.get("enemy_hurt", "") == ENEMY_HURT_PATH,
 			"el gestor registra el efecto de daño de enemigo")
 	var enemy_hurt := load(ENEMY_HURT_PATH) as AudioStreamWAV
 	check(enemy_hurt != null and enemy_hurt.get_length() > 0.0,
 			"el efecto de daño de enemigo carga como recurso reproducible")
-	var boss_sounds := {
-		"boss_entrance": 0.90,
-		"boss_attack": 0.55,
-		"boss_hurt": 0.30,
-		"boss_defeat": 1.10,
-	}
+	const POWER_CAST_PATH := "res://assets/audio/sfx/skills/power_cast.wav"
+	check(sfx_paths.get("power_cast", "") == POWER_CAST_PATH,
+			"el gestor registra el nuevo efecto de lanzamiento de poder")
+	var power_cast := load(POWER_CAST_PATH) as AudioStreamWAV
+	check(power_cast != null and power_cast.get_length() > 0.0
+			and power_cast.data.size() > 0,
+			"el efecto de poder contiene audio reproducible")
+	if audio_manager != null and power_cast != null:
+		audio_manager.call("play_sfx", "power_cast", -7.0)
+		var power_is_playing := false
+		for player in sfx_players:
+			if player.playing and player.stream.resource_path == POWER_CAST_PATH:
+				power_is_playing = true
+				break
+		check(power_is_playing, "activar el efecto de poder lo reproduce en el bus SFX")
+	const TARGET_SELECT_PATH := "res://assets/audio/sfx/ui/target_select.wav"
+	var target_select := load(TARGET_SELECT_PATH) as AudioStreamWAV
+	check(sfx_paths.get("target_select", "") == TARGET_SELECT_PATH
+			and target_select != null and target_select.get_length() > 0.0,
+			"la selección de objetivos tiene un efecto de clic dedicado")
+	const HELP_HINT_PATH := "res://assets/audio/sfx/world/help_hint.wav"
+	var help_hint := load(HELP_HINT_PATH) as AudioStreamWAV
+	var door_script := load("res://scripts/world/door.gd") as GDScript
+	var glow_duration := float(door_script.get_script_constant_map().get(
+			"GLOW_DURATION", 0.0)) if door_script != null else 0.0
+	var has_h_help_binding := false
+	for input_event in InputMap.action_get_events("help"):
+		if input_event is InputEventKey and input_event.physical_keycode == KEY_H:
+			has_h_help_binding = true
+			break
+	check(has_h_help_binding and help_hint != null and help_hint.data.size() > 0
+			and is_equal_approx(help_hint.get_length(), glow_duration),
+			"pulsar H tiene un sonido de ayuda de la misma duración que el halo")
+	if audio_manager != null and help_hint != null:
+		audio_manager.call("play_sfx", "help_hint", -9.0)
+		var hint_is_playing := false
+		for player in sfx_players:
+			if player.playing and player.stream.resource_path == HELP_HINT_PATH:
+				hint_is_playing = true
+				break
+		check(hint_is_playing, "el efecto de pista se reproduce en el bus SFX")
+	var boss_sounds := ["boss_entrance", "boss_attack", "boss_hurt", "boss_defeat"]
 	for sound_name in boss_sounds:
-		var sound_path: String = AudioManager.SFX_PATHS.get(sound_name, "")
+		var sound_path: String = sfx_paths.get(sound_name, "")
 		if sound_path.is_empty():
-			check(false, "%s está registrado y carga con su duración de placeholder" % sound_name)
+			check(false, "%s está registrado y carga como WAV" % sound_name)
 			continue
 		var sound := load(sound_path) as AudioStreamWAV
-		check(sound != null and is_equal_approx(sound.get_length(), boss_sounds[sound_name]),
-				"%s está registrado y carga con su duración de placeholder" % sound_name)
+		check(sound != null and sound.get_length() > 0.0 and sound.data.size() > 0,
+				"%s está registrado y carga como WAV reproducible" % sound_name)
 
 func test_player_step_audio() -> void:
 	_suite = "Audio"
@@ -223,7 +601,10 @@ func test_player_step_audio() -> void:
 			and not PlayerActor.should_play_step(&"idle_down", 0, true)
 			and not PlayerActor.should_play_step(&"move_up", 0, false),
 			"no se generan pisadas en cuadros intermedios, quieto o bloqueado")
-	check(AudioManager.SFX_PATHS.has("player_step"),
+	var audio_manager := get_root().get_node_or_null("AudioManager")
+	var sfx_paths: Dictionary = audio_manager.get_script().get_script_constant_map() \
+			.get("SFX_PATHS", {}) if audio_manager != null else {}
+	check(sfx_paths.has("player_step"),
 			"el gestor registra el efecto de pisada del jugador")
 
 func _print_summary() -> void:

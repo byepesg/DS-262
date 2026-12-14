@@ -7,31 +7,38 @@ extends Node2D
 @onready var name_label: Label = %NameLabel
 @onready var hp_bar: ProgressBar = %HPBar
 @onready var hp_label: Label = %HPLabel
-@onready var attack_button: Button = %AttackButton
+@onready var target_button: Button = %TargetButton
 @onready var arrow: Polygon2D = %Arrow
 
 const COMBAT_SCALE := 3.5
 
 var max_hp: int = 1
 var alive: bool = true
+var is_boss: bool = false
 var _sprite_base: Vector2
 var _sprite_scale: Vector2
 var _hit_stopped: bool = false
 var battle_effects: BattleEffects
 var _motion_tween: Tween
 var _flash_tween: Tween
+var _selected: bool = false
 
 func _ready() -> void:
 	_sprite_base = sprite.position
 	_sprite_scale = sprite.scale
-	attack_button.mouse_entered.connect(func(): arrow.visible = not attack_button.disabled)
-	attack_button.mouse_exited.connect(func(): arrow.visible = false)
-	attack_button.pressed.connect(func(): arrow.visible = false)
+	target_button.mouse_entered.connect(func(): arrow.visible = _selected or not target_button.disabled)
+	target_button.mouse_exited.connect(func(): arrow.visible = _selected)
+	target_button.pressed.connect(func(): arrow.visible = _selected)
 	_play_idle()
 
 func setup(display_name: String, p_max_hp: int, hp: int, frames: SpriteFrames,
-		effects: BattleEffects) -> void:
+		effects: BattleEffects, is_boss: bool = false) -> void:
 	name_label.text = display_name
+	self.is_boss = is_boss
+	if is_boss:
+		name_label.visible = false
+		hp_bar.visible = false
+		hp_label.visible = false
 	max_hp = p_max_hp
 	battle_effects = effects
 	sprite.sprite_frames = frames
@@ -42,6 +49,10 @@ func setup(display_name: String, p_max_hp: int, hp: int, frames: SpriteFrames,
 	hp_bar.value = hp
 	hp_label.text = "%d/%d" % [hp, max_hp]
 	_play_idle()
+
+func set_selected(value: bool) -> void:
+	_selected = value
+	arrow.visible = value
 
 func _fit_sprite() -> void:
 	if sprite.sprite_frames == null:
@@ -74,6 +85,10 @@ func _reset_visuals() -> void:
 	sprite.modulate = Color.WHITE
 
 func _animate_hurt() -> void:
+	if is_boss:
+		_animate_boss_recoil()
+		return
+
 	var direction := -1.0 if global_position.x > 240.0 else 1.0
 	var t := create_tween()
 	_motion_tween = t
@@ -96,6 +111,19 @@ func _animate_hurt() -> void:
 	_flash_tween.tween_property(sprite, "modulate", Color(2.5, 2.2, 1.8), 0.045)
 	_flash_tween.tween_property(sprite, "modulate", Color(1.0, 0.28, 0.22), 0.06)
 	_flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.2)
+
+func _animate_boss_recoil() -> void:
+	var direction := 1.0 if global_position.x > 240.0 else -1.0
+	var t := create_tween()
+	_motion_tween = t
+	t.tween_property(sprite, "position:x", _sprite_base.x + direction * 10.0, 0.07) \
+			.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	t.tween_property(sprite, "position:x", _sprite_base.x, 0.18) \
+			.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+
+	_flash_tween = create_tween()
+	_flash_tween.tween_property(sprite, "modulate", Color(1.35, 1.12, 1.05), 0.05)
+	_flash_tween.tween_property(sprite, "modulate", Color.WHITE, 0.14)
 
 # Embestida hacia el jugador (a la izquierda)
 func play_attack() -> void:

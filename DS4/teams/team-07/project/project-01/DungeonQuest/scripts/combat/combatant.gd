@@ -9,7 +9,6 @@ var hp: int
 var attack: int
 var speed: float
 var is_player: bool
-var defending: bool = false
 var hits: int = 2
 
 func _init(n: String, hp_max: int, atk: int, spd: float, player: bool) -> void:

@@ -26,7 +26,7 @@ const BOSS_ENGAGE_RADIUS := 56.0
 # Player exploration movement and turn-based combat stats
 const PLAYER_MOVE_SPEED := 75.0
 const PLAYER_STATS := {
-	"name": "Jugador",
+	"name": "Claudio",
 	"max_hp": 60,
 	"attack": 10,
 	"speed": 10.0,
@@ -44,8 +44,8 @@ const MAX_AP := 6
 const COMBO_KEY_TIME_LIMIT := 2.0
 const STRIKE_START := 0.9
 const STRIKE_GAP := 0.8
-const PARRY_PERFECT_WINDOW := 0.12
-const PARRY_GOOD_WINDOW := 0.25
+const PARRY_PERFECT_WINDOW := 0.08
+const PARRY_GOOD_WINDOW := 0.16
 const PARRY_COUNTER_DAMAGE := 4
 const COMBAT_POWERS := {
 	"corte": {"name": "Corte", "seq": ["down", "right"], "cost": 2, "kind": "single", "value": 16, "effect": "physical"},

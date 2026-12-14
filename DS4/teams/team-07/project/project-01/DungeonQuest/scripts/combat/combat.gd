@@ -14,14 +14,15 @@ extends CanvasLayer
 #
 # Nodos que DEBE tener scenes/game/combat.tscn (con "Acceder como nombre único"):
 #   %TurnLabel  %FoeSlots  %PlayerBar  %PlayerHPLabel  %APLabel
-#   %DefendButton  %PowerButton  %ParryView  %ComboBox  %ComboView
-#   %ComboBar  %LogLabel
-# Y scenes/actors/combatant_row.tscn: %NameLabel  %HPBar  %AttackButton
+#   %NormalAttackButton  %PowerButton  %ParryView  %ComboBox  %ComboView
+#   %ComboBar  %BossHUD  %LogLabel
+# Y scenes/actors/combatant_view.tscn: %NameLabel  %HPBar  %TargetButton
 
 signal finished(player_won: bool, player_hp: int)
 
 const FOE_VIEW := preload("res://scenes/actors/combatant_view.tscn")
 const COMBO_ARROW_SCRIPT := preload("res://scripts/combat/combo_arrows.gd")
+const BOSS_TYPE := "jefe"
 
 const PLAYER_STATS := GameConfig.PLAYER_STATS
 
@@ -47,11 +48,13 @@ const STRIKE_GAP := GameConfig.STRIKE_GAP
 const PERFECT_WINDOW := GameConfig.PARRY_PERFECT_WINDOW
 const GOOD_WINDOW := GameConfig.PARRY_GOOD_WINDOW
 const PARRY_COUNTER := GameConfig.PARRY_COUNTER_DAMAGE
+const PARRY_SHIELD_OFFSET := Vector2(18.0, 4.0)
 const END_DELAY := 0.6
 const MENU_FONT := preload("res://assets/fonts/modern_dos_8x16.ttf")
 const BREAK_LOSES_TURN := true   # true: equivocarte de flecha también cuesta el turno
 
 @onready var combo_menu: MenuButton = %ComboMenu
+@onready var turn_plate: Panel = %TurnPlate
 
 class StrikeEvent extends RefCounted:
 	var time: float
@@ -66,12 +69,16 @@ class StrikeEvent extends RefCounted:
 @onready var player_bar: ProgressBar = %PlayerBar
 @onready var player_hp_label: Label = %PlayerHPLabel
 @onready var ap_label: Label = %APLabel
-@onready var defend_button: Button = %DefendButton
+@onready var normal_attack_button: Button = %NormalAttackButton
 @onready var power_button: Button = %PowerButton
 @onready var parry_view: ParryView = %ParryView
 @onready var combo_box: Control = %ComboBox
 @onready var combo_view: Control = %ComboView
 @onready var combo_bar: ProgressBar = %ComboBar
+@onready var boss_hud: Panel = %BossHUD
+@onready var boss_name_label: Label = %BossNameLabel
+@onready var boss_hp_bar: ProgressBar = %BossHPBar
+@onready var boss_hp_label: Label = %BossHPLabel
 @onready var battle_effects: BattleEffects = $Stage/BattleEffects
 
 var player: Combatant
@@ -81,6 +88,9 @@ var clock: float = 0.0
 var over: bool = false
 var ap: int = START_AP
 var available_powers: Array = []   # ids de poderes desbloqueados en el árbol de habilidades
+var selected_target: Combatant
+var boss_foe: Combatant
+var player_action_ready: bool = false
 
 # Ataque enemigo
 var strikes := CircularQueue.new()
@@ -95,7 +105,7 @@ var combo_mode: bool = false
 var combo_time: float = 0.0
 var combo_buffer := CircularQueue.new()
 
-var foe_rows: Dictionary = {}     # Combatant -> {"bar": ProgressBar, "button": Button}
+var foe_rows: Dictionary = {}     # Combatant -> {"view": FoeView, "target_button": Button}
 var log_lines: Array = []
 func _init() -> void:
 	layer = 60
@@ -126,7 +136,9 @@ func start(player_hp: int, foe_types: Array, unlocked: Array = []) -> void:
 
 static func create_enemy_combatant(enemy_type: String, index: int) -> Combatant:
 	var stats := EnemyTypes.get_stats(enemy_type)
-	var foe := Combatant.new("%s %d" % [stats["name"], index + 1], stats["hp"],
+	var display_name: String = "Zorro" if enemy_type == "jefe" \
+			else "%s %d" % [stats["name"], index + 1]
+	var foe := Combatant.new(display_name, stats["hp"],
 			stats["attack"], stats["speed"], false)
 	foe.hits = int(stats["hits"])
 	foe.set_meta("sprite_frames", stats["sprite_frames"])
@@ -142,11 +154,26 @@ func _setup_ui() -> void:
 	var turn_settings := turn_label.label_settings.duplicate() as LabelSettings
 	turn_settings.font_size = 8
 	turn_label.label_settings = turn_settings
+	boss_foe = null
+	for foe in foes:
+		if foe.get_meta("enemy_type", "") == BOSS_TYPE:
+			boss_foe = foe
+			break
+	var boss_encounter := boss_foe != null
+	boss_hud.visible = boss_encounter
+	turn_label.visible = not boss_encounter
+	turn_plate.visible = not boss_encounter
+	combo_menu.visible = not boss_encounter
+	if boss_encounter:
+		boss_name_label.text = boss_foe.display_name
+		boss_hp_bar.max_value = boss_foe.max_hp
+		boss_hp_bar.value = boss_foe.hp
+		boss_hp_label.text = "%d / %d" % [boss_foe.hp, boss_foe.max_hp]
 
 	# ESPACIO es el parry: que no pulse botones por accidente
-	defend_button.focus_mode = Control.FOCUS_NONE
+	normal_attack_button.focus_mode = Control.FOCUS_NONE
 	power_button.focus_mode = Control.FOCUS_NONE
-	defend_button.pressed.connect(_on_defend_pressed)
+	normal_attack_button.pressed.connect(_on_attack_pressed)
 	power_button.pressed.connect(_on_power_pressed)
 	combo_box.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	if available_powers.is_empty():
@@ -154,11 +181,12 @@ func _setup_ui() -> void:
 
 	parry_view.lead = STRIKE_GAP
 	parry_view.perfect = PERFECT_WINDOW
+	parry_view.good = GOOD_WINDOW
 	parry_view.visible = false
 	combo_bar.max_value = KEY_TIME_LIMIT
 	combo_box.visible = false
 	combo_box.pivot_offset = combo_box.size / 2.0
-	_setup_button_motion(defend_button)
+	_setup_button_motion(normal_attack_button)
 	_setup_button_motion(power_button)
 	_setup_button_motion(combo_menu)
 
@@ -167,19 +195,21 @@ func _setup_ui() -> void:
 	for i in foes.size():
 		var foe: Combatant = foes[i]
 		var view: FoeView = FOE_VIEW.instantiate()
-		slots[mini(i, slots.size() - 1)].add_child(view)
+		var slot: Marker2D = slots[mini(i, slots.size() - 1)]
+		var is_boss: bool = foe.get_meta("enemy_type", "") == "jefe"
+		slot.add_child(view)
 		view.setup(foe.display_name, foe.max_hp, foe.hp,
-				foe.get_meta("sprite_frames"), battle_effects)
-		view.attack_button.focus_mode = Control.FOCUS_NONE
-		view.attack_button.pressed.connect(_on_attack_pressed.bind(foe))
-		_setup_button_motion(view.attack_button)
-		foe_rows[foe] = {"view": view, "button": view.attack_button}
+				foe.get_meta("sprite_frames"), battle_effects, is_boss)
+		view.target_button.focus_mode = Control.FOCUS_NONE
+		view.target_button.pressed.connect(_select_target.bind(foe))
+		foe_rows[foe] = {"view": view, "target_button": view.target_button}
 	log_label.get_v_scroll_bar().modulate.a = 0.0   # oculta la barra de scroll
 	combo_menu.focus_mode = Control.FOCUS_NONE
 	var popup := combo_menu.get_popup()
 	popup.add_theme_font_override("font", MENU_FONT)
 	popup.add_theme_font_size_override("font_size", 16)
 	_refresh_combo_menu()
+	_set_actions(false)
 	
 func _refresh_combo_menu() -> void:
 	var popup := combo_menu.get_popup()
@@ -223,13 +253,18 @@ func _refresh() -> void:
 	ap_label.text = "PA %d/%d" % [ap, MAX_AP]
 	for foe in foes:
 		foe_rows[foe]["view"].update_hp(foe.hp)
+	if boss_foe != null:
+		boss_hp_bar.value = boss_foe.hp
+		boss_hp_label.text = "%d / %d" % [boss_foe.hp, boss_foe.max_hp]
 	_refresh_combo_menu()
 
 func _set_actions(enabled: bool) -> void:
-	defend_button.disabled = not enabled
+	player_action_ready = enabled
+	var has_target := selected_target != null and selected_target.is_alive()
 	var no_powers := available_powers.is_empty()
 	var no_ap := ap < _min_cost()
-	power_button.disabled = (not enabled) or no_powers or no_ap
+	normal_attack_button.disabled = (not enabled) or not has_target
+	power_button.disabled = (not enabled) or not has_target or no_powers or no_ap
 	if no_powers:
 		power_button.text = "Poder"
 	elif no_ap:
@@ -238,7 +273,7 @@ func _set_actions(enabled: bool) -> void:
 		power_button.text = "Poder"
 	combo_menu.disabled = (not enabled) or no_powers
 	for foe in foes:
-		foe_rows[foe]["button"].disabled = (not enabled) or (not foe.is_alive())
+		foe_rows[foe]["target_button"].disabled = (not enabled) or (not foe.is_alive())
 		
 func _log(text: String) -> void:
 	log_lines.append(text)
@@ -270,9 +305,9 @@ func _next_turn() -> void:
 			break
 	if actor == null:
 		return
+	_clear_selected_target()
 	clock = heap.last_priority
 	heap.push(actor, clock + actor.next_delay())   # programa su siguiente turno
-	actor.defending = false
 
 	turn_label.text = "Turno de: %s\nSiguientes: %s" % [actor.display_name, _preview_order()]
 	_refresh()
@@ -304,21 +339,36 @@ func _all_foes_dead() -> bool:
 			return false
 	return true
 
-func _first_alive_foe() -> Combatant:
-	for f in foes:
-		if f.is_alive():
-			return f
-	return null
+func _select_target(foe: Combatant) -> void:
+	if over or not player_action_ready or not foe.is_alive():
+		return
+	selected_target = foe
+	for candidate in foes:
+		foe_rows[candidate]["view"].set_selected(candidate == foe)
+	var audio := get_node_or_null("/root/AudioManager")
+	if audio != null:
+		audio.play_sfx("target_select", -10.0)
+	_set_actions(true)
+	_log("Objetivo: %s. Elige ataque normal o poder." % foe.display_name)
+
+func _clear_selected_target() -> void:
+	selected_target = null
+	for foe in foes:
+		if foe_rows.has(foe):
+			foe_rows[foe]["view"].set_selected(false)
 
 # ---------- Acciones del jugador ----------
 
 func _roll(base: int) -> int:
 	return maxi(1, base + randi_range(-1, 1))
 
-func _on_attack_pressed(foe: Combatant) -> void:
-	if over or not foe.is_alive():
+func _on_attack_pressed() -> void:
+	if over or not player_action_ready or selected_target == null \
+			or not selected_target.is_alive():
 		return
+	var foe := selected_target
 	_set_actions(false)
+	_clear_selected_target()
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
 		audio.play_sfx("player_attack", -4.0)
@@ -333,24 +383,11 @@ func _on_attack_pressed(foe: Combatant) -> void:
 	_play_player_animation("idle_right")
 	_next_turn()
 
-func _on_defend_pressed() -> void:
-	if over:
-		return
-	_set_actions(false)
-	player.defending = true
-	_gain_ap(1)
-	var audio := get_node_or_null("/root/AudioManager")
-	if audio != null:
-		audio.play_sfx("ui_confirm", -8.0)
-	_log("Te preparas para el golpe. (+1 PA)")
-	_refresh()
-	await get_tree().create_timer(STEP_DELAY).timeout
-	_next_turn()
-
 # ---------- Combos (trie) ----------
 
 func _on_power_pressed() -> void:
-	if over:
+	if over or not player_action_ready or selected_target == null \
+			or not selected_target.is_alive():
 		return
 	_set_actions(false)
 	var audio := get_node_or_null("/root/AudioManager")
@@ -370,7 +407,7 @@ func _close_combo_panel() -> void:
 	combo_mode = false
 	combo_buffer.clear()
 	combo_box.visible = false
-	parry_view.visible = attacking
+	parry_view.visible = attacking or parry_view.has_feedback()
 
 # Cancelar no gasta el turno
 func _cancel_combo(reason: String) -> void:
@@ -412,6 +449,11 @@ func _set_combo_bar_color(color: Color) -> void:
 	combo_bar.add_theme_stylebox_override("fill", fill)
 	
 func _cast_power(id: String) -> void:
+	if selected_target == null or not selected_target.is_alive():
+		_close_combo_panel()
+		_log("Selecciona un enemigo antes de lanzar un poder.")
+		_set_actions(true)
+		return
 	var p: Dictionary = POWERS[id]
 	var cost: int = int(p["cost"])
 	var value: int = int(p["value"])
@@ -423,7 +465,7 @@ func _cast_power(id: String) -> void:
 
 	var audio := get_node_or_null("/root/AudioManager")
 	if audio != null:
-		audio.play_sfx("ui_confirm", -8.0)
+		audio.play_sfx("power_cast", -7.0)
 
 	combo_mode = false
 	combo_bar.value = KEY_TIME_LIMIT
@@ -444,7 +486,7 @@ func _cast_power(id: String) -> void:
 	match p["kind"]:
 		"single":
 			_play_player_animation("cast_right", "attack_right")
-			var foe := _first_alive_foe()
+			var foe := selected_target
 			_damage_foe(foe, value, StringName(p["effect"]))
 			_log("%s: %d de daño a %s." % [p["name"], value, foe.display_name])
 		"all":
@@ -590,7 +632,8 @@ func _process(delta: float) -> void:
 		if parry_view.active:
 			parry_view.active = false
 			parry_view.queue_redraw()
-		parry_view.visible = false
+		if not parry_view.has_feedback():
+			parry_view.visible = false
 		return
 
 	phase_time += delta
@@ -626,24 +669,39 @@ func _input(event: InputEvent) -> void:
 		return
 
 	# Parry
-	if attacking and key.keycode == PARRY_KEY:
+	if attacking and _is_parry_key(key):
 		var head: StrikeEvent = strikes.peek()
 		if head == null:
 			return
 		var diff: float = absf(phase_time - head.time)
-		if diff > GOOD_WINDOW:
-			return     # demasiado pronto: se ignora
 		strikes.dequeue()
-		_apply_strike("perfect" if diff <= PERFECT_WINDOW else "good")
+		_apply_strike(_parry_grade(diff))
 		get_viewport().set_input_as_handled()
 
+static func _parry_grade(diff: float) -> String:
+	if diff <= PERFECT_WINDOW:
+		return "perfect"
+	if diff <= GOOD_WINDOW:
+		return "good"
+	return "miss"
+
+static func _is_parry_key(key: InputEventKey) -> bool:
+	return key.keycode == PARRY_KEY or key.physical_keycode == PARRY_KEY
+
 # Resuelve el golpe de la cabeza de la cola según la respuesta
-func _apply_strike(grade: String) -> void:
+func _parry_shield_position() -> Vector2:
+	var player_screen_position := player_sprite.get_global_transform_with_canvas().origin
+	var view_transform := parry_view.get_global_transform_with_canvas()
+	return view_transform.affine_inverse() * player_screen_position + PARRY_SHIELD_OFFSET
+
+func _show_parry_result(grade: String) -> void:
+	parry_view.shield_position = _parry_shield_position()
 	parry_view.show_result(grade)
+
+func _apply_strike(grade: String) -> void:
+	_show_parry_result(grade)
 	var audio := get_node_or_null("/root/AudioManager")
 	var dmg: int = _roll(attacker.attack)
-	if player.defending:
-		dmg = ceili(dmg / 2.0)
 	match grade:
 		"perfect":
 			dmg = 0
@@ -678,6 +736,7 @@ func _finish(won: bool) -> void:
 		return
 	over = true
 	_set_actions(false)
+	_clear_selected_target()
 	attacking = false
 	parry_view.active = false
 	parry_view.visible = false

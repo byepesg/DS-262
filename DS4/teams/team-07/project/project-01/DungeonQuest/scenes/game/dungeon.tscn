@@ -13,3 +13,11 @@ y_sort_enabled = true
 y_sort_enabled = true
 position = Vector2(242, 202)
 collision_mask = 15
+
+[node name="ColorRect" type="ColorRect" parent="." unique_id=286617240]
+z_index = 1000
+offset_left = -2536.0
+offset_top = -896.0
+offset_right = 1832.0
+offset_bottom = 1360.0
+color = Color(0, 0, 0, 1)
