@@ -48,7 +48,7 @@ def analizar_actividad_canales(ruta_archivo):
 
     for canal in canales_emg:
         # Extraer señal completa del canal
-        datos = raw.get_data(picks=[canal])[0]
+        datos = raw.get_data(picks=canal)[0]
         
         # Dividir en ventanas de 200 muestras (400 ms) para simular tu cola circular
         tamano_ventana = 200
