@@ -1,0 +1,489 @@
+[
+{
+"tipo": "ejecucion",
+"campos": {
+"objeto": "svchost.exe",
+"padre": "desconocido",
+"senales": [
+"memoria"
+],
+"sistema": "windows"
+},
+"libre": "ejecute un archivo y mi pc inicio y mato un proceso y ahora hay un svchost sospechoso",
+"esperado": [
+"T1055.012",
+"T1055"
+],
+"nota": "el caso del chat"
+},
+{
+"tipo": "ejecucion",
+"campos": {
+"padre": "office",
+"ruta": "temporal",
+"senales": [
+"hijos"
+],
+"sistema": "windows"
+},
+"libre": "abrí un excel de un correo y se abrió una ventana negra",
+"esperado": [
+"T1204.002",
+"T1059.005",
+"T1566.001",
+"T1059.003",
+"T1059.001"
+],
+"nota": ""
+},
+{
+"tipo": "ejecucion",
+"campos": {
+"senales": [
+"codificada",
+"oculto"
+],
+"objeto": "powershell",
+"sistema": "windows"
+},
+"libre": "vi un powershell con un texto larguísimo raro",
+"esperado": [
+"T1059.001",
+"T1027.010",
+"T1027"
+],
+"nota": ""
+},
+{
+"tipo": "ejecucion",
+"campos": {
+"senales": [
+"credenciales"
+],
+"sistema": "windows"
+},
+"libre": "algo está leyendo cosas del sistema que no debería, parece de contraseñas",
+"esperado": [
+"T1003.001",
+"T1003"
+],
+"nota": ""
+},
+{
+"tipo": "ejecucion",
+"campos": {
+"padre": "remoto",
+"senales": [
+"hijos",
+"archivos"
+],
+"sistema": "windows",
+"objeto": "psexec"
+},
+"libre": "desde otro equipo ejecutaron algo en este servidor",
+"esperado": [
+"T1569.002",
+"T1021.002",
+"T1047",
+"T1570"
+],
+"nota": ""
+},
+{
+"tipo": "ejecucion",
+"campos": {
+"ruta": "temporal",
+"padre": "servicio",
+"objeto": "rundll32.exe",
+"sistema": "windows"
+},
+"libre": "un rundll32 que corre desde la carpeta del usuario",
+"esperado": [
+"T1218.011",
+"T1218"
+],
+"nota": ""
+},
+{
+"tipo": "acceso",
+"campos": {
+"resultado": "fallo",
+"patron": "muchas_una",
+"via": "web",
+"sistema": "nube"
+},
+"libre": "muchos intentos de entrar a varias cuentas y todos fallan",
+"esperado": [
+"T1110.003",
+"T1110"
+],
+"nota": ""
+},
+{
+"tipo": "acceso",
+"campos": {
+"resultado": "fallo",
+"patron": "una_muchos",
+"via": "rdp",
+"sistema": "windows"
+},
+"libre": "alguien probó un montón de contraseñas en el escritorio remoto",
+"esperado": [
+"T1110.001",
+"T1110",
+"T1110.003"
+],
+"nota": ""
+},
+{
+"tipo": "acceso",
+"campos": {
+"resultado": "exito",
+"patron": "lugar_nuevo",
+"via": "web",
+"sistema": "nube"
+},
+"libre": "el usuario entró desde un país donde nunca había entrado",
+"esperado": [
+"T1078",
+"T1078.004"
+],
+"nota": ""
+},
+{
+"tipo": "acceso",
+"campos": {
+"resultado": "exito",
+"patron": "servicio",
+"via": "ssh",
+"sistema": "linux"
+},
+"libre": "una cuenta de servicio entró por consola como una persona",
+"esperado": [
+"T1078",
+"T1078.003",
+"T1078.002",
+"T1021.004"
+],
+"nota": ""
+},
+{
+"tipo": "acceso",
+"campos": {
+"resultado": "ambos",
+"patron": "una_muchos",
+"via": "ssh",
+"origen": "externo",
+"sistema": "linux"
+},
+"libre": "fallaron un montón de logins y luego entró",
+"esperado": [
+"T1110",
+"T1078",
+"T1110.001"
+],
+"nota": ""
+},
+{
+"tipo": "persistencia",
+"campos": {
+"mecanismo": "tarea",
+"ruta": "rara",
+"sistema": "windows"
+},
+"libre": "apareció algo programado que corre solo",
+"esperado": [
+"T1053.005",
+"T1053"
+],
+"nota": ""
+},
+{
+"tipo": "persistencia",
+"campos": {
+"mecanismo": "servicio",
+"ruta": "rara",
+"sistema": "windows"
+},
+"libre": "hay un servicio nuevo que no conozco",
+"esperado": [
+"T1543.003",
+"T1543"
+],
+"nota": ""
+},
+{
+"tipo": "persistencia",
+"campos": {
+"mecanismo": "arranque",
+"sistema": "windows"
+},
+"libre": "algo se abre solo cuando prendo el equipo",
+"esperado": [
+"T1547.001",
+"T1547"
+],
+"nota": ""
+},
+{
+"tipo": "persistencia",
+"campos": {
+"mecanismo": "cuenta",
+"sistema": "linux"
+},
+"libre": "hay un usuario que nadie creó",
+"esperado": [
+"T1136.001",
+"T1136"
+],
+"nota": ""
+},
+{
+"tipo": "persistencia",
+"campos": {
+"mecanismo": "tarea",
+"sistema": "linux"
+},
+"libre": "hay algo en el cron que antes no estaba",
+"esperado": [
+"T1053.003",
+"T1053"
+],
+"nota": ""
+},
+{
+"tipo": "persistencia",
+"campos": {
+"mecanismo": "clave_ssh",
+"sistema": "linux"
+},
+"libre": "agregaron una llave al servidor",
+"esperado": [
+"T1098.004",
+"T1098"
+],
+"nota": ""
+},
+{
+"tipo": "privilegios",
+"campos": {
+"mecanismo": "sudo",
+"sistema": "linux"
+},
+"libre": "un usuario normal está corriendo comandos como administrador",
+"esperado": [
+"T1548.003",
+"T1548"
+],
+"nota": ""
+},
+{
+"tipo": "privilegios",
+"campos": {
+"mecanismo": "rol_nube",
+"origen": "otra",
+"sistema": "nube"
+},
+"libre": "le dieron permisos de admin a una cuenta en la nube",
+"esperado": [
+"T1098.003",
+"T1098"
+],
+"nota": ""
+},
+{
+"tipo": "privilegios",
+"campos": {
+"mecanismo": "uac",
+"sistema": "windows"
+},
+"libre": "se abrió algo con permisos de administrador sin pedir confirmación",
+"esperado": [
+"T1548.002",
+"T1548"
+],
+"nota": ""
+},
+{
+"tipo": "archivos",
+"campos": {
+"accion": [
+"comprimir"
+],
+"volumen": "muchos",
+"sistema": "windows"
+},
+"libre": "alguien juntó un montón de archivos en un zip",
+"esperado": [
+"T1560.001",
+"T1560",
+"T1074.001"
+],
+"nota": ""
+},
+{
+"tipo": "archivos",
+"campos": {
+"accion": [
+"subir"
+],
+"volumen": "muchos",
+"sistema": "nube"
+},
+"libre": "se subió muchísima información a internet",
+"esperado": [
+"T1567.002",
+"T1567",
+"T1048",
+"T1041"
+],
+"nota": ""
+},
+{
+"tipo": "archivos",
+"campos": {
+"accion": [
+"cifrar"
+],
+"volumen": "muchos",
+"sistema": "windows"
+},
+"libre": "los archivos del servidor ahora tienen otra extensión y no abren",
+"esperado": [
+"T1486"
+],
+"nota": ""
+},
+{
+"tipo": "archivos",
+"campos": {
+"accion": [
+"borrar"
+],
+"sistema": "windows"
+},
+"libre": "se borraron las copias de seguridad",
+"esperado": [
+"T1490",
+"T1485"
+],
+"nota": ""
+},
+{
+"tipo": "archivos",
+"campos": {
+"accion": [
+"enumerar"
+],
+"volumen": "muchos",
+"sistema": "windows"
+},
+"libre": "una cuenta anda recorriendo todas las carpetas",
+"esperado": [
+"T1083",
+"T1135",
+"T1005"
+],
+"nota": ""
+},
+{
+"tipo": "archivos",
+"campos": {
+"accion": [
+"leer_sensibles"
+],
+"sistema": "linux"
+},
+"libre": "alguien leyó el archivo donde se guardan las contraseñas",
+"esperado": [
+"T1003.008",
+"T1552.001",
+"T1003"
+],
+"nota": ""
+},
+{
+"tipo": "red",
+"campos": {
+"patron": "escaneo",
+"sistema": "linux"
+},
+"libre": "un equipo está tocando la puerta de todos los demás",
+"esperado": [
+"T1046",
+"T1018"
+],
+"nota": ""
+},
+{
+"tipo": "red",
+"campos": {
+"patron": "dns",
+"protocolo": "dns",
+"sistema": "windows"
+},
+"libre": "consultas raras de nombres que parecen basura",
+"esperado": [
+"T1071.004",
+"T1568.002",
+"T1572"
+],
+"nota": ""
+},
+{
+"tipo": "red",
+"campos": {
+"patron": "periodica",
+"protocolo": "http",
+"sistema": "windows"
+},
+"libre": "el equipo llama a la misma dirección cada minuto",
+"esperado": [
+"T1071.001",
+"T1573",
+"T1029"
+],
+"nota": ""
+},
+{
+"tipo": "defensas",
+"campos": {
+"que": "logs",
+"sistema": "windows"
+},
+"libre": "alguien limpió el visor de eventos",
+"esperado": [
+"T1070.001",
+"T1070"
+],
+"nota": ""
+},
+{
+"tipo": "defensas",
+"campos": {
+"que": "antivirus",
+"sistema": "windows"
+},
+"libre": "el antivirus está apagado y no lo apagó nadie",
+"esperado": [
+"T1562.001",
+"T1562"
+],
+"nota": ""
+},
+{
+"tipo": "defensas",
+"campos": {
+"que": "auditoria",
+"sistema": "linux"
+},
+"libre": "dejó de funcionar el registro de auditoría del servidor",
+"esperado": [
+"T1562.012",
+"T1562.006",
+"T1562.001",
+"T1562"
+],
+"nota": ""
+}
+]

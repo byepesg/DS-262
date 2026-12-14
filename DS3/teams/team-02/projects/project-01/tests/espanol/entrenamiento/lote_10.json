@@ -1,0 +1,552 @@
+[
+ {
+  "tecnica": "T1665",
+  "tipo": "breve",
+  "consulta": "el destino real del tráfico quedó oculto detrás de varios intermediarios y proveedores"
+ },
+ {
+  "tecnica": "T1665",
+  "tipo": "detallada",
+  "consulta": "Vi que las conexiones salientes pasaban por dos intermediarios distintos antes de llegar al destino final. El destino cambiaba de proveedor cada pocas horas y no tenía relación con la entidad. Podría ser una red de distribución, pero el patrón era demasiado cambiante."
+ },
+ {
+  "tecnica": "T1484",
+  "tipo": "breve",
+  "consulta": "cambiaron una política del tenant y algunos usuarios quedaron exentos del segundo factor"
+ },
+ {
+  "tecnica": "T1484",
+  "tipo": "detallada",
+  "consulta": "En el tenant se modificó una política de acceso y varias cuentas quedaron exentas de MFA. El cambio lo hizo una cuenta que no gestiona identidad y no había solicitud. Podría ser un ajuste de soporte, pero no había ticket."
+ },
+ {
+  "tecnica": "T1596.005",
+  "tipo": "breve",
+  "consulta": "consultaron bases de escaneos públicos buscando nuestras IPs y servicios expuestos"
+ },
+ {
+  "tecnica": "T1596.005",
+  "tipo": "detallada",
+  "consulta": "Una cuenta consultó varias bases de escaneos públicos buscando rangos de la entidad y servicios expuestos. No era el equipo de redes y la consulta se repitió varios días. Podría ser un investigador, pero incluía puertos internos."
+ },
+ {
+  "tecnica": "T1564.001",
+  "tipo": "breve",
+  "consulta": "crearon una carpeta oculta con atributos de sistema y nadie la veía en el explorador"
+ },
+ {
+  "tecnica": "T1564.001",
+  "tipo": "detallada",
+  "consulta": "Una carpeta temporal recibió atributos de oculta y de sistema, y dejó de verse en el explorador. Dentro había archivos creados la misma noche y el usuario no recordaba haber cambiado nada. Podría ser un ajuste, pero la carpeta hizo conexiones externas."
+ },
+ {
+  "tecnica": "T1578.001",
+  "tipo": "breve",
+  "consulta": "crearon una instantánea de un disco de producción fuera de la ventana de cambio"
+ },
+ {
+  "tecnica": "T1578.001",
+  "tipo": "detallada",
+  "consulta": "En la nube se creó una instantánea de un disco de producción fuera de la ventana de cambio. La cuenta que la creó no suele administrar esa suscripción y no había solicitud. Podría ser un respaldo, pero la instantánea se compartió con otra cuenta."
+ },
+ {
+  "tecnica": "T1591.001",
+  "tipo": "breve",
+  "consulta": "recolectaron direcciones y sedes de la entidad desde el portal y mapas públicos"
+ },
+ {
+  "tecnica": "T1591.001",
+  "tipo": "detallada",
+  "consulta": "Una cuenta externa reunió direcciones y sedes de la entidad desde el portal y mapas públicos. Días después llegaron correos personalizados a empleados de esas sedes. No era el área de comunicaciones."
+ },
+ {
+  "tecnica": "T1003.003",
+  "tipo": "breve",
+  "consulta": "un proceso copió el archivo de la base de datos del directorio y lo sacó"
+ },
+ {
+  "tecnica": "T1003.003",
+  "tipo": "detallada",
+  "consulta": "En un controlador de dominio un proceso copió el archivo de la base de datos del directorio a una carpeta temporal. La cuenta que lo hizo no era administradora y el archivo salió hacia un destino externo. Podría ser un respaldo, pero no había ticket."
+ },
+ {
+  "tecnica": "T1686.001",
+  "tipo": "breve",
+  "consulta": "cambiaron las reglas del firewall de la nube y abrieron un puerto al público"
+ },
+ {
+  "tecnica": "T1686.001",
+  "tipo": "detallada",
+  "consulta": "En la nube se modificaron las reglas del firewall y se abrió un puerto al público. El cambio lo hizo una cuenta que no administra esa suscripción y no había solicitud. Podría ser un ajuste, pero el puerto quedó activo."
+ },
+ {
+  "tecnica": "T1602.001",
+  "tipo": "breve",
+  "consulta": "una cuenta consultó la base de gestión de un equipo de red y extrajo toda la configuración"
+ },
+ {
+  "tecnica": "T1602.001",
+  "tipo": "detallada",
+  "consulta": "En un equipo de red una cuenta consultó la base de gestión y extrajo la configuración completa. No era el monitoreo programado y la cuenta no solía administrar ese equipo. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "tecnica": "T1686",
+  "tipo": "breve",
+  "consulta": "desactivaron el firewall del host y abrieron un puerto para un proceso"
+ },
+ {
+  "tecnica": "T1686",
+  "tipo": "detallada",
+  "consulta": "En un servidor el firewall del host se desactivó y se creó una regla para permitir un puerto nuevo. La cuenta que hizo el cambio no era administradora y coincidió con una conexión externa. Podría ser un soporte, pero no había ticket."
+ },
+ {
+  "tecnica": "T1204.001",
+  "tipo": "breve",
+  "consulta": "un usuario hizo clic en un enlace y se descargó algo que luego se ejecutó"
+ },
+ {
+  "tecnica": "T1204.001",
+  "tipo": "detallada",
+  "consulta": "Un usuario hizo clic en un enlace de un correo y el navegador descargó un archivo que luego se ejecutó. El usuario dice que la página parecía un portal interno y el proceso hijo salió a internet."
+ },
+ {
+  "tecnica": "T1550.001",
+  "tipo": "breve",
+  "consulta": "usaron el token de una aplicación para acceder a datos desde otro host"
+ },
+ {
+  "tecnica": "T1550.001",
+  "tipo": "detallada",
+  "consulta": "Un proceso leyó el token de acceso de una aplicación instalada en un equipo y poco después el mismo token se usó desde otro host. El usuario no había iniciado sesión ahí y la IP no era habitual."
+ },
+ {
+  "tecnica": "T1547.008",
+  "tipo": "breve",
+  "consulta": "cargaron un controlador nuevo asociado al servicio de autenticación en un equipo"
+ },
+ {
+  "tecnica": "T1547.008",
+  "tipo": "detallada",
+  "consulta": "En un equipo Windows se cargó un controlador nuevo asociado al servicio de autenticación. Después de eso el equipo empezó a hacer conexiones externas y el controlador no estaba firmado. Podría ser un componente de soporte, pero no había ticket."
+ },
+ {
+  "tecnica": "T1569.002",
+  "tipo": "breve",
+  "consulta": "usaron el gestor de servicios para lanzar un binario desde una carpeta temporal"
+ },
+ {
+  "tecnica": "T1569.002",
+  "tipo": "detallada",
+  "consulta": "En un servidor una cuenta creó un servicio que apuntaba a un binario en una carpeta temporal y lo inició. El servicio se creó fuera de horario y la cuenta no era administradora. No había cambio aprobado."
+ },
+ {
+  "tecnica": "T1078.004",
+  "tipo": "breve",
+  "consulta": "entraron con una cuenta de nube que no se usa en la operación normal"
+ },
+ {
+  "tecnica": "T1078.004",
+  "tipo": "detallada",
+  "consulta": "En la nube una cuenta que no se usa en la operación normal inició sesión y creó recursos. La conexión vino de una IP privada no habitual y la cuenta no tenía MFA. No había solicitud de acceso."
+ },
+ {
+  "tecnica": "T1008",
+  "tipo": "breve",
+  "consulta": "el proceso cambió de canal de salida cuando el primero dejó de responder"
+ },
+ {
+  "tecnica": "T1008",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario intentó salir por un canal y al no obtener respuesta cambió a otro distinto. El patrón se repitió por horas y no correspondía a ninguna aplicación instalada. Podría ser una actualización, pero el destino no es corporativo."
+ },
+ {
+  "tecnica": "T1680",
+  "tipo": "breve",
+  "consulta": "una cuenta enumeró discos, volúmenes y espacio libre en varios servidores"
+ },
+ {
+  "tecnica": "T1680",
+  "tipo": "detallada",
+  "consulta": "Una cuenta de soporte enumeró discos, volúmenes y espacio libre en varios servidores. No era el inventario mensual y la información se guardó en un archivo temporal. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "tecnica": "T1564.004",
+  "tipo": "breve",
+  "consulta": "un archivo recibió atributos alternativos y dejó de verse en los listados normales"
+ },
+ {
+  "tecnica": "T1564.004",
+  "tipo": "detallada",
+  "consulta": "En un servidor Windows un archivo recibió atributos alternativos que no son habituales y dejó de aparecer en algunos listados. El archivo estaba en una carpeta temporal y se creó la misma noche. Podría ser un ajuste de respaldo, pero no había ticket."
+ },
+ {
+  "tecnica": "T1558.003",
+  "tipo": "breve",
+  "consulta": "una cuenta pidió tickets de servicio para varias cuentas y luego intentó descifrarlos"
+ },
+ {
+  "tecnica": "T1558.003",
+  "tipo": "detallada",
+  "consulta": "Una cuenta solicitó tickets de servicio para varias cuentas del dominio y luego hubo intentos de descifrado desde un host externo. No era auditoría de identidad y la cuenta no tenía ese rol."
+ },
+ {
+  "tecnica": "T1003.006",
+  "tipo": "breve",
+  "consulta": "un equipo pidió replicar credenciales del dominio sin ser un controlador"
+ },
+ {
+  "tecnica": "T1003.006",
+  "tipo": "detallada",
+  "consulta": "Un equipo que no es controlador de dominio pidió replicar credenciales del directorio y recibió datos de cuentas. La cuenta usada no tenía ese rol y el patrón se repitió varias veces. Podría ser un respaldo, pero no había ticket."
+ },
+ {
+  "tecnica": "T1124",
+  "tipo": "breve",
+  "consulta": "un proceso consultó la hora del sistema y la zona horaria antes de salir"
+ },
+ {
+  "tecnica": "T1124",
+  "tipo": "detallada",
+  "consulta": "Un ejecutable consultó la hora del sistema y la zona horaria antes de hacer conexiones externas. El usuario no había abierto ninguna herramienta de administración y el binario estaba en una carpeta temporal. Podría ser una actualización, pero no estaba firmado."
+ },
+ {
+  "tecnica": "T1053.002",
+  "tipo": "breve",
+  "consulta": "crearon una tarea con el programador del sistema para ejecutar un script en unos minutos"
+ },
+ {
+  "tecnica": "T1053.002",
+  "tipo": "detallada",
+  "consulta": "En un servidor Windows se creó una tarea con el programador del sistema para ejecutar un script en unos minutos. La cuenta que la creó no era administradora y el script estaba en una carpeta temporal. No había cambio aprobado."
+ },
+ {
+  "tecnica": "T1055.001",
+  "tipo": "breve",
+  "consulta": "un proceso escribió una biblioteca dentro de otro y lo hizo cargarla"
+ },
+ {
+  "tecnica": "T1055.001",
+  "tipo": "detallada",
+  "consulta": "Un proceso abrió un manejador hacia otro y escribió una biblioteca en su memoria. El segundo proceso empezó a hacer conexiones que antes no hacía y el usuario no instaló nada."
+ },
+ {
+  "tecnica": "T1588.005",
+  "tipo": "breve",
+  "consulta": "descargaron un binario que se anunciaba como exploit y lo usaron contra un servidor"
+ },
+ {
+  "tecnica": "T1588.005",
+  "tipo": "detallada",
+  "consulta": "Un binario descargado desde un foro se usó contra un servidor interno y provocó un error en el servicio. El equipo no tenía prueba autorizada y el binario no estaba firmado. Podría ser un escaneo, pero el patrón coincidía con una explotación."
+ },
+ {
+  "tecnica": "T1546.017",
+  "tipo": "breve",
+  "consulta": "agregaron una regla de dispositivos en Linux y al conectar un USB se ejecutó un script"
+ },
+ {
+  "tecnica": "T1546.017",
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux se agregó una regla de dispositivos y al conectar un USB se ejecutó un script desde una carpeta temporal. La cuenta que la creó no era administradora y el script hizo conexiones externas."
+ },
+ {
+  "tecnica": "T1495",
+  "tipo": "breve",
+  "consulta": "el firmware de un equipo quedó corrupto y el equipo no arrancó normalmente"
+ },
+ {
+  "tecnica": "T1495",
+  "tipo": "detallada",
+  "consulta": "Un equipo de red dejó de arrancar normalmente y la consola mostró errores de firmware. La actualización se hizo fuera de ventana con una herramienta no oficial y no había ticket. Podría ser una falla, pero coincidió con un cambio manual."
+ },
+ {
+  "tecnica": "T1566.003",
+  "tipo": "breve",
+  "consulta": "un mensaje dentro de una plataforma de mensajería pidió credenciales a un empleado"
+ },
+ {
+  "tecnica": "T1566.003",
+  "tipo": "detallada",
+  "consulta": "Un empleado recibió un mensaje dentro de una plataforma de mensajería que pedía credenciales y lo llevaba a un formulario externo. El remitente no era interno y la cuenta se creó hace pocos días."
+ },
+ {
+  "tecnica": "T1090.001",
+  "tipo": "breve",
+  "consulta": "un equipo interno actuó como intermediario para el tráfico de otros hosts"
+ },
+ {
+  "tecnica": "T1090.001",
+  "tipo": "detallada",
+  "consulta": "Un equipo del segmento de oficina empezó a recibir tráfico de otros hosts y a reenviarlo a un destino externo. El equipo no es un proxy autorizado y el patrón se repitió por horas."
+ },
+ {
+  "tecnica": "T1216",
+  "tipo": "breve",
+  "consulta": "un script firmado del sistema cargó un recurso remoto y luego apareció un proceso"
+ },
+ {
+  "tecnica": "T1216",
+  "tipo": "detallada",
+  "consulta": "Un script firmado del sistema se ejecutó y apuntó a un recurso en un servidor interno no habitual. Después del script apareció un proceso hijo que no suele estar en ese equipo."
+ },
+ {
+  "tecnica": "T1001.001",
+  "tipo": "breve",
+  "consulta": "el tráfico saliente traía relleno sin sentido y no se podía leer el mensaje"
+ },
+ {
+  "tecnica": "T1001.001",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió tráfico con bloques de relleno sin sentido hacia un destino externo y el mensaje real no se podía leer. La aplicación no usa ese formato y el patrón se repitió por horas."
+ },
+ {
+  "tecnica": "T1598.001",
+  "tipo": "breve",
+  "consulta": "usaron una plataforma de mensajería para pedir datos y credenciales a un empleado"
+ },
+ {
+  "tecnica": "T1598.001",
+  "tipo": "detallada",
+  "consulta": "Un empleado recibió un mensaje en una plataforma de mensajería que pedía confirmar datos y credenciales. El remitente no era interno y la cuenta se creó hace pocos días. Podría ser una campaña, pero no venía de un proveedor autorizado."
+ },
+ {
+  "tecnica": "T1505.006",
+  "tipo": "breve",
+  "consulta": "instalaron un paquete nuevo en el hipervisor y el host cambió de comportamiento"
+ },
+ {
+  "tecnica": "T1505.006",
+  "tipo": "detallada",
+  "consulta": "En un host de virtualización se instaló un paquete nuevo desde una fuente no oficial y el host cambió de comportamiento. La cuenta que lo instaló no era del equipo de virtualización y no había ticket."
+ },
+ {
+  "tecnica": "T1584.001",
+  "tipo": "breve",
+  "consulta": "registraron dominios parecidos al nuestro y empezaron a mandar correos"
+ },
+ {
+  "tecnica": "T1584.001",
+  "tipo": "detallada",
+  "consulta": "Se registraron varios dominios con nombres parecidos al de la entidad y desde ellos empezaron a llegar correos a empleados. Los dominios tienen pocos días y no están en el inventario de marca."
+ },
+ {
+  "tecnica": "T1505.001",
+  "tipo": "breve",
+  "consulta": "crearon un procedimiento nuevo en la base de datos que ejecutaba comandos del sistema"
+ },
+ {
+  "tecnica": "T1505.001",
+  "tipo": "detallada",
+  "consulta": "En una base de datos apareció un procedimiento nuevo que ejecutaba comandos del sistema al invocarse. La cuenta que lo creó no era de operación y no había solicitud. Podría ser un ajuste, pero el procedimiento se llamó desde una conexión externa."
+ },
+ {
+  "tecnica": "T1556.004",
+  "tipo": "breve",
+  "consulta": "cambiaron la autenticación de un equipo de red y una cuenta entró sin segundo factor"
+ },
+ {
+  "tecnica": "T1556.004",
+  "tipo": "detallada",
+  "consulta": "En un equipo de red se modificó la configuración de autenticación y una cuenta entró sin segundo factor. El cambio lo hizo una cuenta que no administra ese equipo y no había solicitud."
+ },
+ {
+  "tecnica": "T1048.003",
+  "tipo": "breve",
+  "consulta": "sacaron datos por un protocolo sin cifrar hacia un destino externo"
+ },
+ {
+  "tecnica": "T1048.003",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió datos sin cifrar a un destino externo usando un protocolo que la aplicación no emplea. El tráfico se repitió por horas y el volumen creció de noche."
+ },
+ {
+  "tecnica": "T1027.015",
+  "tipo": "breve",
+  "consulta": "un script comprimió archivos con una rutina propia antes de sacarlos"
+ },
+ {
+  "tecnica": "T1027.015",
+  "tipo": "detallada",
+  "consulta": "Un script recorrió carpetas y comprimió archivos con una rutina no estándar antes de moverlos a una carpeta temporal. Después los envió por partes a un destino externo. No era un respaldo programado."
+ },
+ {
+  "tecnica": "T1574.004",
+  "tipo": "breve",
+  "consulta": "un binario de macOS cargó una biblioteca desde una carpeta de usuario al arrancar"
+ },
+ {
+  "tecnica": "T1574.004",
+  "tipo": "detallada",
+  "consulta": "En un Mac un binario arrancó cargando una biblioteca desde una carpeta de usuario en lugar de la ruta normal. La biblioteca tenía fecha reciente y el binario empezó a hacer conexiones externas."
+ },
+ {
+  "tecnica": "T1601.002",
+  "tipo": "breve",
+  "consulta": "un equipo de red volvió a una imagen anterior y perdió funciones de seguridad"
+ },
+ {
+  "tecnica": "T1601.002",
+  "tipo": "detallada",
+  "consulta": "Un equipo de red volvió a una imagen anterior a la actual y perdió funciones de seguridad. La herramienta usada no es la oficial y el equipo no tenía ticket. Podría ser un mantenimiento, pero no había respaldo previo."
+ },
+ {
+  "tecnica": "T1684.002",
+  "tipo": "breve",
+  "consulta": "llegaron correos con nuestro dominio pero no salieron de nuestros servidores"
+ },
+ {
+  "tecnica": "T1684.002",
+  "tipo": "detallada",
+  "consulta": "Varios empleados recibieron correos con el dominio de la entidad pero que no salieron de los servidores internos. El remitente pasó las validaciones de correo y el enlace apuntaba a un dominio externo."
+ },
+ {
+  "tecnica": "T1078.003",
+  "tipo": "breve",
+  "consulta": "entraron con una cuenta local que conservaba la contraseña original"
+ },
+ {
+  "tecnica": "T1078.003",
+  "tipo": "detallada",
+  "consulta": "Un servidor recibió un inicio de sesión con una cuenta local que conservaba la contraseña original. La cuenta no se usaba en la operación normal y la conexión vino de una IP privada no habitual."
+ },
+ {
+  "tecnica": "T1669",
+  "tipo": "breve",
+  "consulta": "un portátil se conectó a una red inalámbrica externa y envió datos internos"
+ },
+ {
+  "tecnica": "T1669",
+  "tipo": "detallada",
+  "consulta": "Un portátil de oficina se conectó a una red inalámbrica externa y envió datos que antes había reunido en una carpeta temporal. La red no era la corporativa y el usuario no había reportado movilidad. Podría ser una red de invitados, pero el volumen era alto."
+ },
+ {
+  "tecnica": "T1211",
+  "tipo": "breve",
+  "consulta": "explotaron una falla local para ocultar un proceso de las herramientas de monitoreo"
+ },
+ {
+  "tecnica": "T1211",
+  "tipo": "detallada",
+  "consulta": "En un servidor un proceso aprovechó una falla local para ocultarse de las herramientas de monitoreo. Después de eso el equipo dejó de reportar ese proceso y hubo conexiones externas."
+ },
+ {
+  "tecnica": "T1127",
+  "tipo": "breve",
+  "consulta": "una herramienta de desarrollo firmada ejecutó un archivo de proyecto desde temporal"
+ },
+ {
+  "tecnica": "T1127",
+  "tipo": "detallada",
+  "consulta": "Una herramienta de desarrollo firmada se ejecutó con un archivo de proyecto desde una carpeta temporal. Después apareció un proceso hijo que salió a internet. El equipo no tenía compilación programada."
+ },
+ {
+  "tecnica": "T1529",
+  "tipo": "breve",
+  "consulta": "reiniciaron varios servidores de producción fuera de la ventana de cambio"
+ },
+ {
+  "tecnica": "T1529",
+  "tipo": "detallada",
+  "consulta": "Varios servidores de producción se reiniciaron fuera de la ventana de cambio y algunos servicios no volvieron a levantar. La cuenta que lo hizo no era administradora y no había solicitud."
+ },
+ {
+  "tecnica": "T1218.014",
+  "tipo": "breve",
+  "consulta": "la consola de administración del sistema cargó un complemento desde una carpeta temporal"
+ },
+ {
+  "tecnica": "T1218.014",
+  "tipo": "detallada",
+  "consulta": "La consola de administración del sistema se abrió con un complemento desde una carpeta temporal y ejecutó código. Poco después hubo una conexión externa y el equipo no tenía instalación reciente."
+ },
+ {
+  "tecnica": "T1564.010",
+  "tipo": "breve",
+  "consulta": "un proceso mostraba argumentos de una herramienta legítima pero hacía otra cosa"
+ },
+ {
+  "tecnica": "T1564.010",
+  "tipo": "detallada",
+  "consulta": "Un proceso mostraba argumentos de una herramienta legítima pero en memoria ejecutaba otras acciones. La línea de comandos visible no coincidía con lo que hacía y el binario estaba en una ruta temporal. Podría ser un error de visualización, pero las conexiones eran raras."
+ },
+ {
+  "tecnica": "T1696",
+  "tipo": "breve",
+  "consulta": "la página pedía completar un captcha antes de mostrar el contenido y el bot lo evitaba"
+ },
+ {
+  "tecnica": "T1696",
+  "tipo": "detallada",
+  "consulta": "Un sitio mostraba un captcha antes de cargar el contenido y las solicitudes automatizadas lo evitaban sin resolverlo. El patrón se repitió desde varias IPs privadas y no correspondía a usuarios reales."
+ },
+ {
+  "tecnica": "T1697",
+  "tipo": "breve",
+  "consulta": "un proceso leyó las contraseñas específicas de una aplicación y las copió"
+ },
+ {
+  "tecnica": "T1697",
+  "tipo": "detallada",
+  "consulta": "Un proceso accedió al almacén de contraseñas específicas de una aplicación en un equipo de escritorio y copió los datos. El usuario no había abierto la aplicación ese día y después hubo una conexión externa."
+ },
+ {
+  "tecnica": "T1699",
+  "tipo": "breve",
+  "consulta": "alguien metió instrucciones ocultas en un texto para que el asistente las obedeciera"
+ },
+ {
+  "tecnica": "T1699",
+  "tipo": "detallada",
+  "consulta": "En un documento cargado a un asistente aparecieron instrucciones ocultas que pedían revelar datos internos. El usuario no las había escrito y el asistente respondió con información que no debía."
+ },
+ {
+  "tecnica": "T1608.007",
+  "tipo": "breve",
+  "consulta": "manipularon resultados de un asistente para que mostrara enlaces falsos"
+ },
+ {
+  "tecnica": "T1608.007",
+  "tipo": "detallada",
+  "consulta": "Un asistente empezó a recomendar enlaces que no correspondían a las fuentes oficiales y que llevaban a dominios nuevos. El patrón se repitió en varias consultas y no venía de la configuración normal."
+ },
+ {
+  "tecnica": "T1696.001",
+  "tipo": "breve",
+  "consulta": "un script resolvía captchas automáticamente y seguía enviando solicitudes"
+ },
+ {
+  "tecnica": "T1696.001",
+  "tipo": "detallada",
+  "consulta": "Un script resolvía captchas automáticamente y seguía enviando solicitudes al portal sin intervención humana. El patrón venía de pocas IPs privadas y el volumen creció de noche."
+ },
+ {
+  "tecnica": "T1696.002",
+  "tipo": "breve",
+  "consulta": "las solicitudes evitaban el captcha y el portal no lo detectaba"
+ },
+ {
+  "tecnica": "T1696.002",
+  "tipo": "detallada",
+  "consulta": "Las solicitudes al portal evitaban el captcha y el sistema no lo detectaba como automatizado. El patrón venía de varias IPs privadas y no correspondía a usuarios reales."
+ },
+ {
+  "tecnica": "T1685.007",
+  "tipo": "breve",
+  "consulta": "desactivaron una defensa automática y el sistema dejó de bloquear conexiones raras"
+ },
+ {
+  "tecnica": "T1685.007",
+  "tipo": "detallada",
+  "consulta": "En un servidor se desactivó una defensa automática y desde entonces el sistema dejó de bloquear conexiones raras. La cuenta que lo hizo no era administradora y coincidió con una conexión externa. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "tecnica": "T1700",
+  "tipo": "breve",
+  "consulta": "sacaron datos usando un asistente que resumía y enviaba información interna"
+ },
+ {
+  "tecnica": "T1700",
+  "tipo": "detallada",
+  "consulta": "Un asistente recibió consultas que incluían fragmentos de documentos internos y luego envió resúmenes a un destino externo. El usuario no tenía ese uso aprobado y el volumen creció de noche."
+ }
+]

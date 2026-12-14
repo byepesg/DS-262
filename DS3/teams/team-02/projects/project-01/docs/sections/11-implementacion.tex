@@ -1,0 +1,66 @@
+\section{Implementación}
+\label{sec:implementacion-detalle}
+
+\textbf{Organización del código.} \texttt{aegis/ds/} (1\,047 líneas): las
+once estructuras, sin dependencias entre ellas salvo las que documenta la
+Sección~\ref{sec:estructuras} (\texttt{Stack} y \texttt{BinaryHeap} sobre
+un arreglo dinámico interno; \texttt{LRUCache} sobre \texttt{HashTable} y
+\texttt{DoublyLinkedList}). \texttt{app/} (≈20 módulos): un módulo por
+responsabilidad --\texttt{incidentes.py} (Union-Find y riesgo),
+\texttt{analisis.py} (resumen y cadena por etapa),
+\texttt{relevancia.py} (cuándo nombrar un grupo),
+\texttt{buscador.py}/\texttt{embedder.py} (Qdrant), \texttt{grafo.py} /
+\texttt{grafo\_local.py} (Neo4j y su réplica en memoria),
+\texttt{fusion.py} (el heap de fusión), \texttt{cache.py} (Redis + LRU),
+\texttt{intencion.py}, \texttt{memoria.py}/\texttt{similares.py},
+\texttt{asistida.py}, \texttt{wazuh.py}, \texttt{api.py} (FastAPI, une
+todo)-- cada uno importa de \texttt{aegis.ds} lo que necesita, nunca al
+revés: las estructuras no conocen la aplicación.
+
+\textbf{Funcionalidades implementadas.} Las 11 estructuras
+(Sección~\ref{sec:estructuras}); los 10 requerimientos funcionales de la
+Sección~\ref{sec:introduccion}; agrupación de incidentes con riesgo
+acumulado; análisis por etapa; buscador semántico sobre las 706 técnicas
+de ATT\&CK (sujeto a tener Qdrant con la colección cargada); contexto
+relacional desde Neo4j con réplica local automática; memoria de
+incidentes cerrados; filtro de intención sin LLM; consulta asistida;
+integración con el indexer y el webhook de Wazuh~5.0; consola web.
+
+\textbf{Funcionalidades parcialmente implementadas.} El AVL de CVEs
+existe y está probado (Sección~\ref{sec:estructuras}) pero sin fuente de
+datos real conectada --hoy no se le carga ningún CVE, así que no participa
+todavía en ninguna respuesta del sistema. La atribución a grupos de
+ATT\&CK funciona pero se diseñó para abstenerse casi siempre
+(Sección~\ref{sec:resultados}): es una limitación deliberada, no un
+defecto, pero significa que esa funcionalidad rara vez se activa en la
+práctica.
+
+\textbf{Funcionalidades pendientes.} Autenticación con roles, TLS, CI/CD
+(Sección~\ref{sec:alcance}, fuera de alcance por decisión deliberada, no
+por olvido); reglas Sigma y D3FEND; relación \texttt{EXPLOITS}
+(grupo/software~$\to$~CVE); despliegue del buscador en producción (cuenta
+de Modal y colección Qdrant con los embeddings reales, 26~GB, no
+versionados).
+
+\textbf{Decisiones técnicas relevantes durante el desarrollo.}
+\begin{itemize}
+  \item \emph{Un solo \texttt{BinaryHeap} parametrizado} en vez de cuatro
+    clases (Sección~\ref{sec:diseno}): menos código, un solo lugar donde
+    corregir un error del heap.
+  \item \emph{Réplica local del grafo} (\texttt{grafo\_local.py}): decisión
+    de disponibilidad, no de rendimiento --si Neo4j cae, el sistema sigue
+    respondiendo con una fuente más lenta pero equivalente en forma,
+    verificado técnica por técnica.
+  \item \emph{Filtro de intención sin LLM}: separar saludo/ruido/consulta
+    real en $\sim$0,25~ms antes de gastar un embedding evita que cada
+    mensaje trivial dispare una llamada costosa a Qdrant o a un modelo de
+    lenguaje.
+  \item \emph{Abstención deliberada en la atribución a grupos}: se
+    prefirió reportar menos veces pero con más certeza que arriesgar un
+    nombre equivocado en un contexto de seguridad, donde una atribución
+    falsa tiene costo real (Sección~\ref{sec:resultados}).
+  \item \emph{Reglas de activación del AVL pospuestas}: en vez de
+    simular datos de CVE para que la estructura ``tenga algo que hacer'',
+    se dejó explícitamente sin datos reales y así se reporta --sembrar
+    datos falsos habría maquillado el estado real del proyecto.
+\end{itemize}

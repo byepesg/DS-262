@@ -1,0 +1,752 @@
+[
+ {
+  "i": 0,
+  "tipo": "detallada",
+  "consulta": "En la nube una cuenta recibió permisos de administrador por varias horas y no los había solicitado. La asignación la hizo un usuario que no gestiona identidad y los recursos creados quedaron activos. Podría ser una prueba, pero no estaba documentada."
+ },
+ {
+  "i": 1,
+  "tipo": "breve",
+  "consulta": "un programa nuevo se registró para arrancar al iniciar sesión desde una carpeta de usuario"
+ },
+ {
+  "i": 2,
+  "tipo": "detallada",
+  "consulta": "Un proceso leyó el token de acceso de una aplicación instalada en un equipo y poco después el mismo token se usó desde otro host. El usuario no había iniciado sesión ahí y la IP no era habitual."
+ },
+ {
+  "i": 3,
+  "tipo": "detallada",
+  "consulta": "En la nube una cuenta de proyecto fue movida a otra unidad de organización y heredó políticas distintas. El cambio lo hizo un usuario que no administra esa jerarquía y no hay solicitud de migración."
+ },
+ {
+  "i": 4,
+  "tipo": "detallada",
+  "consulta": "Un documento de oficina abierto desde correo lanzó una consola de Windows que ejecutó comandos desde una carpeta temporal. Poco después hubo una conexión externa y el usuario no vio ninguna ventana."
+ },
+ {
+  "i": 5,
+  "tipo": "breve",
+  "consulta": "agregaron una clave pública nueva a la lista de acceso de un usuario Linux"
+ },
+ {
+  "i": 6,
+  "tipo": "breve",
+  "consulta": "cambiaron la configuración de un switch y agregaron un túnel"
+ },
+ {
+  "i": 7,
+  "tipo": "detallada",
+  "consulta": "Una actualización de un proveedor llegó con un componente distinto al habitual y se instaló en varios equipos. El proveedor no reporta el cambio y el componente hacía conexiones externas."
+ },
+ {
+  "i": 8,
+  "tipo": "detallada",
+  "consulta": "Un script recorrió carpetas de usuarios y copió documentos con ciertas extensiones a un directorio temporal. La tarea se ejecutó en varios hosts a la misma hora y no era un respaldo programado."
+ },
+ {
+  "i": 9,
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux apareció un temporizador de systemd nuevo que ejecutaba un script desde una carpeta temporal cada hora. La cuenta que lo creó no era administradora y el script no estaba en el repositorio."
+ },
+ {
+  "i": 10,
+  "tipo": "breve",
+  "consulta": "borraron tareas y claves de arranque que se habían puesto días antes"
+ },
+ {
+  "i": 11,
+  "tipo": "breve",
+  "consulta": "la página de login interno mostraba un formulario alterado que guardaba credenciales"
+ },
+ {
+  "i": 12,
+  "tipo": "detallada",
+  "consulta": "En la red apareció un dispositivo de acceso remoto conectado a un puerto de usuario que no está en el inventario. El dispositivo creó túneles hacia un destino externo y no había solicitud de instalación."
+ },
+ {
+  "i": 13,
+  "tipo": "detallada",
+  "consulta": "Un equipo de red dejó de arrancar normalmente y la consola mostró errores de firmware. La actualización se hizo fuera de ventana con una herramienta no oficial y no había ticket. Podría ser una falla, pero coincidió con un cambio manual."
+ },
+ {
+  "i": 14,
+  "tipo": "breve",
+  "consulta": "explotaron una falla en un servicio web y el proceso quedó colgado"
+ },
+ {
+  "i": 15,
+  "tipo": "breve",
+  "consulta": "un documento traía un archivo incrustado que se soltó al abrirse"
+ },
+ {
+  "i": 16,
+  "tipo": "detallada",
+  "consulta": "Varios equipos del mismo segmento recibieron una puerta de enlace distinta a la habitual desde un servidor de configuración de red no autorizado. Un host respondía a las solicitudes y luego se veía tráfico pasando por ahí. El administrador de redes no lo había instalado."
+ },
+ {
+  "i": 17,
+  "tipo": "detallada",
+  "consulta": "Una cuenta revisó la versión de firmware de varios equipos y las fechas de actualización. No era el inventario de hardware y la información se guardó en un archivo temporal. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "i": 18,
+  "tipo": "breve",
+  "consulta": "borraron archivos y registros justo después de una sesión sospechosa"
+ },
+ {
+  "i": 19,
+  "tipo": "breve",
+  "consulta": "una cuenta listó las herramientas de copia de seguridad y sus tareas en varios servidores"
+ },
+ {
+  "i": 20,
+  "tipo": "detallada",
+  "consulta": "Aparecieron perfiles en redes sociales que usaban el nombre y logo de la entidad sin autorización. Desde esas cuentas se contactó a empleados pidiendo credenciales y las cuentas se crearon hace pocos días."
+ },
+ {
+  "i": 21,
+  "tipo": "breve",
+  "consulta": "un proceso leyó el almacén de credenciales del navegador y copió las claves"
+ },
+ {
+  "i": 22,
+  "tipo": "detallada",
+  "consulta": "Varios servicios internos empezaron a usar certificados autofirmados creados el mismo día y con nombres genéricos. No hubo solicitud a la autoridad certificadora y los hosts no estaban en el inventario de renovación."
+ },
+ {
+  "i": 23,
+  "tipo": "breve",
+  "consulta": "nuestro servidor DNS recibió consultas falsas que amplificaron tráfico a una víctima"
+ },
+ {
+  "i": 24,
+  "tipo": "detallada",
+  "consulta": "En la nube se modificó la configuración de una instancia y se abrieron puertos al público. El cambio lo hizo una cuenta que no administra esa suscripción y no había solicitud. Podría ser un ajuste, pero los puertos quedaron activos."
+ },
+ {
+  "i": 25,
+  "tipo": "detallada",
+  "consulta": "Un ejecutable consultó los dispositivos conectados, incluyendo cámaras y unidades removibles, en un portátil de oficina. El usuario no había conectado nada nuevo y el binario no estaba firmado."
+ },
+ {
+  "i": 26,
+  "tipo": "breve",
+  "consulta": "un proceso habló por HTTP con un destino raro y los datos no eran de la aplicación"
+ },
+ {
+  "i": 27,
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux apareció una regla asociada a un socket que filtraba paquetes antes de que los viera la herramienta normal. El administrador dice que no la puso y desde entonces las conexiones raras ya no dejan rastro."
+ },
+ {
+  "i": 28,
+  "tipo": "breve",
+  "consulta": "se generaron imágenes del escritorio cada pocos minutos en un servidor"
+ },
+ {
+  "i": 29,
+  "tipo": "breve",
+  "consulta": "crearon una instancia nueva de contenedor con una imagen no aprobada en el clúster"
+ },
+ {
+  "i": 30,
+  "tipo": "detallada",
+  "consulta": "En la nube se crearon instancias y depósitos en una región que la entidad no utiliza normalmente. La cuenta que los creó no solía administrar esa suscripción y no había solicitud. Podría ser una prueba, pero los recursos quedaron activos."
+ },
+ {
+  "i": 31,
+  "tipo": "detallada",
+  "consulta": "Un binario con nombre de herramienta legítima corría desde una carpeta de usuario y no estaba firmado. Podría ser una instalación manual, pero el usuario no lo había instalado y el proceso hizo una conexión externa."
+ },
+ {
+  "i": 32,
+  "tipo": "breve",
+  "consulta": "instalaron una capa de compatibilidad que se cargaba al abrir un programa"
+ },
+ {
+  "i": 33,
+  "tipo": "breve",
+  "consulta": "el tráfico de un equipo se copió a otro destino y salió duplicado"
+ },
+ {
+  "i": 34,
+  "tipo": "breve",
+  "consulta": "agregaron un elemento de inicio en macOS y una app arrancó sola"
+ },
+ {
+  "i": 35,
+  "tipo": "detallada",
+  "consulta": "En un switch de borde una cuenta ejecutó comandos para volcar la configuración completa y la guardó en un archivo. No era el respaldo programado y la cuenta no solía administrar ese equipo. Podría ser un administrador, pero no había ventana de cambio."
+ },
+ {
+  "i": 36,
+  "tipo": "breve",
+  "consulta": "crearon una tarea con el programador del sistema para ejecutar un script en unos minutos"
+ },
+ {
+  "i": 37,
+  "tipo": "detallada",
+  "consulta": "Un host de desarrollo escaneó puertos y versiones de servicios en varios servidores del segmento. No era el escaneo autorizado y la cuenta no tenía ese rol. Podría ser un inventario, pero el patrón era agresivo."
+ },
+ {
+  "i": 38,
+  "tipo": "detallada",
+  "consulta": "Una cuenta interna consultó varias veces a un servicio externo de inteligencia enviando muestras de archivos internos. No era el equipo de seguridad y las consultas se hicieron fuera de horario. Podría ser un analista, pero no había ticket."
+ },
+ {
+  "i": 39,
+  "tipo": "breve",
+  "consulta": "nuestros equipos empezaron a usar un servicio web público que no está aprobado"
+ },
+ {
+  "i": 40,
+  "tipo": "detallada",
+  "consulta": "Varios equipos internos se conectaron a un servidor externo que después se reportó comprometido. El tráfico era periódico y no correspondía a un proveedor autorizado. No había solicitud de servicio."
+ },
+ {
+  "i": 41,
+  "tipo": "breve",
+  "consulta": "compraron datos técnicos de la red en un foro y los usaron para preparar algo"
+ },
+ {
+  "i": 42,
+  "tipo": "detallada",
+  "consulta": "En la nube apareció una cuenta nueva creada fuera de horario y con permisos de administrador. La cuenta no está en el inventario de personal y nadie solicitó el alta. Podría ser un proveedor, pero no hay ticket."
+ },
+ {
+  "i": 43,
+  "tipo": "detallada",
+  "consulta": "Un empleado recibió una llamada de alguien que se hizo pasar por soporte y le pidió un código de verificación. Minutos después hubo un inicio de sesión desde una IP privada no habitual. No había ticket de soporte."
+ },
+ {
+  "i": 44,
+  "tipo": "breve",
+  "consulta": "un proceso llamó funciones internas del sistema en lugar de las habituales"
+ },
+ {
+  "i": 45,
+  "tipo": "breve",
+  "consulta": "una cuenta enumeró usuarios locales y del dominio desde una estación"
+ },
+ {
+  "i": 46,
+  "tipo": "detallada",
+  "consulta": "Un servidor físico dejó de arrancar después de que un proceso escribiera de forma masiva sobre el disco. La consola mostró errores de estructura y no había mantenimiento ni reemplazo de hardware programado."
+ },
+ {
+  "i": 47,
+  "tipo": "detallada",
+  "consulta": "La página interna de inicio mostró un mensaje distinto y no correspondía a la plantilla. El cambio se hizo desde una cuenta de publicación fuera de horario y no había despliegue asociado."
+ },
+ {
+  "i": 48,
+  "tipo": "detallada",
+  "consulta": "Un equipo cambió el orden de arranque y cargó un componente antes del sistema operativo. La herramienta usada no es la del fabricante y el equipo no tenía ticket. Podría ser un mantenimiento, pero no había respaldo previo."
+ },
+ {
+  "i": 49,
+  "tipo": "breve",
+  "consulta": "un proceso remoto lanzó consultas de administración en varios equipos y creó procesos"
+ },
+ {
+  "i": 50,
+  "tipo": "breve",
+  "consulta": "registraron una biblioteca de red que capturaba credenciales al iniciar sesión"
+ },
+ {
+  "i": 51,
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario generó consultas DNS con nombres largos y codificados hacia un dominio poco conocido, siempre cada minuto. El patrón no corresponde a ninguna aplicación instalada y el tráfico continuó por horas."
+ },
+ {
+  "i": 52,
+  "tipo": "breve",
+  "consulta": "un proceso en macOS se comunicó con un servicio del sistema y lanzó otro"
+ },
+ {
+  "i": 53,
+  "tipo": "detallada",
+  "consulta": "Una cuenta consultó rangos, subredes y servidores DNS de la red interna desde un host de desarrollo. La información se guardó en un archivo temporal y no correspondía a tareas de redes. Podría ser un inventario, pero no había solicitud."
+ },
+ {
+  "i": 54,
+  "tipo": "breve",
+  "consulta": "cargaron un servicio nuevo en macOS y arrancó solo al iniciar sesión"
+ },
+ {
+  "i": 55,
+  "tipo": "breve",
+  "consulta": "activaron el almacenamiento reversible de contraseñas en el dominio"
+ },
+ {
+  "i": 56,
+  "tipo": "breve",
+  "consulta": "prepararon un enlace que llevaba a una página con contenido malicioso"
+ },
+ {
+  "i": 57,
+  "tipo": "breve",
+  "consulta": "usaron el gestor de servicios para iniciar un servicio nuevo desde una ruta temporal"
+ },
+ {
+  "i": 58,
+  "tipo": "detallada",
+  "consulta": "En el dominio se activó el almacenamiento reversible de contraseñas y algunas cuentas empezaron a guardar claves recuperables. El cambio lo hizo una cuenta que no gestiona identidad y no había solicitud. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "i": 59,
+  "tipo": "detallada",
+  "consulta": "En un servidor apareció una cuenta con un nombre muy parecido al de una cuenta de soporte legítima. La cuenta se creó fuera de horario y no estaba en el inventario. Podría ser un proveedor, pero no había ticket."
+ },
+ {
+  "i": 60,
+  "tipo": "breve",
+  "consulta": "cambiaron la fecha de un archivo para que pareciera viejo y no llamara la atención"
+ },
+ {
+  "i": 61,
+  "tipo": "breve",
+  "consulta": "hicieron búsquedas automatizadas en el portal público buscando rutas y correos"
+ },
+ {
+  "i": 62,
+  "tipo": "breve",
+  "consulta": "la cámara se activó en un portátil sin videollamada y guardó archivos"
+ },
+ {
+  "i": 63,
+  "tipo": "breve",
+  "consulta": "leyeron la memoria de un proceso de inicio de sesión y apareció un archivo con cuentas"
+ },
+ {
+  "i": 64,
+  "tipo": "breve",
+  "consulta": "cambiaron permisos del archivo de un servicio y un usuario normal pudo reemplazarlo"
+ },
+ {
+  "i": 65,
+  "tipo": "detallada",
+  "consulta": "En un equipo del segmento de oficina se vio tráfico pasando entre dos subredes que normalmente no se comunican. El equipo tenía dos interfaces activas y reenviaba paquetes. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "i": 66,
+  "tipo": "detallada",
+  "consulta": "La consola de protección mostró una exclusión nueva para una carpeta temporal donde antes no había nada. La regla la creó una cuenta de soporte fuera de horario y no hay cambio aprobado."
+ },
+ {
+  "i": 67,
+  "tipo": "breve",
+  "consulta": "instalaron un paquete nuevo en el hipervisor y el host cambió de comportamiento"
+ },
+ {
+  "i": 68,
+  "tipo": "detallada",
+  "consulta": "Una cuenta de análisis exportó registros completos de la herramienta de clientes en pocas horas, incluyendo campos que no usa. No era el reporte mensual y la cuenta normalmente solo consulta una vista pequeña. Podría ser un inventario, pero no había ticket."
+ },
+ {
+  "i": 69,
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux se cargó un módulo del núcleo que no estaba en el inventario y el equipo empezó a ocultar procesos. El módulo se cargó fuera de ventana y no había actualización programada. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "i": 70,
+  "tipo": "breve",
+  "consulta": "quitaron las conexiones a recursos compartidos después de copiar archivos"
+ },
+ {
+  "i": 71,
+  "tipo": "breve",
+  "consulta": "una cuenta consultó quién estaba logueado y a qué grupo pertenecía en varios hosts"
+ },
+ {
+  "i": 72,
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió tráfico con varias capas de codificación hacia un destino externo y el contenido no se podía leer. La aplicación no usa ese formato y el patrón se repitió por horas."
+ },
+ {
+  "i": 73,
+  "tipo": "detallada",
+  "consulta": "Un usuario abrió un archivo que parecía PDF pero terminaba en .exe desde la carpeta de descargas. El proceso hijo intentó conectarse a un servidor interno y el icono no coincidía con el tipo real."
+ },
+ {
+  "i": 74,
+  "tipo": "breve",
+  "consulta": "un proceso dentro de un contenedor accedió a recursos del host y lanzó algo fuera"
+ },
+ {
+  "i": 75,
+  "tipo": "breve",
+  "consulta": "consultaron repetidamente a un proveedor de inteligencia sobre nuestras muestras"
+ },
+ {
+  "i": 76,
+  "tipo": "detallada",
+  "consulta": "Un host ESXi recibió comandos de administración desde una estación de soporte y se crearon máquinas virtuales nuevas. La cuenta de servicio no suele administrar el hipervisor y el cambio fue fuera de horario."
+ },
+ {
+  "i": 77,
+  "tipo": "detallada",
+  "consulta": "Un equipo interno envió tráfico a un intermediario externo que no está en el inventario y luego salió a internet por ahí. La aplicación instalada no usa ese intermediario y el patrón se repitió por horas."
+ },
+ {
+  "i": 78,
+  "tipo": "breve",
+  "consulta": "un proceso leyó secretos del gestor de la nube y luego salió a internet"
+ },
+ {
+  "i": 79,
+  "tipo": "detallada",
+  "consulta": "Un proceso apareció como hijo de una aplicación legítima pero en realidad fue lanzado desde una carpeta temporal. El árbol de procesos no coincidía con el binario en disco y hubo conexiones externas. Podría ser un error de visualización, pero el binario no estaba firmado."
+ },
+ {
+  "i": 80,
+  "tipo": "detallada",
+  "consulta": "En la nube se ejecutaron funciones sin servidor que se conectaban a recursos internos y creaban archivos. La cuenta que las ejecutó no solía administrar esa suscripción y no había solicitud."
+ },
+ {
+  "i": 81,
+  "tipo": "breve",
+  "consulta": "recolectaron rangos, subredes y servidores DNS de la red interna desde un host"
+ },
+ {
+  "i": 82,
+  "tipo": "breve",
+  "consulta": "un proceso copió el archivo de la base de datos del directorio y lo sacó"
+ },
+ {
+  "i": 83,
+  "tipo": "detallada",
+  "consulta": "Una cuenta consultó el inventario de máquinas virtuales y los hosts del hipervisor desde una estación de soporte. No era el inventario mensual y la cuenta normalmente solo reinicia servicios. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "i": 84,
+  "tipo": "detallada",
+  "consulta": "En una instancia de nube un proceso consultó el gestor de secretos y recuperó credenciales que la aplicación no usa. Después hubo una conexión externa y el proceso no estaba firmado."
+ },
+ {
+  "i": 85,
+  "tipo": "detallada",
+  "consulta": "En un servidor de impresión apareció un procesador nuevo que cargaba una biblioteca desde una carpeta de usuario. El spooler se reinició y desde entonces el servidor hizo conexiones salientes."
+ },
+ {
+  "i": 86,
+  "tipo": "breve",
+  "consulta": "cambiaron las reglas del firewall de un equipo de red y abrieron un puerto"
+ },
+ {
+  "i": 87,
+  "tipo": "detallada",
+  "consulta": "Una cuenta inició sesión en un servicio interno usando un certificado que no estaba en su equipo. El certificado se emitió para otra estación y la cuenta no tenía MFA. No había solicitud de acceso."
+ },
+ {
+  "i": 88,
+  "tipo": "detallada",
+  "consulta": "La interfaz de una herramienta de protección mostraba todo en verde aunque el servicio estaba detenido. Un proceso había modificado los recursos de la ventana y el agente real no reportaba a la consola."
+ },
+ {
+  "i": 89,
+  "tipo": "breve",
+  "consulta": "un proceso se hizo pasar por otro servicio en la red para recibir respuestas"
+ },
+ {
+  "i": 90,
+  "tipo": "breve",
+  "consulta": "listaron las cuentas locales y sus privilegios en varios servidores Linux"
+ },
+ {
+  "i": 91,
+  "tipo": "breve",
+  "consulta": "cambiaron la configuración que valida las firmas para permitir binarios sin firmar"
+ },
+ {
+  "i": 92,
+  "tipo": "detallada",
+  "consulta": "Un ejecutable permaneció inactivo hasta que el usuario empezó a mover el ratón y a escribir. Solo entonces hizo conexiones externas. Podría ser una aplicación de accesibilidad, pero el binario no estaba firmado."
+ },
+ {
+  "i": 93,
+  "tipo": "breve",
+  "consulta": "un archivo tenía caracteres invisibles que cambiaban el nombre o el contenido"
+ },
+ {
+  "i": 94,
+  "tipo": "breve",
+  "consulta": "buscaron en sitios públicos información técnica y correos de la entidad"
+ },
+ {
+  "i": 95,
+  "tipo": "detallada",
+  "consulta": "Varios equipos internos empezaron a conectarse a un servidor alquilado en el extranjero que no está en el inventario. El tráfico era periódico y no correspondía a ningún proveedor autorizado."
+ },
+ {
+  "i": 96,
+  "tipo": "breve",
+  "consulta": "un programa esperó a que el usuario estuviera activo antes de hacer algo"
+ },
+ {
+  "i": 97,
+  "tipo": "breve",
+  "consulta": "un archivo mostraba una extensión engañosa por un carácter invisible en el nombre"
+ },
+ {
+  "i": 98,
+  "tipo": "breve",
+  "consulta": "un equipo interno actuó como intermediario para el tráfico de otros hosts"
+ },
+ {
+  "i": 99,
+  "tipo": "breve",
+  "consulta": "crearon perfiles falsos con el nombre de la entidad y contactaron a empleados"
+ },
+ {
+  "i": 100,
+  "tipo": "detallada",
+  "consulta": "Un equipo generó nombres de dominio a partir de cálculos con la fecha y consultó varios de ellos. Casi ninguno respondió y el patrón se repitió cada cierto tiempo. No venía de una aplicación conocida."
+ },
+ {
+  "i": 101,
+  "tipo": "breve",
+  "consulta": "el equipo abrió un canal y luego otro distinto para pasar datos"
+ },
+ {
+  "i": 102,
+  "tipo": "detallada",
+  "consulta": "En un Mac se cargó un servicio nuevo que arrancaba al iniciar sesión y ejecutaba un script desde una carpeta temporal. El usuario no lo había instalado y el script hizo conexiones externas."
+ },
+ {
+  "i": 103,
+  "tipo": "detallada",
+  "consulta": "En la red inalámbrica apareció un punto de acceso con el mismo nombre que el corporativo pero con otra dirección física. Varios portátiles se conectaron y luego se vieron credenciales pasando por ahí. El administrador de redes no lo había instalado."
+ },
+ {
+  "i": 104,
+  "tipo": "breve",
+  "consulta": "una cuenta enumeró los controladores instalados y sus versiones en varios servidores"
+ },
+ {
+  "i": 105,
+  "tipo": "breve",
+  "consulta": "un script de automatización se ejecutó y movió el ratón y el teclado solo"
+ },
+ {
+  "i": 106,
+  "tipo": "detallada",
+  "consulta": "En un servidor Linux un proceso leyó el historial de comandos de un usuario y copió el archivo a una carpeta temporal. El usuario no había abierto ninguna herramienta de soporte y después hubo una conexión externa."
+ },
+ {
+  "i": 107,
+  "tipo": "breve",
+  "consulta": "el enlace de un servidor web se saturó con tráfico masivo de varias IPs"
+ },
+ {
+  "i": 108,
+  "tipo": "breve",
+  "consulta": "registraron dominios parecidos al nuestro y empezaron a mandar correos"
+ },
+ {
+  "i": 109,
+  "tipo": "detallada",
+  "consulta": "Un proceso poco común hizo ping a 203.0.113.9 y luego consultas HTTP a varios destinos para ver si había salida. No era una herramienta de monitoreo y el usuario no estaba haciendo soporte."
+ },
+ {
+  "i": 110,
+  "tipo": "detallada",
+  "consulta": "Una carpeta temporal recibió atributos de oculta y de sistema, y dejó de verse en el explorador. Dentro había archivos creados la misma noche y el usuario no recordaba haber cambiado nada."
+ },
+ {
+  "i": 111,
+  "tipo": "breve",
+  "consulta": "el proceso cambió de canal de salida cuando el primero dejó de responder"
+ },
+ {
+  "i": 112,
+  "tipo": "detallada",
+  "consulta": "En varios equipos Windows apareció un certificado raíz nuevo instalado fuera de ventana. Desde entonces los equipos aceptan conexiones firmadas por una autoridad que no estaba en el inventario. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "i": 113,
+  "tipo": "detallada",
+  "consulta": "Un correo trajo un archivo que no se podía abrir sin una clave enviada en otro mensaje. Al descifrarlo apareció un ejecutable que intentó conectarse a un dominio recién registrado."
+ },
+ {
+  "i": 114,
+  "tipo": "breve",
+  "consulta": "un proceso abrió la memoria del servicio de autenticación y escribió un archivo"
+ },
+ {
+  "i": 115,
+  "tipo": "breve",
+  "consulta": "un proceso se hizo pasar por hijo de otro para no llamar la atención"
+ },
+ {
+  "i": 116,
+  "tipo": "breve",
+  "consulta": "una cuenta revisó el inventario de máquinas virtuales y sus hosts en el hipervisor"
+ },
+ {
+  "i": 117,
+  "tipo": "detallada",
+  "consulta": "Varios servidores mostraron uso alto de procesador por un proceso que no es de la operación. El proceso se inició desde una carpeta temporal y hacía conexiones externas. Podría ser una tarea de cálculo, pero no estaba autorizada."
+ },
+ {
+  "i": 118,
+  "tipo": "detallada",
+  "consulta": "Una herramienta legítima del sistema fue copiada con otro nombre a una carpeta temporal y ejecutada desde ahí. El binario seguía firmado pero el nombre no correspondía. Podría ser un ajuste, pero hizo conexiones externas."
+ },
+ {
+  "i": 119,
+  "tipo": "breve",
+  "consulta": "actualizaron el programa interno de la placa fuera de ventana y cambió el arranque"
+ },
+ {
+  "i": 120,
+  "tipo": "detallada",
+  "consulta": "Una cuenta consultó inventarios de direcciones internas y públicos de la entidad desde un host de desarrollo. La consulta incluía rangos que no usa ese equipo y se repitió varios días."
+ },
+ {
+  "i": 121,
+  "tipo": "breve",
+  "consulta": "crearon un servicio de systemd que ejecutaba un script desde temporal"
+ },
+ {
+  "i": 122,
+  "tipo": "breve",
+  "consulta": "encontraron contraseñas guardadas en una preferencia de directiva de grupo"
+ },
+ {
+  "i": 123,
+  "tipo": "breve",
+  "consulta": "apareció un servidor de directorio no inventariado y los equipos empezaron a consultarlo"
+ },
+ {
+  "i": 124,
+  "tipo": "detallada",
+  "consulta": "En un servidor de correo apareció un agente de transporte nuevo que copiaba mensajes a una ruta temporal. La cuenta que lo instaló no era del equipo de mensajería y el agente no estaba en el inventario."
+ },
+ {
+  "i": 125,
+  "tipo": "detallada",
+  "consulta": "Un proceso mostraba argumentos de una herramienta legítima pero en memoria ejecutaba otras acciones. La línea de comandos visible no coincidía con lo que hacía y el binario estaba en una ruta temporal. Podría ser un error de visualización, pero las conexiones eran raras."
+ },
+ {
+  "i": 126,
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió y recibió datos por HTTP con un destino externo usando un formato que no era de la aplicación instalada. El tráfico siguió por horas y no había actualización."
+ },
+ {
+  "i": 127,
+  "tipo": "detallada",
+  "consulta": "Un proceso sin interfaz visible estuvo leyendo eventos del teclado y guardando texto en una ruta oculta. El archivo crecía justo cuando el usuario usaba el navegador y el usuario no reportó lentitud."
+ },
+ {
+  "i": 128,
+  "tipo": "breve",
+  "consulta": "añadieron un rol de administrador a una cuenta de servicio en la nube"
+ },
+ {
+  "i": 129,
+  "tipo": "detallada",
+  "consulta": "En un servidor de impresión apareció un monitor de puerto nuevo que cargaba una biblioteca desde una carpeta de usuario. El spooler se reinició y desde entonces el servidor hizo conexiones salientes."
+ },
+ {
+  "i": 130,
+  "tipo": "detallada",
+  "consulta": "Un ejecutable poco común consultó claves del registro de configuración y de seguridad del equipo. El usuario no había abierto ninguna herramienta de administración y el binario estaba en una carpeta temporal. Podría ser un inventario, pero no había ticket."
+ },
+ {
+  "i": 131,
+  "tipo": "detallada",
+  "consulta": "Varios empleados recibieron correos con su nombre y enlaces a un portal falso que pedía credenciales. Algunos abrieron el enlace y el dominio tenía pocos días de creado. Podría ser una campaña, pero no venía de un remitente interno."
+ },
+ {
+  "i": 132,
+  "tipo": "detallada",
+  "consulta": "Un script de automatización se ejecutó en una estación y empezó a mover el ratón y a escribir solo. El usuario no lo había instalado y el binario estaba en una carpeta temporal."
+ },
+ {
+  "i": 133,
+  "tipo": "breve",
+  "consulta": "cambiaron permisos del registro de un servicio y luego apareció un binario distinto"
+ },
+ {
+  "i": 134,
+  "tipo": "detallada",
+  "consulta": "Una cuenta externa reunió correos y posibles contraseñas de empleados desde filtraciones públicas. Días después hubo intentos de inicio de sesión contra esas cuentas. No era el equipo de seguridad."
+ },
+ {
+  "i": 135,
+  "tipo": "detallada",
+  "consulta": "Una cuenta recorrió carpetas compartidas y reunió archivos de varios proyectos en un directorio temporal. Después comprimió todo y la carpeta se borró al día siguiente. No era un respaldo programado."
+ },
+ {
+  "i": 136,
+  "tipo": "detallada",
+  "consulta": "En un servidor de escritorio remoto se modificó una biblioteca del servicio de terminal y desde entonces las sesiones nuevas cargan código adicional. El cambio fue fuera de ventana y no había actualización programada."
+ },
+ {
+  "i": 137,
+  "tipo": "breve",
+  "consulta": "registraron una biblioteca que se cargaba al iniciar cualquier programa"
+ },
+ {
+  "i": 138,
+  "tipo": "breve",
+  "consulta": "borraron correos de un buzón y también los elementos eliminados"
+ },
+ {
+  "i": 139,
+  "tipo": "detallada",
+  "consulta": "Una carpeta temporal recibió atributos de oculta y de sistema, y dejó de verse en el explorador. Dentro había archivos creados la misma noche y el usuario no recordaba haber cambiado nada. Podría ser un ajuste, pero la carpeta hizo conexiones externas."
+ },
+ {
+  "i": 140,
+  "tipo": "detallada",
+  "consulta": "Un documento de oficina abierto desde correo cargó una plantilla remota desde un dominio externo. Después de eso apareció un proceso hijo que salió a internet. El usuario no había cambiado la plantilla."
+ },
+ {
+  "i": 141,
+  "tipo": "breve",
+  "consulta": "cambiaron los datos de pago de una factura y el pago salió a otra cuenta"
+ },
+ {
+  "i": 142,
+  "tipo": "detallada",
+  "consulta": "Una cuenta de servicio copió datos internos a una cuenta de nube que no pertenece a la entidad. El volumen creció de noche y no había uso aprobado. Podría ser un respaldo, pero el destino no es corporativo."
+ },
+ {
+  "i": 143,
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario enviaba archivos cada cierto tiempo a un destino externo sin intervención del usuario. La carpeta de origen era temporal y el patrón se repitió por horas. Podría ser un respaldo, pero el destino no es corporativo."
+ },
+ {
+  "i": 144,
+  "tipo": "breve",
+  "consulta": "usaron una herramienta de compilación para lanzar otro programa desde temporal"
+ },
+ {
+  "i": 145,
+  "tipo": "breve",
+  "consulta": "ejecutaron comandos de administración en el hipervisor desde una estación de soporte"
+ },
+ {
+  "i": 146,
+  "tipo": "breve",
+  "consulta": "un equipo interno apareció como puente entre dos redes que no deberían hablarse"
+ },
+ {
+  "i": 147,
+  "tipo": "breve",
+  "consulta": "consultaron cuentas del dominio sin preautenticación y luego hubo intentos de descifrado"
+ },
+ {
+  "i": 148,
+  "tipo": "breve",
+  "consulta": "un script recorrió muchas carpetas y copió archivos de forma automática"
+ },
+ {
+  "i": 149,
+  "tipo": "breve",
+  "consulta": "muchos intentos fallidos contra varias cuentas desde un mismo host"
+ }
+]

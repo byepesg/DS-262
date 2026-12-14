@@ -1,0 +1,12 @@
+[
+ {"consulta": "PsExec ejecutado en un servidor a las 3 a. m.", "esperado": ["T1569.002", "T1021.002"]},
+ {"consulta": "PsExec was executed on a server at 3 AM", "esperado": ["T1569.002", "T1021.002"]},
+ {"consulta": "se volcó la memoria de LSASS para robar credenciales", "esperado": ["T1003.001"]},
+ {"consulta": "T1021.002", "esperado": ["T1021.002"]},
+ {"consulta": "un correo con un adjunto malicioso que abre un documento de Word", "esperado": ["T1566.001"]},
+ {"consulta": "el atacante borró los registros de eventos de Windows", "esperado": ["T1685.005"]},
+ {"consulta": "tarea programada creada para mantener persistencia", "esperado": ["T1053.005"]},
+ {"consulta": "conexión RDP desde una IP externa a un servidor", "esperado": ["T1021.001"]},
+ {"consulta": "un proceso se abrió y se cerró y ahora hay un proceso svchost sospechoso", "esperado": ["T1055.012"]},
+ {"consulta": "a process started and exited, now there is a suspicious svchost process", "esperado": ["T1055.012"]}
+]

@@ -1,0 +1,645 @@
+{
+ "acf61bd8-d814-4272-81f0-a7a269aa69aa": {
+  "consulta": "Indicator Removal on Host - Clear Mac System Logs",
+  "sigma": [
+   "T1685.006"
+  ],
+  "aceptadas": {
+   "T1685.006": "1 etiqueta Sigma",
+   "T1685": "2 padre de T1685.006"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1685.006"
+  ],
+  "juez_justificacion": "The rule detects the deletion or clearing of macOS system and application logs using commands like rm, unlink, or shred on log paths."
+ },
+ "4fe074b4-b833-4081-8f24-7dcfeca72b42": {
+  "consulta": "Security Tools Keyword Lookup Via Findstr.EXE",
+  "sigma": [
+   "T1518.001"
+  ],
+  "aceptadas": {
+   "T1518.001": "1 etiqueta Sigma",
+   "T1518": "2 padre de T1518.001"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1518.001"
+  ],
+  "juez_justificacion": "The rule detects the use of findstr to search for security tools and antivirus products, which is a common pattern for security software discovery."
+ },
+ "b094d9fb-b1ad-4650-9f1a-fb7be9f1d34b": {
+  "consulta": "Cisco Show Commands Input",
+  "sigma": [
+   "T1552.003"
+  ],
+  "aceptadas": {
+   "T1552.003": "1 etiqueta Sigma",
+   "T1552": "2 padre de T1552.003"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1059.008"
+  ],
+  "juez_justificacion": "The rule detects the execution of Cisco CLI show commands related to command history and logging on network devices."
+ },
+ "2c32b543-1058-4808-91c6-5b31b8bed6c5": {
+  "consulta": "PUA - Crassus Execution",
+  "sigma": [
+   "T1590.001"
+  ],
+  "aceptadas": {
+   "T1590.001": "1 etiqueta Sigma",
+   "T1590": "2 padre de T1590.001"
+  },
+  "ambiguo": "herramienta de descubrimiento de escalada; ni T1590.001 (reconocimiento previo) ni T1068 (explotacion) encajan con claridad",
+  "juez_principal": [
+   "T1068"
+  ],
+  "juez_justificacion": "The rule detects Crassus, which is described as a Windows privilege escalation discovery tool, mapping directly to exploitation for privilege escalation or discovery techniques."
+ },
+ "ada3bc4f-f0fd-42b9-ba91-e105e8af7342": {
+  "consulta": "Server Side Template Injection Strings",
+  "sigma": [
+   "T1221"
+  ],
+  "aceptadas": {
+   "T1221": "1 etiqueta Sigma",
+   "T1190": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1190"
+  ],
+  "juez_justificacion": "The rule detects Server Side Template Injection (SSTI) attempts in HTTP GET requests, which maps to exploiting public-facing applications."
+ },
+ "c4b890e5-8d8c-4496-8c66-c805753817cd": {
+  "consulta": "Potential Process Hollowing Activity",
+  "sigma": [
+   "T1055.012"
+  ],
+  "aceptadas": {
+   "T1055.012": "1 etiqueta Sigma",
+   "T1055": "2 padre de T1055.012"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1055.012"
+  ],
+  "juez_justificacion": "The rule explicitly detects process tampering where the memory image does not match the disk image, which is indicative of process hollowing."
+ },
+ "3bf1d859-3a7e-44cb-8809-a99e066d3478": {
+  "consulta": "PowerShell Set-Acl On Windows Folder - PsScript",
+  "sigma": [
+   "T1222"
+  ],
+  "aceptadas": {
+   "T1222": "1 etiqueta Sigma",
+   "T1222.002": "2 hija de T1222",
+   "T1222.001": "2 hija de T1222"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1222.001"
+  ],
+  "juez_justificacion": "The rule detects PowerShell script blocks using Set-Acl to modify permissions on files within the Windows directory, directly mapping to Windows Permissions modification."
+ },
+ "213d6a77-3d55-4ce8-ba74-fcfef741974e": {
+  "consulta": "Private Keys Reconnaissance Via CommandLine Tools",
+  "sigma": [
+   "T1552.004"
+  ],
+  "aceptadas": {
+   "T1552.004": "1 etiqueta Sigma",
+   "T1552": "2 padre de T1552.004"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1552.004"
+  ],
+  "juez_justificacion": "The rule detects command line searches for private key and certificate file extensions (.key, .ppk, .pfx, etc.), which maps to searching for insecurely stored private keys."
+ },
+ "70b4156e-50fc-4523-aa50-c9dddf1993fc": {
+  "consulta": "Bpfdoor TCP Ports Redirect",
+  "sigma": [
+   "T1686"
+  ],
+  "aceptadas": {
+   "T1686": "1 etiqueta Sigma",
+   "T1686.003": "2 hija de T1686",
+   "T1686.002": "2 hija de T1686",
+   "T1686.001": "2 hija de T1686"
+  },
+  "ambiguo": null,
+  "juez_principal": [],
+  "juez_justificacion": "The rule detects the use of iptables to modify firewall/NAT rules for port redirection, which maps to network defense impairment or proxy mechanisms."
+ },
+ "3908d64a-3c06-4091-b503-b3a94424533b": {
+  "consulta": "New Github Organization Member Added",
+  "sigma": [
+   "T1136.003"
+  ],
+  "aceptadas": {
+   "T1136.003": "1 etiqueta Sigma",
+   "T1136": "2 padre de T1136.003",
+   "T1087.004": "4 mismo nombre que T1136.003",
+   "T1098": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1098"
+  ],
+  "juez_justificacion": "The rule detects when a new member is added or invited to a GitHub organization, which represents account manipulation within a cloud service."
+ },
+ "e0565f5d-d420-4e02-8a68-ac00d864f9cf": {
+  "consulta": "Automated Collection Bookmarks Using Get-ChildItem PowerShell",
+  "sigma": [
+   "T1217"
+  ],
+  "aceptadas": {
+   "T1217": "1 etiqueta Sigma"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1217"
+  ],
+  "juez_justificacion": "The rule explicitly detects PowerShell script blocks searching for browser bookmarks via Get-ChildItem, which maps directly to Browser Information Discovery."
+ },
+ "2632954e-db1c-49cb-9936-67d1ef1d17d2": {
+  "consulta": "Addition of SID History to Active Directory Object",
+  "sigma": [
+   "T1134.005"
+  ],
+  "aceptadas": {
+   "T1134.005": "1 etiqueta Sigma",
+   "T1134": "2 padre de T1134.005"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1134.005"
+  ],
+  "juez_justificacion": "The rule detects the addition of SID history attributes to Active Directory objects, which directly maps to SID-History Injection."
+ },
+ "1ac14d38-3dfc-4635-92c7-e3fd1c5f5bfc": {
+  "consulta": "Winrar Compressing Dump Files",
+  "sigma": [
+   "T1560.001"
+  ],
+  "aceptadas": {
+   "T1560.001": "1 etiqueta Sigma",
+   "T1560": "2 padre de T1560.001"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1560.001"
+  ],
+  "juez_justificacion": "The rule detects the execution of WinRAR to compress files with dump extensions, which maps directly to archiving collected data via a utility."
+ },
+ "067d8238-7127-451c-a9ec-fa78045b618b": {
+  "consulta": "Linux Doas Tool Execution",
+  "sigma": [
+   "T1548"
+  ],
+  "aceptadas": {
+   "T1548": "1 etiqueta Sigma",
+   "T1548.002": "2 hija de T1548",
+   "T1548.003": "2 hija de T1548",
+   "T1548.001": "2 hija de T1548",
+   "T1548.005": "2 hija de T1548",
+   "T1548.004": "2 hija de T1548",
+   "T1548.006": "2 hija de T1548"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1548.003"
+  ],
+  "juez_justificacion": "The rule detects execution of the 'doas' utility, which is a mechanism to elevate privileges similar to sudo on Unix-like systems."
+ },
+ "b26647de-4feb-4283-af6b-6117661283c5": {
+  "consulta": "Powershell Suspicious Win32_PnPEntity",
+  "sigma": [
+   "T1120"
+  ],
+  "aceptadas": {
+   "T1120": "1 etiqueta Sigma"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1120"
+  ],
+  "juez_justificacion": "The rule detects PowerShell usage querying the Win32_PnPEntity WMI class to gather information about attached peripheral devices, directly mapping to Peripheral Device Discovery."
+ },
+ "a21bcd7e-38ec-49ad-b69a-9ea17e69509e": {
+  "consulta": "DNS Server Discovery Via LDAP Query",
+  "sigma": [
+   "T1482"
+  ],
+  "aceptadas": {
+   "T1482": "1 etiqueta Sigma",
+   "T1016": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1016"
+  ],
+  "juez_justificacion": "The rule detects DNS queries starting with '_ldap.', which is used for discovering domain controllers or LDAP/DNS servers on the network, mapping to System Network Configuration Discovery."
+ },
+ "2650dd1a-eb2a-412d-ac36-83f06c4f2282": {
+  "consulta": "Detected Windows Software Discovery - PowerShell",
+  "sigma": [
+   "T1518"
+  ],
+  "aceptadas": {
+   "T1518": "1 etiqueta Sigma",
+   "T1518.002": "2 hija de T1518",
+   "T1518.001": "2 hija de T1518"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1518"
+  ],
+  "juez_justificacion": "The rule detects PowerShell script execution specifically aimed at enumerating software from the registry, which maps directly to Software Discovery."
+ },
+ "3f5491e2-8db8-496b-9e95-1029fce852d4": {
+  "consulta": "Driver/DLL Installation Via Odbcconf.EXE",
+  "sigma": [
+   "T1218.008"
+  ],
+  "aceptadas": {
+   "T1218.008": "1 etiqueta Sigma",
+   "T1218": "2 padre de T1218.008"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1218.008"
+  ],
+  "juez_justificacion": "The rule detects the execution of odbcconf.exe with the INSTALLDRIVER argument to install a DLL, which maps directly to the Odbcconf sub-technique under Signed Binary Proxy Execution."
+ },
+ "88f0884b-331d-403d-a3a1-b668cf035603": {
+  "consulta": "AD Groups Or Users Enumeration Using PowerShell - ScriptBlock",
+  "sigma": [
+   "T1069.001"
+  ],
+  "aceptadas": {
+   "T1069.001": "1 etiqueta Sigma",
+   "T1069": "2 padre de T1069.001",
+   "T1069.002": "5 principal del juez (Gemini)",
+   "T1087.002": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1069.002",
+   "T1087.002"
+  ],
+  "juez_justificacion": "The rule detects PowerShell script blocks executing commands like 'get-ADPrincipalGroupMembership' and querying Active Directory users for domain-level groups and accounts enumeration."
+ },
+ "8eef149c-bd26-49f2-9e5a-9b00e3af499b": {
+  "consulta": "Pass the Hash Activity 2",
+  "sigma": [
+   "T1550.002"
+  ],
+  "aceptadas": {
+   "T1550.002": "1 etiqueta Sigma",
+   "T1550": "2 padre de T1550.002"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1550.002"
+  ],
+  "juez_justificacion": "The rule explicitly detects Pass the Hash activity using specific Windows event log patterns associated with authentication via NTLM."
+ },
+ "30d07da2-83ab-45d8-ae75-ec7c0edcaffc": {
+  "consulta": "Renamed BOINC Client Execution",
+  "sigma": [
+   "T1553"
+  ],
+  "aceptadas": {
+   "T1553": "1 etiqueta Sigma",
+   "T1553.001": "2 hija de T1553",
+   "T1553.002": "2 hija de T1553",
+   "T1553.003": "2 hija de T1553",
+   "T1553.006": "2 hija de T1553",
+   "T1553.005": "2 hija de T1553",
+   "T1553.004": "2 hija de T1553",
+   "T1036.003": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1036.003"
+  ],
+  "juez_justificacion": "The rule detects the execution of a renamed BOINC binary by checking where the OriginalFileName is 'BOINC.exe' but the Image filename does not end with 'BOINC.exe', which explicitly maps to renaming legitimate utilities."
+ },
+ "e88a6ddc-74f7-463b-9b26-f69fc0d2ce85": {
+  "consulta": "New TimeProviders Registered With Uncommon DLL Name",
+  "sigma": [
+   "T1547.003"
+  ],
+  "aceptadas": {
+   "T1547.003": "1 etiqueta Sigma",
+   "T1547": "2 padre de T1547.003"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1547.003"
+  ],
+  "juez_justificacion": "The rule detects registry modifications to the W32Time TimeProviders DllName key, which is used for persistence via time providers."
+ },
+ "ebef4391-1a81-4761-a40a-1db446c0e625": {
+  "consulta": "NewActiveScriptEventConsumer Creation Attempt via Wmic.EXE",
+  "sigma": [
+   "T1546.003"
+  ],
+  "aceptadas": {
+   "T1546.003": "1 etiqueta Sigma",
+   "T1546": "2 padre de T1546.003"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1546.003"
+  ],
+  "juez_justificacion": "The rule detects the creation of a NewActiveScriptEventConsumer via WMI using wmic.exe, which maps directly to Windows Management Instrumentation Event Subscription persistence."
+ },
+ "adc9bcc4-c39c-4f6b-a711-1884017bf043": {
+  "consulta": "Network Sniffing - MacOs",
+  "sigma": [
+   "T1040"
+  ],
+  "aceptadas": {
+   "T1040": "1 etiqueta Sigma"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1040"
+  ],
+  "juez_justificacion": "The rule explicitly detects network sniffing utilities like tcpdump and tshark used for capturing network traffic."
+ },
+ "10227522-8429-47e6-a301-f2b2d014e7ad": {
+  "consulta": "Macos Remote System Discovery",
+  "sigma": [
+   "T1018"
+  ],
+  "aceptadas": {
+   "T1018": "1 etiqueta Sigma"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1018"
+  ],
+  "juez_justificacion": "The rule detects the use of arp and ping commands to enumerate remote systems on the network."
+ },
+ "df69cb1d-b891-4cd9-90c7-d617d90100ce": {
+  "consulta": "Suspicious FromBase64String Usage On Gzip Archive - Ps Script",
+  "sigma": [
+   "T1132.001"
+  ],
+  "aceptadas": {
+   "T1132.001": "1 etiqueta Sigma",
+   "T1132": "2 padre de T1132.001",
+   "T1027.013": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1027.013",
+   "T1059.001"
+  ],
+  "juez_justificacion": "The rule detects PowerShell script content using Base64 decoding and memory streams to handle encoded or compressed payloads, mapping to Command and Scripting Interpreter and Obfuscated Files or Information."
+ },
+ "043c4b8b-3a54-4780-9682-081cb6b8185c": {
+  "consulta": "Suspicious IIS Module Registration",
+  "sigma": [
+   "T1505.004"
+  ],
+  "aceptadas": {
+   "T1505.004": "1 etiqueta Sigma",
+   "T1505": "2 padre de T1505.004"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1505.004"
+  ],
+  "juez_justificacion": "The rule detects the registration of a suspicious IIS module associated with backdoors, which directly maps to IIS Components."
+ },
+ "07e97cc6-aed1-43ae-9081-b3470d2367f1": {
+  "consulta": "Okta Suspicious Activity Reported by End-user",
+  "sigma": [
+   "T1586.003"
+  ],
+  "aceptadas": {
+   "T1586.003": "1 etiqueta Sigma",
+   "T1586": "2 padre de T1586.003",
+   "T1078.004": "4 mismo nombre que T1586.003",
+   "T1585.003": "4 mismo nombre que T1586.003"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1078.004"
+  ],
+  "juez_justificacion": "The rule detects an end-user reporting suspicious activity on their Okta cloud account, which directly maps to the use or compromise of cloud accounts."
+ },
+ "deb9b646-a508-44ee-b7c9-d8965921c6b6": {
+  "consulta": "Powershell Token Obfuscation - Process Creation",
+  "sigma": [
+   "T1027.009"
+  ],
+  "aceptadas": {
+   "T1027.009": "1 etiqueta Sigma",
+   "T1027": "2 padre de T1027.009",
+   "T1027.010": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1027.010"
+  ],
+  "juez_justificacion": "The rule explicitly detects PowerShell token obfuscation techniques involving backticks and format strings characteristic of command-line obfuscation."
+ },
+ "40b6e656-4e11-4c0c-8772-c1cc6dae34ce": {
+  "consulta": "ScreenSaver Registry Key Set",
+  "sigma": [
+   "T1218.011"
+  ],
+  "aceptadas": {
+   "T1218.011": "1 etiqueta Sigma",
+   "T1218": "2 padre de T1218.011",
+   "T1546.002": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1546.002"
+  ],
+  "juez_justificacion": "The rule detects registry modifications related to screensavers (SCRNSAVE.EXE) which maps directly to the Screensaver persistence technique."
+ },
+ "ba3f5c1b-6272-4119-9dbd-0bc8d21c2702": {
+  "consulta": "Potential WinAPI Calls Via CommandLine",
+  "sigma": [
+   "T1106"
+  ],
+  "aceptadas": {
+   "T1106": "1 etiqueta Sigma"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1106"
+  ],
+  "juez_justificacion": "The rule detects the direct execution of WinAPI functions via command line arguments, which maps to Native API execution techniques like winapiexec."
+ },
+ "aef9d1f1-7396-4e92-a927-4567c7a495c1": {
+  "consulta": "Suspicious Git Clone",
+  "sigma": [
+   "T1593.003"
+  ],
+  "aceptadas": {
+   "T1593.003": "1 etiqueta Sigma",
+   "T1593": "2 padre de T1593.003",
+   "T1213.003": "4 mismo nombre que T1593.003"
+  },
+  "ambiguo": "git clone de repositorios con palabras de exploit; T1593.003 (reconocimiento) y T1204.002 (ejecucion por usuario) son ambas dudosas",
+  "juez_principal": [
+   "T1204.002"
+  ],
+  "juez_justificacion": "The rule detects the execution of the git command-line tool to clone repositories containing exploit or vulnerability keywords, which indicates user or script execution of git to download code."
+ },
+ "23590215-4702-4a70-8805-8dc9e58314a2": {
+  "consulta": "Registry-Free Process Scope COR_PROFILER",
+  "sigma": [
+   "T1574.012"
+  ],
+  "aceptadas": {
+   "T1574.012": "1 etiqueta Sigma",
+   "T1574": "2 padre de T1574.012"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1574.012"
+  ],
+  "juez_justificacion": "The rule detects the setting of environment variables related to the .NET COR_PROFILER feature to hijack execution flow."
+ },
+ "3ffd6f51-e6c1-47b7-94b4-c1e61d4117c5": {
+  "consulta": "Certificate Exported Via Certutil.EXE",
+  "sigma": [
+   "T1027"
+  ],
+  "aceptadas": {
+   "T1027": "1 etiqueta Sigma",
+   "T1027.011": "2 hija de T1027",
+   "T1027.009": "2 hija de T1027",
+   "T1027.013": "2 hija de T1027",
+   "T1027.008": "2 hija de T1027",
+   "T1027.001": "2 hija de T1027",
+   "T1027.016": "2 hija de T1027",
+   "T1027.017": "2 hija de T1027",
+   "T1027.012": "2 hija de T1027",
+   "T1027.005": "2 hija de T1027",
+   "T1027.014": "2 hija de T1027",
+   "T1027.003": "2 hija de T1027",
+   "T1027.004": "2 hija de T1027",
+   "T1027.006": "2 hija de T1027",
+   "T1027.010": "2 hija de T1027",
+   "T1027.002": "2 hija de T1027",
+   "T1027.018": "2 hija de T1027",
+   "T1027.007": "2 hija de T1027",
+   "T1027.015": "2 hija de T1027",
+   "T1552.004": "5 principal del juez (Gemini)"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1552.004"
+  ],
+  "juez_justificacion": "The rule detects the use of certutil.exe with the 'exportPFX' flag, which is used to export private keys and certificates from the Windows certificate store."
+ },
+ "07f8bdc2-c9b3-472a-9817-5a670b872f53": {
+  "consulta": "Potential Reconnaissance For Cached Credentials Via Cmdkey.EXE",
+  "sigma": [
+   "T1003.005"
+  ],
+  "aceptadas": {
+   "T1003.005": "1 etiqueta Sigma",
+   "T1003": "2 padre de T1003.005"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1003.005"
+  ],
+  "juez_justificacion": "The rule detects the use of cmdkey.exe with the list parameter (-l) to view cached credentials, which maps directly to Cached Domain Credentials discovery and dumping."
+ },
+ "e92a4287-e072-4a40-9739-370c106bb750": {
+  "consulta": "HackTool - SOAPHound Execution",
+  "sigma": [
+   "T1087"
+  ],
+  "aceptadas": {
+   "T1087": "1 etiqueta Sigma",
+   "T1087.002": "2 hija de T1087",
+   "T1087.001": "2 hija de T1087",
+   "T1087.003": "2 hija de T1087",
+   "T1087.004": "2 hija de T1087"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1087.002"
+  ],
+  "juez_justificacion": "The rule detects the execution of SOAPHound, a tool specifically designed for collecting and enumerating Active Directory information such as domain users, groups, and trusts."
+ },
+ "754ed792-634f-40ae-b3bc-e0448d33f695": {
+  "consulta": "Suspicious PowerShell Parent Process",
+  "sigma": [
+   "T1059.001"
+  ],
+  "aceptadas": {
+   "T1059.001": "1 etiqueta Sigma",
+   "T1059": "2 padre de T1059.001"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1059.001"
+  ],
+  "juez_justificacion": "The rule detects execution of PowerShell (powershell.exe or pwsh.exe) spawned from suspicious or uncommon parent processes, mapping directly to PowerShell execution."
+ },
+ "c7d16cae-aaf3-42e5-9c1c-fb8553faa6fa": {
+  "consulta": "Failed MSExchange Transport Agent Installation",
+  "sigma": [
+   "T1505.002"
+  ],
+  "aceptadas": {
+   "T1505.002": "1 etiqueta Sigma",
+   "T1505": "2 padre de T1505.002"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1505.002"
+  ],
+  "juez_justificacion": "The rule detects the installation attempt of an MSExchange Transport Agent using EventID 6 and Install-TransportAgent, which directly maps to the Transport Agent persistence technique."
+ },
+ "2158f96f-43c2-43cb-952a-ab4580f32382": {
+  "consulta": "Screen Capture Activity Via Psr.EXE",
+  "sigma": [
+   "T1113"
+  ],
+  "aceptadas": {
+   "T1113": "1 etiqueta Sigma"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1113"
+  ],
+  "juez_justificacion": "The rule explicitly detects the execution of Windows Problem Steps Recorder (psr.exe) with parameters indicating the start of a screen recording session, mapping directly to Screen Capture."
+ },
+ "ee39a9f7-5a79-4b0a-9815-d36b3cf28d3e": {
+  "consulta": "Okta FastPass Phishing Detection",
+  "sigma": [
+   "T1566"
+  ],
+  "aceptadas": {
+   "T1566": "1 etiqueta Sigma",
+   "T1566.002": "2 hija de T1566",
+   "T1566.001": "2 hija de T1566",
+   "T1566.004": "2 hija de T1566",
+   "T1566.003": "2 hija de T1566"
+  },
+  "ambiguo": null,
+  "juez_principal": [
+   "T1566.002"
+  ],
+  "juez_justificacion": "The rule explicitly detects Okta FastPass preventing a phishing attempt against a known phishing site."
+ }
+}

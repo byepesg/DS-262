@@ -1,0 +1,91 @@
+
+##### OPERADOR n=120  top1 0.575 top10 0.900
+  tipo breve     n=60 top1 0.567 top10 0.933
+  tipo detallada n=60 top1 0.583 top10 0.867
+  Spearman(longitud consulta, rango) rho=0.044 p=0.631
+  padre      n=40 top1 0.400 top10 0.875
+  subtecnica n=80 top1 0.662 top10 0.912
+  Spearman(n hermanos|hijos, rango) rho=-0.168 p=0.067
+   hermanos/hijos 0-0: n=28 top1 0.500 top10 0.929
+   hermanos/hijos 1-3: n=26 top1 0.346 top10 0.885
+   hermanos/hijos 4-99: n=66 top1 0.697 top10 0.894
+  Spearman(ejemplos EN de la tecnica, rango) rho=-0.145 p=0.115
+   EN 0-0: n=16 top1 0.500 top10 0.688
+   EN 1-3: n=32 top1 0.625 top10 0.906
+   EN 4-9: n=58 top1 0.500 top10 0.931
+   EN 10-999: n=14 top1 0.857 top10 1.000
+  Spearman(ejemplos EN de la familia, rango) rho=-0.204 p=0.026
+  Spearman(palabras del doc enriquecido, rango) rho=-0.111 p=0.226
+  Spearman(palabras de la descripcion, rango) rho=-0.230 p=0.011
+  Spearman(n ejemplos de procedimiento en el doc, rango) rho=-0.049 p=0.597
+   proc=0: n=18 top1 0.444 top10 0.722
+   proc=1: n=18 top1 0.722 top10 0.944
+   proc=2: n=8 top1 0.625 top10 0.750
+   proc=3: n=6 top1 0.667 top10 1.000
+   proc=4: n=6 top1 0.500 top10 1.000
+   proc=5: n=62 top1 0.548 top10 0.935
+  Spearman(coseno del vecino mas cercano del doc, rango) rho=0.167 p=0.068
+  top-1 equivocado, mas frecuentes: [('T1078.004', 2), ('T1069.002', 2), ('T1110.001', 2), ('T1137.006', 2), ('T1550.004', 2), ('T1497.001', 2), ('T1036.001', 2), ('T1588.003', 2)]
+  apariciones en top-10 (de 120):  [('T1003', 8), ('T1021.007', 8), ('T1078', 8), ('T1550', 7), ('T1078.004', 7), ('T1003.005', 6), ('T1114.001', 6), ('T1204.002', 6)]  | docs distintos en algun top10: 478
+  fraccion de los 1200 huecos de top-10 que ocupan los 10 docs mas frecuentes: 0.057
+  asimetria de N10 (706 docs): 0.93
+  fallos top-1: 51; de ellos top-1 en misma familia: 13; top-1 es hijo/padre exacto de la etiqueta: 8
+  fallos top-10 (n=12): 
+    idx19 T1041 (detallada) rango 12 top1=T1048.002 famTop10=False | Una estación mantenía una sesión HTTPS hacia 203.0.113.90 y por el mismo canal salían trozos de archivos local
+    idx25 T1056.004 (detallada) rango 12 top1=T1176.001 famTop10=False | Vi un módulo raro cargado dentro del navegador de un usuario justo cuando iba a iniciar sesión. El proceso acc
+    idx36 T1102.001 (breve) rango 26 top1=T1593.001 famTop10=False | Un equipo consultó un perfil público o comentario en un sitio legítimo y luego se conectó a una IP privada.
+    idx48 T1204.003 (breve) rango 17 top1=T1027.017 famTop10=True | Un usuario abrió una imagen que en realidad lanzó una consola y descargó algo.
+    idx49 T1204.003 (detallada) rango 31 top1=T1036.008 famTop10=False | En Descargas vi un archivo con extensión de imagen que al abrirse mostró un error y luego ejecutó un proceso d
+    idx50 T1213.002 (breve) rango 14 top1=T1530 famTop10=True | Una cuenta descargó masivamente documentos de un sitio de colaboración en horario no laboral.
+    idx63 T1499 (detallada) rango 23 top1=T1496.002 famTop10=True | En una estación vi un aumento repentino de conexiones desde un solo proceso y el equipo se puso lento. El usua
+    idx77 T1550.002 (detallada) rango 19 top1=T1110.001 famTop10=True | En los logs de autenticación vi la misma cuenta entrando a varios hosts con un tipo de inicio de sesión que no
+    idx99 T1574.013 (detallada) rango 13 top1=T1055.014 famTop10=False | Vi un binario que escribía en estructuras del proceso y luego llamaba a una función que no coincidía con el mó
+    idx100 T1583 (breve) rango 38 top1=T1584.001 famTop10=True | Se registraron varios dominios nuevos desde la misma cuenta y luego se usaron para enviar correos.
+    idx101 T1583 (detallada) rango 17 top1=T1585.002 famTop10=True | En la nube vi una cuenta creando dominios y configurando correo desde una IP 203.0.113.21. Los nombres imitaba
+    idx109 T1650 (detallada) rango 107 top1=T1078.004 famTop10=False | Vi una identidad recién creada iniciando sesión en el portal administrativo desde 203.0.113.44. La cuenta no t
+
+##### ALERTAS n=120  top1 0.350 top10 0.892
+  tipo corta     n=60 top1 0.333 top10 0.883
+  tipo larga     n=60 top1 0.367 top10 0.900
+  Spearman(longitud consulta, rango) rho=-0.063 p=0.497
+  padre      n=44 top1 0.364 top10 0.818
+  subtecnica n=76 top1 0.342 top10 0.934
+  Spearman(n hermanos|hijos, rango) rho=0.113 p=0.217
+   hermanos/hijos 0-0: n=20 top1 0.550 top10 0.900
+   hermanos/hijos 1-3: n=34 top1 0.294 top10 0.882
+   hermanos/hijos 4-99: n=66 top1 0.318 top10 0.894
+  Spearman(ejemplos EN de la tecnica, rango) rho=-0.052 p=0.572
+   EN 0-0: n=16 top1 0.312 top10 0.875
+   EN 1-3: n=40 top1 0.300 top10 0.950
+   EN 4-9: n=42 top1 0.381 top10 0.881
+   EN 10-999: n=22 top1 0.409 top10 0.818
+  Spearman(ejemplos EN de la familia, rango) rho=-0.018 p=0.848
+  Spearman(palabras del doc enriquecido, rango) rho=0.009 p=0.919
+  Spearman(palabras de la descripcion, rango) rho=-0.141 p=0.124
+  Spearman(n ejemplos de procedimiento en el doc, rango) rho=0.032 p=0.726
+   proc=0: n=22 top1 0.227 top10 0.909
+   proc=1: n=30 top1 0.433 top10 0.933
+   proc=2: n=4 top1 0.250 top10 1.000
+   proc=3: n=6 top1 0.167 top10 1.000
+   proc=4: n=4 top1 1.000 top10 1.000
+   proc=5: n=54 top1 0.333 top10 0.833
+  Spearman(coseno del vecino mas cercano del doc, rango) rho=0.066 p=0.473
+  top-1 equivocado, mas frecuentes: [('T1027.003', 2), ('T1021.001', 2), ('T1059.001', 2), ('T1027.009', 2), ('T1176.001', 2), ('T1078', 2), ('T1090.002', 2), ('T1110', 2)]
+  apariciones en top-10 (de 120):  [('T1218.011', 10), ('T1218', 10), ('T1021', 9), ('T1059', 9), ('T1090', 9), ('T1133', 8), ('T1090.002', 8), ('T1090.001', 8)]  | docs distintos en algun top10: 492
+  fraccion de los 1200 huecos de top-10 que ocupan los 10 docs mas frecuentes: 0.071
+  asimetria de N10 (706 docs): 1.44
+  fallos top-1: 78; de ellos top-1 en misma familia: 32; top-1 es hijo/padre exacto de la etiqueta: 21
+  fallos top-10 (n=13): 
+    idx7 T1027 (larga) rango 15 top1=T1059.001 famTop10=True | El EDR detectó powershell.exe iniciado por outlook.exe en PC-ADMIN-03; la línea de comandos incluía FromBase64
+    idx19 T1078 (larga) rango 21 top1=T1111 famTop10=False | El proveedor de identidad corporativo registró autenticación de svc_pagos desde 203.0.113.77 a las 02:06, con 
+    idx26 T1110.002 (corta) rango 38 top1=T1110.001 famTop10=True | Múltiples fallos de autenticación desde servidor de aplicaciones
+    idx72 T1548.003 (corta) rango 39 top1=T1078.003 famTop10=True | Elevación de privilegios sin contraseña desde sesión de servicio
+    idx86 T1559 (corta) rango 69 top1=T1559.001 famTop10=True | Objeto COM creado por proceso no habitual en estación de usuario
+    idx87 T1559 (larga) rango 43 top1=T1559.001 famTop10=True | En PC-ING-02, excel.exe creó un objeto COM WScript.Shell a las 10:26 y lanzó powershell.exe oculto. El EDR reg
+    idx92 T1572 (corta) rango 15 top1=T1071.004 famTop10=False | Tráfico DNS interno con consultas largas y frecuencia anómala
+    idx93 T1572 (larga) rango 102 top1=T1590.002 famTop10=False | En PC-REMOTE-04, el servicio DNS registró 4.800 consultas TXT a subdominios de sync.example.internal entre 02:
+    idx94 T1574 (corta) rango 18 top1=T1574.001 famTop10=True | DLL local cargada por aplicación firmada desde ruta escribible
+    idx95 T1574 (larga) rango 23 top1=T1574.001 famTop10=True | En PC-FIN-09, excel.exe cargó C:/Users/jperez/AppData/Local/Temp/version.dll a las 11:51 aunque la DLL oficial
+    idx98 T1583.007 (corta) rango 12 top1=T1648 famTop10=False | Nueva función en la nube creada con rol de alto privilegio
+    idx105 T1588.007 (larga) rango 52 top1=T1090 famTop10=False | El proxy web registró 14 solicitudes desde PC-ANALITICA-03 a api.model-demo.example a las 15:08, con cadenas q
+    idx110 T1593.002 (corta) rango 18 top1=T1590.001 famTop10=False | Consultas automatizadas de dominios internos desde red corporativa

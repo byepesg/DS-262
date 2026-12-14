@@ -1,0 +1,592 @@
+[
+ {
+  "tecnica": "T1599",
+  "tipo": "breve",
+  "consulta": "un equipo interno apareció como puente entre dos redes que no deberían hablarse"
+ },
+ {
+  "tecnica": "T1599",
+  "tipo": "detallada",
+  "consulta": "En un equipo del segmento de oficina se vio tráfico pasando entre dos subredes que normalmente no se comunican. El equipo tenía dos interfaces activas y reenviaba paquetes. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "tecnica": "T1486",
+  "tipo": "breve",
+  "consulta": "muchos archivos del servidor de archivos cambiaron de extensión y apareció una nota"
+ },
+ {
+  "tecnica": "T1486",
+  "tipo": "detallada",
+  "consulta": "En un servidor de archivos muchos documentos cambiaron de extensión y apareció un archivo de texto pidiendo un pago. Los archivos se modificaron en pocos minutos y la cuenta que lo hizo no era administradora."
+ },
+ {
+  "tecnica": "T1553",
+  "tipo": "breve",
+  "consulta": "instalaron un certificado raíz nuevo y varios equipos empezaron a confiar en él"
+ },
+ {
+  "tecnica": "T1553",
+  "tipo": "detallada",
+  "consulta": "En varios equipos Windows apareció un certificado raíz nuevo instalado fuera de ventana. Desde entonces los equipos aceptan conexiones firmadas por una autoridad que no estaba en el inventario. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "tecnica": "T1548.004",
+  "tipo": "breve",
+  "consulta": "un usuario aprobó un aviso de permisos y se ejecutó algo desde una carpeta temporal"
+ },
+ {
+  "tecnica": "T1548.004",
+  "tipo": "detallada",
+  "consulta": "En un Mac un usuario aprobó un aviso de permisos y desde ahí se ejecutó un programa desde una carpeta temporal. El usuario dice que el aviso parecía de una actualización. Podría ser legítimo, pero el binario no estaba firmado."
+ },
+ {
+  "tecnica": "T1592.003",
+  "tipo": "breve",
+  "consulta": "una cuenta consultó la versión del firmware de varios equipos y sus actualizaciones"
+ },
+ {
+  "tecnica": "T1592.003",
+  "tipo": "detallada",
+  "consulta": "Una cuenta revisó la versión de firmware de varios equipos y las fechas de actualización. No era el inventario de hardware y la información se guardó en un archivo temporal. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "tecnica": "T1573",
+  "tipo": "breve",
+  "consulta": "un proceso abrió un canal cifrado a un destino externo que no es de la empresa"
+ },
+ {
+  "tecnica": "T1573",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario abrió un canal cifrado hacia un destino externo que no está en el inventario. La aplicación instalada no usa ese esquema y el tráfico continuó por horas. Podría ser un respaldo, pero el destino no es corporativo."
+ },
+ {
+  "tecnica": "T1547.002",
+  "tipo": "breve",
+  "consulta": "registraron un paquete de autenticación nuevo y el equipo empezó a aceptar credenciales distintas"
+ },
+ {
+  "tecnica": "T1547.002",
+  "tipo": "detallada",
+  "consulta": "En un equipo Windows se registró un paquete de autenticación nuevo y desde entonces acepta credenciales que antes no funcionaban. El cambio se hizo fuera de ventana y no había solicitud. Podría ser un ajuste de soporte, pero no había ticket."
+ },
+ {
+  "tecnica": "T1218.010",
+  "tipo": "breve",
+  "consulta": "un proceso del sistema registró una biblioteca desde una carpeta temporal y salió a internet"
+ },
+ {
+  "tecnica": "T1218.010",
+  "tipo": "detallada",
+  "consulta": "El registro de componentes del sistema se ejecutó con un archivo desde una carpeta temporal y cargó una biblioteca. Poco después hubo una conexión externa y el equipo no tenía instalación reciente."
+ },
+ {
+  "tecnica": "T1567.003",
+  "tipo": "breve",
+  "consulta": "subieron datos internos a un sitio público de notas en línea"
+ },
+ {
+  "tecnica": "T1567.003",
+  "tipo": "detallada",
+  "consulta": "Una cuenta subió fragmentos de datos internos a un sitio público de notas en línea que no es de la entidad. La actividad se concentró de noche y no había uso aprobado. Podría ser un error, pero el volumen creció."
+ },
+ {
+  "tecnica": "T1592.002",
+  "tipo": "breve",
+  "consulta": "consultaron versiones de software instalado en varios equipos y sus parches"
+ },
+ {
+  "tecnica": "T1592.002",
+  "tipo": "detallada",
+  "consulta": "Una cuenta revisó versiones de software instalado y parches en varios equipos desde una estación. No era el inventario mensual y la información se guardó en un archivo temporal. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "tecnica": "T1056",
+  "tipo": "breve",
+  "consulta": "un proceso capturó lo que el usuario escribía y lo guardó en un archivo oculto"
+ },
+ {
+  "tecnica": "T1056",
+  "tipo": "detallada",
+  "consulta": "Un proceso sin interfaz visible estuvo leyendo eventos del teclado y guardando texto en una ruta oculta. El archivo crecía justo cuando el usuario usaba el navegador y el usuario no reportó lentitud."
+ },
+ {
+  "tecnica": "T1566.004",
+  "tipo": "breve",
+  "consulta": "llamaron a un empleado haciéndose pasar por soporte y le pidieron un código"
+ },
+ {
+  "tecnica": "T1566.004",
+  "tipo": "detallada",
+  "consulta": "Un empleado recibió una llamada de alguien que se hizo pasar por soporte y le pidió un código de verificación. Minutos después hubo un inicio de sesión desde una IP privada no habitual. No había ticket de soporte."
+ },
+ {
+  "tecnica": "T1587.004",
+  "tipo": "breve",
+  "consulta": "un binario en un foro se anunciaba como exploit y se usó contra un servidor interno"
+ },
+ {
+  "tecnica": "T1587.004",
+  "tipo": "detallada",
+  "consulta": "Un binario descargado desde un foro se usó contra un servidor interno y provocó un error en el servicio. El equipo no tenía prueba autorizada y el binario no estaba firmado. Podría ser un escaneo, pero el patrón coincidía con una explotación."
+ },
+ {
+  "tecnica": "T1685",
+  "tipo": "breve",
+  "consulta": "detuvieron el agente de protección y la consola dejó de recibir latidos"
+ },
+ {
+  "tecnica": "T1685",
+  "tipo": "detallada",
+  "consulta": "En un servidor el agente de protección se detuvo y la consola dejó de recibir latidos. La cuenta que lo hizo no era administradora y coincidió con una conexión externa. Podría ser un mantenimiento, pero no había ticket."
+ },
+ {
+  "tecnica": "T1593.001",
+  "tipo": "breve",
+  "consulta": "revisaron los perfiles sociales de empleados para conocer sus roles y contactos"
+ },
+ {
+  "tecnica": "T1593.001",
+  "tipo": "detallada",
+  "consulta": "Una cuenta externa revisó perfiles sociales de empleados para conocer roles y contactos. Días después llegaron correos personalizados a esas personas. No era el área de comunicaciones."
+ },
+ {
+  "tecnica": "T1213.004",
+  "tipo": "breve",
+  "consulta": "una cuenta exportó registros completos de la herramienta de clientes en pocas horas"
+ },
+ {
+  "tecnica": "T1213.004",
+  "tipo": "detallada",
+  "consulta": "Una cuenta de análisis exportó registros completos de la herramienta de clientes en pocas horas, incluyendo campos que no usa. No era el reporte mensual y la cuenta normalmente solo consulta una vista pequeña. Podría ser un inventario, pero no había ticket."
+ },
+ {
+  "tecnica": "T1546.015",
+  "tipo": "breve",
+  "consulta": "un programa común cargó un objeto del sistema desde una carpeta de usuario al abrirse"
+ },
+ {
+  "tecnica": "T1546.015",
+  "tipo": "detallada",
+  "consulta": "Un programa común cargó un objeto del sistema desde una carpeta de usuario en lugar de la ruta normal. Después de eso el programa hizo conexiones externas y el usuario no había instalado nada. Podría ser una extensión, pero no estaba firmada."
+ },
+ {
+  "tecnica": "T1589.001",
+  "tipo": "breve",
+  "consulta": "recolectaron correos y posibles contraseñas de empleados desde fuentes públicas"
+ },
+ {
+  "tecnica": "T1589.001",
+  "tipo": "detallada",
+  "consulta": "Una cuenta externa reunió correos y posibles contraseñas de empleados desde filtraciones públicas. Días después hubo intentos de inicio de sesión contra esas cuentas. No era el equipo de seguridad."
+ },
+ {
+  "tecnica": "T1036.003",
+  "tipo": "breve",
+  "consulta": "renombraron una herramienta del sistema con otro nombre y la ejecutaron desde temporal"
+ },
+ {
+  "tecnica": "T1036.003",
+  "tipo": "detallada",
+  "consulta": "Una herramienta legítima del sistema fue copiada con otro nombre a una carpeta temporal y ejecutada desde ahí. El binario seguía firmado pero el nombre no correspondía. Podría ser un ajuste, pero hizo conexiones externas."
+ },
+ {
+  "tecnica": "T1102.002",
+  "tipo": "breve",
+  "consulta": "un proceso intercambiaba mensajes con un servicio web público en ambos sentidos"
+ },
+ {
+  "tecnica": "T1102.002",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario enviaba y recibía mensajes de un servicio web público que no es de la entidad. El tráfico se repitió por horas y no correspondía a ninguna aplicación instalada."
+ },
+ {
+  "tecnica": "T1595.003",
+  "tipo": "breve",
+  "consulta": "un host interno probó muchas rutas y nombres comunes contra varios servidores web"
+ },
+ {
+  "tecnica": "T1595.003",
+  "tipo": "detallada",
+  "consulta": "Un host de desarrollo probó muchas rutas y nombres comunes contra varios servidores web del segmento. No era el escaneo autorizado y la cuenta no tenía ese rol. Podría ser un inventario, pero el patrón era agresivo."
+ },
+ {
+  "tecnica": "T1667",
+  "tipo": "breve",
+  "consulta": "el buzón de un usuario recibió miles de correos de suscripción en pocas horas"
+ },
+ {
+  "tecnica": "T1667",
+  "tipo": "detallada",
+  "consulta": "El buzón de un usuario recibió miles de correos de suscripción en pocas horas y dejó de recibir mensajes importantes. La cuenta no había solicitado esas suscripciones y el patrón venía de formularios públicos."
+ },
+ {
+  "tecnica": "T1137.004",
+  "tipo": "breve",
+  "consulta": "la página de inicio del cliente de correo cambió y cargó contenido de un dominio externo"
+ },
+ {
+  "tecnica": "T1137.004",
+  "tipo": "detallada",
+  "consulta": "En un equipo de oficina la página de inicio del cliente de correo cambió y empezó a cargar contenido de un dominio externo. El usuario no lo había cambiado y el cambio apareció después de abrir un mensaje. Podría ser un ajuste, pero no estaba firmado."
+ },
+ {
+  "tecnica": "T1573.002",
+  "tipo": "breve",
+  "consulta": "el tráfico saliente usaba cifrado asimétrico y no se podía inspeccionar"
+ },
+ {
+  "tecnica": "T1573.002",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió tráfico cifrado con clave pública hacia un destino externo y el contenido no se podía inspeccionar. La aplicación no usa ese esquema y el volumen creció de noche."
+ },
+ {
+  "tecnica": "T1567.002",
+  "tipo": "breve",
+  "consulta": "subieron archivos internos a un servicio de almacenamiento en la nube no aprobado"
+ },
+ {
+  "tecnica": "T1567.002",
+  "tipo": "detallada",
+  "consulta": "Una cuenta subió archivos internos a un servicio de almacenamiento en la nube que no está aprobado. El volumen creció de noche y la cuenta no tenía ese servicio autorizado. Podría ser un respaldo, pero el destino no es corporativo."
+ },
+ {
+  "tecnica": "T1570",
+  "tipo": "breve",
+  "consulta": "copiaron una herramienta de un servidor a otro y la ejecutaron en el destino"
+ },
+ {
+  "tecnica": "T1570",
+  "tipo": "detallada",
+  "consulta": "Un servidor recibió una herramienta desde otro equipo y la ejecutó desde una carpeta temporal. La cuenta que la copió no solía administrar ese servidor y el binario no estaba firmado. Podría ser un soporte, pero no había ticket."
+ },
+ {
+  "tecnica": "T1608.003",
+  "tipo": "breve",
+  "consulta": "instalaron un certificado digital en un servidor para que aceptara conexiones de un origen raro"
+ },
+ {
+  "tecnica": "T1608.003",
+  "tipo": "detallada",
+  "consulta": "En un servidor se instaló un certificado digital nuevo y desde entonces acepta conexiones firmadas por una autoridad que no estaba en el inventario. El cambio fue fuera de ventana y no había solicitud. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "tecnica": "T1614.001",
+  "tipo": "breve",
+  "consulta": "un proceso revisó el idioma del sistema antes de hacer algo"
+ },
+ {
+  "tecnica": "T1614.001",
+  "tipo": "detallada",
+  "consulta": "Un ejecutable consultó el idioma del sistema y la configuración regional antes de hacer conexiones externas. El usuario no había abierto ninguna herramienta de administración y el binario estaba en una carpeta temporal. Podría ser una actualización, pero no estaba firmado."
+ },
+ {
+  "tecnica": "T1095",
+  "tipo": "breve",
+  "consulta": "un proceso habló con un destino externo usando un protocolo que no es de aplicación"
+ },
+ {
+  "tecnica": "T1095",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario se conectó a un destino externo usando un protocolo que no corresponde a ninguna aplicación instalada. El tráfico continuó por horas y el volumen creció de noche. Podría ser un respaldo, pero el destino no es corporativo."
+ },
+ {
+  "tecnica": "T1059.013",
+  "tipo": "breve",
+  "consulta": "usaron la interfaz del contenedor para ejecutar comandos dentro de un pod en producción"
+ },
+ {
+  "tecnica": "T1059.013",
+  "tipo": "detallada",
+  "consulta": "En el clúster se usó la interfaz del contenedor para ejecutar comandos dentro de un pod de producción y se crearon archivos fuera de la imagen. La cuenta no tenía permisos habituales sobre ese espacio y no había solicitud de despliegue."
+ },
+ {
+  "tecnica": "T1001.003",
+  "tipo": "breve",
+  "consulta": "un proceso se hizo pasar por otro servicio en la red para recibir respuestas"
+ },
+ {
+  "tecnica": "T1001.003",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió tráfico que imitaba a otro servicio de la red y recibió respuestas como si fuera ese servicio. La aplicación instalada no hace eso y el patrón se repitió por horas."
+ },
+ {
+  "tecnica": "T1012",
+  "tipo": "breve",
+  "consulta": "un proceso consultó claves del registro de configuración del sistema y de seguridad"
+ },
+ {
+  "tecnica": "T1012",
+  "tipo": "detallada",
+  "consulta": "Un ejecutable poco común consultó claves del registro de configuración y de seguridad del equipo. El usuario no había abierto ninguna herramienta de administración y el binario estaba en una carpeta temporal. Podría ser un inventario, pero no había ticket."
+ },
+ {
+  "tecnica": "T1550.004",
+  "tipo": "breve",
+  "consulta": "usaron la cookie de sesión de un portal interno desde otro equipo"
+ },
+ {
+  "tecnica": "T1550.004",
+  "tipo": "detallada",
+  "consulta": "Una sesión de un portal interno se usó desde otro equipo con la misma cookie. El usuario legítimo seguía activo y no había cierre de sesión. Podría ser un error, pero la IP de origen no era habitual."
+ },
+ {
+  "tecnica": "T1218.009",
+  "tipo": "breve",
+  "consulta": "una utilidad de registro de ensamblados cargó una biblioteca desde temporal y salió a internet"
+ },
+ {
+  "tecnica": "T1218.009",
+  "tipo": "detallada",
+  "consulta": "La utilidad de registro de ensamblados del sistema se ejecutó con un archivo desde una carpeta temporal y cargó una biblioteca. Poco después hubo una conexión externa y el equipo no tenía instalación reciente."
+ },
+ {
+  "tecnica": "T1546.018",
+  "tipo": "breve",
+  "consulta": "un arranque de Python ejecutó un script al iniciar cualquier intérprete"
+ },
+ {
+  "tecnica": "T1546.018",
+  "tipo": "detallada",
+  "consulta": "En una estación de desarrollo cada vez que se abría un intérprete de Python se ejecutaba un script adicional. El script estaba en una carpeta de usuario y hacía conexiones externas. Podría ser un ajuste del entorno, pero no estaba firmado."
+ },
+ {
+  "tecnica": "T1553.004",
+  "tipo": "breve",
+  "consulta": "instalaron un certificado raíz nuevo en varios equipos y empezaron a aceptar firmas desconocidas"
+ },
+ {
+  "tecnica": "T1553.004",
+  "tipo": "detallada",
+  "consulta": "En varios equipos se instaló un certificado raíz nuevo fuera de ventana y desde entonces aceptan firmas de una autoridad que no está en el inventario. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "tecnica": "T1037.003",
+  "tipo": "breve",
+  "consulta": "un script de inicio de sesión de red se ejecutó al entrar y lanzó una conexión"
+ },
+ {
+  "tecnica": "T1037.003",
+  "tipo": "detallada",
+  "consulta": "Al iniciar sesión en un equipo se ejecutó un script de red que no estaba antes y lanzó una conexión externa. El usuario no lo había creado y el script estaba en una carpeta compartida. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "tecnica": "T1027.004",
+  "tipo": "breve",
+  "consulta": "un archivo de texto se compiló en el equipo y luego se ejecutó desde temporal"
+ },
+ {
+  "tecnica": "T1027.004",
+  "tipo": "detallada",
+  "consulta": "Un archivo de código fuente llegó al equipo y se compiló localmente en una carpeta temporal. Poco después se ejecutó el binario resultante y hubo una conexión externa. Podría ser una tarea de desarrollo, pero no había ticket."
+ },
+ {
+  "tecnica": "T1688",
+  "tipo": "breve",
+  "consulta": "un servidor arrancó en modo seguro sin que nadie lo hubiera programado"
+ },
+ {
+  "tecnica": "T1688",
+  "tipo": "detallada",
+  "consulta": "Un servidor arrancó en modo seguro sin una ventana de mantenimiento y con servicios de protección desactivados. La configuración de arranque se modificó fuera de horario y no había ticket. Podría ser un ajuste, pero el equipo no volvió al modo normal."
+ },
+ {
+  "tecnica": "T1614",
+  "tipo": "breve",
+  "consulta": "un proceso revisó la ubicación del equipo y la zona horaria antes de actuar"
+ },
+ {
+  "tecnica": "T1614",
+  "tipo": "detallada",
+  "consulta": "Un ejecutable consultó la zona horaria y la ubicación configurada del equipo antes de hacer conexiones externas. El usuario no había abierto ninguna herramienta de administración y el binario estaba en una carpeta temporal. Podría ser una actualización, pero no estaba firmado."
+ },
+ {
+  "tecnica": "T1564.007",
+  "tipo": "breve",
+  "consulta": "un documento con macros se abrió y el código de la macro había desaparecido del archivo"
+ },
+ {
+  "tecnica": "T1564.007",
+  "tipo": "detallada",
+  "consulta": "Un documento con macros se abrió desde correo y el código de la macro ya no estaba en el archivo, aunque la macro se ejecutó. El usuario no vio ninguna ventana y el documento parecía normal. Podría ser un error, pero el proceso hijo salió a internet."
+ },
+ {
+  "tecnica": "T1127.001",
+  "tipo": "breve",
+  "consulta": "la herramienta de compilación del sistema ejecutó un archivo de proyecto desde temporal"
+ },
+ {
+  "tecnica": "T1127.001",
+  "tipo": "detallada",
+  "consulta": "La herramienta de compilación del sistema se ejecutó con un archivo de proyecto desde una carpeta temporal. Después apareció un proceso hijo que salió a internet. El equipo no tenía compilación programada."
+ },
+ {
+  "tecnica": "T1578.005",
+  "tipo": "breve",
+  "consulta": "cambiaron la configuración de una instancia de nube y abrieron puertos al público"
+ },
+ {
+  "tecnica": "T1578.005",
+  "tipo": "detallada",
+  "consulta": "En la nube se modificó la configuración de una instancia y se abrieron puertos al público. El cambio lo hizo una cuenta que no administra esa suscripción y no había solicitud. Podría ser un ajuste, pero los puertos quedaron activos."
+ },
+ {
+  "tecnica": "T1090.004",
+  "tipo": "breve",
+  "consulta": "el tráfico saliente usaba un servicio público como fachada para llegar a otro destino"
+ },
+ {
+  "tecnica": "T1090.004",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió tráfico a un servicio público que actuaba como fachada y luego llegaba a otro destino. La aplicación instalada no usa ese servicio y el patrón se repitió por horas."
+ },
+ {
+  "tecnica": "T1557.002",
+  "tipo": "breve",
+  "consulta": "un equipo respondió con direcciones falsas en la red local y desvió el tráfico de varios hosts"
+ },
+ {
+  "tecnica": "T1557.002",
+  "tipo": "detallada",
+  "consulta": "Varios equipos del mismo segmento empezaron a enviar tráfico a una dirección física que no era la puerta de enlace habitual. Un host respondía con direcciones falsas y luego se veía tráfico pasando por ahí. El administrador de redes no lo había instalado."
+ },
+ {
+  "tecnica": "T1518.001",
+  "tipo": "breve",
+  "consulta": "una cuenta enumeró las herramientas de seguridad instaladas en varios equipos"
+ },
+ {
+  "tecnica": "T1518.001",
+  "tipo": "detallada",
+  "consulta": "Una cuenta de soporte enumeró las herramientas de seguridad instaladas en varios equipos desde una estación. No era el inventario mensual y la cuenta normalmente solo reinicia servicios. Podría ser un administrador, pero no había ticket."
+ },
+ {
+  "tecnica": "T1564.003",
+  "tipo": "breve",
+  "consulta": "un proceso se ejecutó sin mostrar ventana y el usuario no vio nada"
+ },
+ {
+  "tecnica": "T1564.003",
+  "tipo": "detallada",
+  "consulta": "Un ejecutable se ejecutó sin mostrar ventana y creó una conexión externa. El usuario no vio nada en pantalla y el binario estaba en una carpeta temporal. Podría ser un servicio, pero no estaba registrado."
+ },
+ {
+  "tecnica": "T1127.002",
+  "tipo": "breve",
+  "consulta": "un enlace de instalación descargó una aplicación desde un origen externo y la ejecutó"
+ },
+ {
+  "tecnica": "T1127.002",
+  "tipo": "detallada",
+  "consulta": "Un enlace de instalación descargó una aplicación desde un origen externo y la ejecutó en el equipo. El usuario no recordaba haber hecho clic en nada y la aplicación hizo conexiones externas. Podría ser una actualización, pero no estaba firmada."
+ },
+ {
+  "tecnica": "T1059.006",
+  "tipo": "breve",
+  "consulta": "un intérprete de Python se ejecutó desde una carpeta temporal y salió a internet"
+ },
+ {
+  "tecnica": "T1059.006",
+  "tipo": "detallada",
+  "consulta": "Un intérprete de Python se ejecutó desde una carpeta temporal con un script que hizo conexiones externas. El usuario no había abierto ninguna herramienta de desarrollo y el script no estaba firmado. Podría ser una tarea, pero no había ticket."
+ },
+ {
+  "tecnica": "T1070.010",
+  "tipo": "breve",
+  "consulta": "movieron un binario sospechoso de una carpeta a otra para que no lo encontraran"
+ },
+ {
+  "tecnica": "T1070.010",
+  "tipo": "detallada",
+  "consulta": "Un binario sospechoso se movió de una carpeta temporal a otra y cambió de nombre. La cuenta que lo movió no era administradora y el binario siguió haciendo conexiones externas. Podría ser un ajuste, pero no había ticket."
+ },
+ {
+  "tecnica": "T1132",
+  "tipo": "breve",
+  "consulta": "el tráfico saliente estaba codificado con capas y no se podía leer"
+ },
+ {
+  "tecnica": "T1132",
+  "tipo": "detallada",
+  "consulta": "Un proceso de usuario envió tráfico con varias capas de codificación hacia un destino externo y el contenido no se podía leer. La aplicación no usa ese formato y el patrón se repitió por horas."
+ },
+ {
+  "tecnica": "T1546.010",
+  "tipo": "breve",
+  "consulta": "registraron una biblioteca que se cargaba al iniciar cualquier programa"
+ },
+ {
+  "tecnica": "T1546.010",
+  "tipo": "detallada",
+  "consulta": "En un equipo Windows apareció una biblioteca registrada que se cargaba al iniciar procesos. Después de eso varios programas nuevos hicieron conexiones externas. Podría ser un componente de soporte, pero no estaba firmado."
+ },
+ {
+  "tecnica": "T1598",
+  "tipo": "breve",
+  "consulta": "un correo falso pidió confirmar datos y credenciales a un empleado"
+ },
+ {
+  "tecnica": "T1598",
+  "tipo": "detallada",
+  "consulta": "Un empleado recibió un correo que pedía confirmar datos y credenciales desde un formulario externo. El remitente no era interno y el dominio tenía pocos días. Podría ser una campaña, pero no venía de un proveedor autorizado."
+ },
+ {
+  "tecnica": "T1496",
+  "tipo": "breve",
+  "consulta": "el procesador de varios servidores se saturó con un proceso que no es de la operación"
+ },
+ {
+  "tecnica": "T1496",
+  "tipo": "detallada",
+  "consulta": "Varios servidores mostraron uso alto de procesador por un proceso que no es de la operación. El proceso se inició desde una carpeta temporal y hacía conexiones externas. Podría ser una tarea de cálculo, pero no estaba autorizada."
+ },
+ {
+  "tecnica": "T1684.001",
+  "tipo": "breve",
+  "consulta": "alguien se hizo pasar por un empleado en una llamada y pidió un pago urgente"
+ },
+ {
+  "tecnica": "T1684.001",
+  "tipo": "detallada",
+  "consulta": "Un empleado recibió una llamada de alguien que se hizo pasar por un directivo y pidió un pago urgente. La voz era parecida pero el número no era el habitual y la solicitud no venía por correo. Podría ser un error, pero el pago llegó a una cuenta externa."
+ },
+ {
+  "tecnica": "T1585",
+  "tipo": "breve",
+  "consulta": "crearon cuentas nuevas con el nombre de la entidad en varios servicios"
+ },
+ {
+  "tecnica": "T1585",
+  "tipo": "detallada",
+  "consulta": "Aparecieron cuentas nuevas con el nombre de la entidad en varios servicios públicos y desde ellas se contactó a empleados. Las cuentas se crearon hace pocos días y no estaban autorizadas. Podría ser un error, pero el patrón se repitió."
+ },
+ {
+  "tecnica": "T1588",
+  "tipo": "breve",
+  "consulta": "descargaron herramientas y certificados de sitios públicos para usarlos en el equipo"
+ },
+ {
+  "tecnica": "T1588",
+  "tipo": "detallada",
+  "consulta": "Una cuenta descargó herramientas y certificados de sitios públicos y los guardó en una carpeta temporal. Días después esos archivos se usaron en conexiones externas. Podría ser un soporte, pero no estaban en el catálogo aprobado."
+ },
+ {
+  "tecnica": "T1546.002",
+  "tipo": "breve",
+  "consulta": "cambiaron el protector de pantalla por un programa que se ejecuta al bloquear"
+ },
+ {
+  "tecnica": "T1546.002",
+  "tipo": "detallada",
+  "consulta": "En un equipo Windows el protector de pantalla se cambió por un programa en una carpeta temporal. Al bloquear el equipo se ejecutó ese programa y hubo una conexión externa. Podría ser un ajuste, pero no estaba firmado."
+ },
+ {
+  "tecnica": "T1556.009",
+  "tipo": "breve",
+  "consulta": "modificaron las políticas de acceso condicional y algunas cuentas entraron sin segundo factor"
+ },
+ {
+  "tecnica": "T1556.009",
+  "tipo": "detallada",
+  "consulta": "En el proveedor de identidad se modificaron las políticas de acceso condicional y algunas cuentas entraron sin segundo factor. El cambio lo hizo un usuario que no gestiona identidad y no había solicitud. Podría ser un soporte, pero no había ticket."
+ }
+]

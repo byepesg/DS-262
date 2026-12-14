@@ -1,0 +1,38 @@
+\section{Objetivos}
+
+\textbf{Objetivo general.} Construir un asistente de triage para un SOC
+que agrupe los hallazgos de Wazuh~5.0 en incidentes con riesgo explicable
+y los relacione con MITRE ATT\&CK, usando en cada punto crítico del
+sistema la estructura de datos propia apropiada para esa operación, con
+su costo computacional conocido y verificado.
+
+\textbf{Objetivos específicos} (cada uno nombra la estructura que lo
+resuelve; detalle en la Sección~\ref{sec:estructuras}):
+
+\begin{enumerate}
+  \item Agrupar hallazgos en incidentes por agente, usuario o IP dentro de
+    una ventana de tiempo, con \emph{Union-Find} (unión por tamaño y
+    compresión de camino), en tiempo casi constante por operación.
+  \item Priorizar incidentes por riesgo y fusionar los $k$ resultados más
+    relevantes del buscador vectorial y del grafo, con un \emph{heap}
+    binario de un solo tipo que sirve como mínimo, máximo, cola de
+    prioridad estable y \texttt{top\_k} acotado.
+  \item Indexar entidades (técnicas, grupos, CVEs) por identificador en
+    tiempo esperado constante, con una tabla hash propia de encadenamiento
+    separado.
+  \item Evitar recalcular respuestas recientes con un caché LRU propio
+    (lista doblemente enlazada más tabla hash), con expulsión en tiempo
+    constante.
+  \item Consultar CVEs por rango de puntaje de riesgo (``entre 9.0 y
+    10'') en tiempo logarítmico, con un árbol AVL propio.
+  \item Autocompletar técnicas, grupos y software mientras se escribe, con
+    un \emph{trie} propio, en tiempo proporcional al prefijo, no al número
+    de nombres.
+  \item Representar el subgrafo de amenazas traído de Neo4j y recorrerlo
+    con BFS, DFS y Dijkstra implementados desde cero sobre una lista de
+    adyacencia, usando una cola y una pila propias.
+  \item Verificar cada estructura con pruebas automatizadas (incluida una
+    comparación contra una referencia independiente) y medir su costo
+    contra una alternativa ingenua y, cuando aplique, contra la
+    implementación de la biblioteca estándar.
+\end{enumerate}

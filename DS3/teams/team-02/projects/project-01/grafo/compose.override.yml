@@ -1,0 +1,9 @@
+# Compose lee este archivo automaticamente junto a compose.yml (sin -f).
+# Solo para desarrollo local: publica los puertos de Neo4j en el host para
+# poder abrir Neo4j Browser (http://localhost:7474) o conectarse con un
+# cliente bolt desde fuera de Docker. No usar en producción.
+services:
+  neo4j:
+    ports:
+      - "7474:7474"
+      - "7687:7687"

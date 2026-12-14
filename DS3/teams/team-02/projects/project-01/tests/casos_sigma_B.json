@@ -1,0 +1,322 @@
+[
+ {
+  "consulta": "Indicator Removal on Host - Clear Mac System Logs",
+  "esperado": [
+   "T1685.006"
+  ],
+  "sigma_id": "acf61bd8-d814-4272-81f0-a7a269aa69aa",
+  "archivo": "rules/macos/process_creation/proc_creation_macos_clear_system_logs.yml"
+ },
+ {
+  "consulta": "Security Tools Keyword Lookup Via Findstr.EXE",
+  "esperado": [
+   "T1518.001"
+  ],
+  "sigma_id": "4fe074b4-b833-4081-8f24-7dcfeca72b42",
+  "archivo": "rules/windows/process_creation/proc_creation_win_findstr_security_keyword_lookup.yml"
+ },
+ {
+  "consulta": "Cisco Show Commands Input",
+  "esperado": [
+   "T1552.003"
+  ],
+  "sigma_id": "b094d9fb-b1ad-4650-9f1a-fb7be9f1d34b",
+  "archivo": "rules/network/cisco/aaa/cisco_cli_input_capture.yml"
+ },
+ {
+  "consulta": "PUA - Crassus Execution",
+  "esperado": [
+   "T1590.001"
+  ],
+  "sigma_id": "2c32b543-1058-4808-91c6-5b31b8bed6c5",
+  "archivo": "rules/windows/process_creation/proc_creation_win_pua_crassus.yml"
+ },
+ {
+  "consulta": "Server Side Template Injection Strings",
+  "esperado": [
+   "T1221"
+  ],
+  "sigma_id": "ada3bc4f-f0fd-42b9-ba91-e105e8af7342",
+  "archivo": "rules/web/webserver_generic/web_ssti_in_access_logs.yml"
+ },
+ {
+  "consulta": "Potential Process Hollowing Activity",
+  "esperado": [
+   "T1055.012"
+  ],
+  "sigma_id": "c4b890e5-8d8c-4496-8c66-c805753817cd",
+  "archivo": "rules/windows/process_tampering/proc_tampering_susp_process_hollowing.yml"
+ },
+ {
+  "consulta": "PowerShell Set-Acl On Windows Folder - PsScript",
+  "esperado": [
+   "T1222"
+  ],
+  "sigma_id": "3bf1d859-3a7e-44cb-8809-a99e066d3478",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_set_acl_susp_location.yml"
+ },
+ {
+  "consulta": "Private Keys Reconnaissance Via CommandLine Tools",
+  "esperado": [
+   "T1552.004"
+  ],
+  "sigma_id": "213d6a77-3d55-4ce8-ba74-fcfef741974e",
+  "archivo": "rules/windows/process_creation/proc_creation_win_susp_private_keys_recon.yml"
+ },
+ {
+  "consulta": "Bpfdoor TCP Ports Redirect",
+  "esperado": [
+   "T1686"
+  ],
+  "sigma_id": "70b4156e-50fc-4523-aa50-c9dddf1993fc",
+  "archivo": "rules/linux/auditd/execve/lnx_auditd_bpfdoor_port_redirect.yml"
+ },
+ {
+  "consulta": "New Github Organization Member Added",
+  "esperado": [
+   "T1136.003"
+  ],
+  "sigma_id": "3908d64a-3c06-4091-b503-b3a94424533b",
+  "archivo": "rules/application/github/audit/github_new_org_member.yml"
+ },
+ {
+  "consulta": "Automated Collection Bookmarks Using Get-ChildItem PowerShell",
+  "esperado": [
+   "T1217"
+  ],
+  "sigma_id": "e0565f5d-d420-4e02-8a68-ac00d864f9cf",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_get_childitem_bookmarks.yml"
+ },
+ {
+  "consulta": "Addition of SID History to Active Directory Object",
+  "esperado": [
+   "T1134.005"
+  ],
+  "sigma_id": "2632954e-db1c-49cb-9936-67d1ef1d17d2",
+  "archivo": "rules/windows/builtin/security/win_security_susp_add_sid_history.yml"
+ },
+ {
+  "consulta": "Winrar Compressing Dump Files",
+  "esperado": [
+   "T1560.001"
+  ],
+  "sigma_id": "1ac14d38-3dfc-4635-92c7-e3fd1c5f5bfc",
+  "archivo": "rules/windows/process_creation/proc_creation_win_winrar_exfil_dmp_files.yml"
+ },
+ {
+  "consulta": "Linux Doas Tool Execution",
+  "esperado": [
+   "T1548"
+  ],
+  "sigma_id": "067d8238-7127-451c-a9ec-fa78045b618b",
+  "archivo": "rules/linux/process_creation/proc_creation_lnx_doas_execution.yml"
+ },
+ {
+  "consulta": "Powershell Suspicious Win32_PnPEntity",
+  "esperado": [
+   "T1120"
+  ],
+  "sigma_id": "b26647de-4feb-4283-af6b-6117661283c5",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_susp_win32_pnpentity.yml"
+ },
+ {
+  "consulta": "DNS Server Discovery Via LDAP Query",
+  "esperado": [
+   "T1482"
+  ],
+  "sigma_id": "a21bcd7e-38ec-49ad-b69a-9ea17e69509e",
+  "archivo": "rules/windows/dns_query/dns_query_win_dns_server_discovery_via_ldap_query.yml"
+ },
+ {
+  "consulta": "Detected Windows Software Discovery - PowerShell",
+  "esperado": [
+   "T1518"
+  ],
+  "sigma_id": "2650dd1a-eb2a-412d-ac36-83f06c4f2282",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_software_discovery.yml"
+ },
+ {
+  "consulta": "Driver/DLL Installation Via Odbcconf.EXE",
+  "esperado": [
+   "T1218.008"
+  ],
+  "sigma_id": "3f5491e2-8db8-496b-9e95-1029fce852d4",
+  "archivo": "rules/windows/process_creation/proc_creation_win_odbcconf_driver_install.yml"
+ },
+ {
+  "consulta": "AD Groups Or Users Enumeration Using PowerShell - ScriptBlock",
+  "esperado": [
+   "T1069.001"
+  ],
+  "sigma_id": "88f0884b-331d-403d-a3a1-b668cf035603",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_susp_ad_group_reco.yml"
+ },
+ {
+  "consulta": "Pass the Hash Activity 2",
+  "esperado": [
+   "T1550.002"
+  ],
+  "sigma_id": "8eef149c-bd26-49f2-9e5a-9b00e3af499b",
+  "archivo": "rules/windows/builtin/security/account_management/win_security_pass_the_hash_2.yml"
+ },
+ {
+  "consulta": "Renamed BOINC Client Execution",
+  "esperado": [
+   "T1553"
+  ],
+  "sigma_id": "30d07da2-83ab-45d8-ae75-ec7c0edcaffc",
+  "archivo": "rules/windows/process_creation/proc_creation_win_renamed_boinc.yml"
+ },
+ {
+  "consulta": "New TimeProviders Registered With Uncommon DLL Name",
+  "esperado": [
+   "T1547.003"
+  ],
+  "sigma_id": "e88a6ddc-74f7-463b-9b26-f69fc0d2ce85",
+  "archivo": "rules/windows/registry/registry_set/registry_set_timeproviders_dllname.yml"
+ },
+ {
+  "consulta": "NewActiveScriptEventConsumer Creation Attempt via Wmic.EXE",
+  "esperado": [
+   "T1546.003"
+  ],
+  "sigma_id": "ebef4391-1a81-4761-a40a-1db446c0e625",
+  "archivo": "rules/windows/process_creation/proc_creation_win_wmic_eventconsumer_creation.yml"
+ },
+ {
+  "consulta": "Network Sniffing - MacOs",
+  "esperado": [
+   "T1040"
+  ],
+  "sigma_id": "adc9bcc4-c39c-4f6b-a711-1884017bf043",
+  "archivo": "rules/macos/process_creation/proc_creation_macos_network_sniffing.yml"
+ },
+ {
+  "consulta": "Macos Remote System Discovery",
+  "esperado": [
+   "T1018"
+  ],
+  "sigma_id": "10227522-8429-47e6-a301-f2b2d014e7ad",
+  "archivo": "rules/macos/process_creation/proc_creation_macos_remote_system_discovery.yml"
+ },
+ {
+  "consulta": "Suspicious FromBase64String Usage On Gzip Archive - Ps Script",
+  "esperado": [
+   "T1132.001"
+  ],
+  "sigma_id": "df69cb1d-b891-4cd9-90c7-d617d90100ce",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_frombase64string_archive.yml"
+ },
+ {
+  "consulta": "Suspicious IIS Module Registration",
+  "esperado": [
+   "T1505.004"
+  ],
+  "sigma_id": "043c4b8b-3a54-4780-9682-081cb6b8185c",
+  "archivo": "rules/windows/process_creation/proc_creation_win_iis_susp_module_registration.yml"
+ },
+ {
+  "consulta": "Okta Suspicious Activity Reported by End-user",
+  "esperado": [
+   "T1586.003"
+  ],
+  "sigma_id": "07e97cc6-aed1-43ae-9081-b3470d2367f1",
+  "archivo": "rules/identity/okta/okta_suspicious_activity_enduser_report.yml"
+ },
+ {
+  "consulta": "Powershell Token Obfuscation - Process Creation",
+  "esperado": [
+   "T1027.009"
+  ],
+  "sigma_id": "deb9b646-a508-44ee-b7c9-d8965921c6b6",
+  "archivo": "rules/windows/process_creation/proc_creation_win_powershell_token_obfuscation.yml"
+ },
+ {
+  "consulta": "ScreenSaver Registry Key Set",
+  "esperado": [
+   "T1218.011"
+  ],
+  "sigma_id": "40b6e656-4e11-4c0c-8772-c1cc6dae34ce",
+  "archivo": "rules/windows/registry/registry_set/registry_set_scr_file_executed_by_rundll32.yml"
+ },
+ {
+  "consulta": "Potential WinAPI Calls Via CommandLine",
+  "esperado": [
+   "T1106"
+  ],
+  "sigma_id": "ba3f5c1b-6272-4119-9dbd-0bc8d21c2702",
+  "archivo": "rules/windows/process_creation/proc_creation_win_susp_inline_win_api_access.yml"
+ },
+ {
+  "consulta": "Suspicious Git Clone",
+  "esperado": [
+   "T1593.003"
+  ],
+  "sigma_id": "aef9d1f1-7396-4e92-a927-4567c7a495c1",
+  "archivo": "rules/windows/process_creation/proc_creation_win_git_susp_clone.yml"
+ },
+ {
+  "consulta": "Registry-Free Process Scope COR_PROFILER",
+  "esperado": [
+   "T1574.012"
+  ],
+  "sigma_id": "23590215-4702-4a70-8805-8dc9e58314a2",
+  "archivo": "rules/windows/powershell/powershell_script/posh_ps_cor_profiler.yml"
+ },
+ {
+  "consulta": "Certificate Exported Via Certutil.EXE",
+  "esperado": [
+   "T1027"
+  ],
+  "sigma_id": "3ffd6f51-e6c1-47b7-94b4-c1e61d4117c5",
+  "archivo": "rules/windows/process_creation/proc_creation_win_certutil_export_pfx.yml"
+ },
+ {
+  "consulta": "Potential Reconnaissance For Cached Credentials Via Cmdkey.EXE",
+  "esperado": [
+   "T1003.005"
+  ],
+  "sigma_id": "07f8bdc2-c9b3-472a-9817-5a670b872f53",
+  "archivo": "rules/windows/process_creation/proc_creation_win_cmdkey_recon.yml"
+ },
+ {
+  "consulta": "HackTool - SOAPHound Execution",
+  "esperado": [
+   "T1087"
+  ],
+  "sigma_id": "e92a4287-e072-4a40-9739-370c106bb750",
+  "archivo": "rules/windows/process_creation/proc_creation_win_hktl_soaphound_execution.yml"
+ },
+ {
+  "consulta": "Suspicious PowerShell Parent Process",
+  "esperado": [
+   "T1059.001"
+  ],
+  "sigma_id": "754ed792-634f-40ae-b3bc-e0448d33f695",
+  "archivo": "rules/windows/process_creation/proc_creation_win_powershell_susp_parent_process.yml"
+ },
+ {
+  "consulta": "Failed MSExchange Transport Agent Installation",
+  "esperado": [
+   "T1505.002"
+  ],
+  "sigma_id": "c7d16cae-aaf3-42e5-9c1c-fb8553faa6fa",
+  "archivo": "rules/windows/builtin/msexchange/win_exchange_transportagent_failed.yml"
+ },
+ {
+  "consulta": "Screen Capture Activity Via Psr.EXE",
+  "esperado": [
+   "T1113"
+  ],
+  "sigma_id": "2158f96f-43c2-43cb-952a-ab4580f32382",
+  "archivo": "rules/windows/process_creation/proc_creation_win_psr_capture_screenshots.yml"
+ },
+ {
+  "consulta": "Okta FastPass Phishing Detection",
+  "esperado": [
+   "T1566"
+  ],
+  "sigma_id": "ee39a9f7-5a79-4b0a-9815-d36b3cf28d3e",
+  "archivo": "rules/identity/okta/okta_fastpass_phishing_detection.yml"
+ }
+]
