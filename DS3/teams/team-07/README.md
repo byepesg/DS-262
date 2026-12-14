@@ -22,3 +22,4 @@ Equipo 07 del curso Estructuras de Datos (DS-262), semestre 2026-2.
 |---|---|
 | Proyecto semestral — SISO-UNAL, Entrega 1 | [projects/entrega-01](projects/entrega-01/) |
 | Proyecto semestral — SISO-UNAL, Entrega 2 | [projects/entrega-02](projects/entrega-02/) |
+| Proyecto semestral — SISO-UNAL, Entrega 3 (final) | [projects/entrega-03](projects/entrega-03/) |

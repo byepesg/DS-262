@@ -1,7 +1,7 @@
 \documentclass[conference]{IEEEtran}
 
 % =========================================================
-% SISO-UNAL — Documento técnico, Entrega 2 (team-07, DS3)
+% SISO-UNAL — Documento técnico final, Entrega 3 (team-07, DS3)
 % Basado en la plantilla del curso. Compilador: pdfLaTeX.
 % =========================================================
 
@@ -14,7 +14,6 @@
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{multirow}
 \usepackage{array}
 \usepackage{url}
 \usepackage{cite}
@@ -23,6 +22,8 @@
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 \usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
 \usetikzlibrary{positioning,arrows.meta}
 \usepackage{hyperref}
 
@@ -31,12 +32,7 @@
 \definecolor{CodeComment}{HTML}{6C757D}
 \definecolor{CodeString}{HTML}{BB3E03}
 
-\hypersetup{
-    colorlinks=true,
-    linkcolor=black,
-    citecolor=black,
-    urlcolor=blue
-}
+\hypersetup{colorlinks=true, linkcolor=black, citecolor=black, urlcolor=blue}
 
 \lstdefinestyle{paperstyle}{
     backgroundcolor=\color{CodeBackground},
@@ -44,9 +40,6 @@
     keywordstyle=\color{CodeKeyword}\bfseries,
     commentstyle=\color{CodeComment}\itshape,
     stringstyle=\color{CodeString},
-    numbers=left,
-    numberstyle=\tiny,
-    numbersep=5pt,
     frame=single,
     breaklines=true,
     showstringspaces=false,
@@ -54,25 +47,15 @@
     columns=fullflexible,
     keepspaces=true
 }
-
-\lstset{
-    style=paperstyle,
-    language=Java
-}
+\lstset{style=paperstyle, language=Java}
 
 \floatname{algorithm}{Algoritmo}
 \renewcommand{\algorithmicrequire}{\textbf{Entrada:}}
 \renewcommand{\algorithmicensure}{\textbf{Salida:}}
 
-
-
-% =========================================================
-% DATOS DEL ARTÍCULO
-% =========================================================
-
 \title{
 SISO-UNAL: Gestión de cupos por prioridad en la inscripción de asignaturas de la Universidad Nacional de Colombia\\
-\large Proyecto semestral de Estructuras de Datos --- Entrega 2: desarrollo, integración y evaluación parcial
+\large Proyecto semestral de Estructuras de Datos --- Entrega 3: proyecto final, evaluación y análisis
 }
 
 \author{
@@ -94,508 +77,585 @@ Estructuras de Datos (DS3, grupo 03) --- team-07 --- 2026-2
 
 \maketitle
 
+% 1. TÍTULO, AUTORES Y RESUMEN
 \begin{abstract}
-En la sede Bogotá de la Universidad Nacional de Colombia, cerca de 28.700 estudiantes de pregrado inscriben asignaturas mediante citas asignadas según una prioridad institucional: los grupos de prelación y el Índice de Prioridad de Asignación (IPA). Esa prioridad deja de tener efecto después de la cita, porque no existen listas de espera y cada cupo liberado lo obtiene quien recargue el sistema en ese momento. El objetivo del proyecto es diseñar e implementar en Java un sistema, SISO-UNAL, que complemente las citas con listas de espera por prioridad y reasignación automática de los cupos liberados. En la Entrega 1 se construyó un producto mínimo con estructuras lineales. En esta segunda entrega el sistema se amplió de forma sustancial: la lista de espera pasó de una lista enlazada ordenada a un montículo binario, la búsqueda de estudiantes y grupos por código se hace con un árbol AVL, cada grupo tiene un horario y se impiden los cruces, el estudiante sale de las demás esperas de la asignatura cuando obtiene un cupo, el sistema distingue la fase de adiciones de la fase de solo cancelaciones, sugiere otros grupos de la misma asignatura con cupo y sin cruce cuando el deseado está lleno, y reporta los $k$ grupos con más demanda insatisfecha con un montículo acotado. Una nueva clase, \texttt{RegistrationSystem}, coordina estas operaciones, y un menú por consola permite usarlas. La implementación se verificó con 48 pruebas automáticas, todas exitosas, y con una medición de tiempos: con 20.000 estudiantes, llenar y vaciar la lista de espera tomó 968~ms con la lista ordenada y 8~ms con el montículo, y 20.000 búsquedas por código tomaron 1.579~ms con una lista enlazada y 6~ms con el árbol AVL.
+En la sede Bogotá de la Universidad Nacional de Colombia, la prioridad institucional ordena las citas de inscripción, pero deja de tener efecto después: no hay listas de espera y cada cupo liberado lo obtiene quien recargue primero el sistema. El objetivo del proyecto es diseñar, implementar y evaluar en Java un sistema, SISO-UNAL, que complemente las citas con listas de espera por prioridad y reasignación automática de cupos. El desarrollo fue incremental, en tres entregas, con estructuras de datos implementadas por el equipo, pruebas automáticas y mediciones con datos sintéticos. La solución final usa un montículo binario por grupo, acompañado de una tabla hash con encadenamiento que guarda la posición de cada estudiante; árboles AVL para buscar por código; y un grafo dirigido para los prerrequisitos. Las 89 pruebas automáticas pasan. Con 20.000 estudiantes en una espera, preguntar si uno está en ella toma 208~$\mu$s recorriendo el montículo y 0,02~$\mu$s con la tabla hash. En una simulación con 28.700 estudiantes, la tabla hash redujo el tiempo de las citas de 472 a 243~ms, con cerca de 2~MB de memoria adicional y sin cambiar los resultados ni violar reglas. La conclusión principal es que combinar el montículo con un índice conserva el orden de prioridad y elimina las búsquedas lineales, a cambio de inserciones y extracciones más lentas.
 \end{abstract}
 
+\renewcommand\IEEEkeywordsname{Palabras clave}
 \begin{IEEEkeywords}
-estructuras de datos, colas de prioridad, montículo binario, árbol AVL, listas de espera, asignación de cupos, análisis de complejidad
+estructuras de datos, colas de prioridad, montículo binario, tabla hash, grafo dirigido, prerrequisitos, árbol AVL, análisis de complejidad
 \end{IEEEkeywords}
 
-% =========================================================
-% CAMBIOS
-% =========================================================
-
-\section{Cambios respecto a la Entrega 1}
-
-Este documento es una evolución del presentado en la Entrega 1. La Tabla~\ref{tab:cambios} resume qué cambió y por qué. Las correcciones responden a las limitaciones que el mismo documento anterior reconocía en su sección de estado y a las dificultades encontradas al ampliar el código.
-
-\begin{table}[htbp]
-\caption{Cambios entre la Entrega 1 y la Entrega 2}
-\label{tab:cambios}
-\centering
-\footnotesize
-\begin{tabular}{@{}p{2.5cm} p{2.4cm} p{2.6cm}@{}}
-\toprule
-\textbf{Aspecto} & \textbf{Entrega 1} & \textbf{Entrega 2} \\
-\midrule
-Lista de espera & Lista enlazada ordenada; insertar $O(w)$ & Montículo binario; insertar y extraer $O(\log w)$ \\
-Búsqueda por código & No existía & Árbol AVL, $O(\log n)$ \\
-Horarios & No se modelaban & Franjas por grupo y control de cruces \\
-Varias esperas de la misma asignatura & El estudiante seguía en las otras esperas & Sale de ellas al obtener cupo \\
-Fases del calendario & \texttt{cancel} siempre reasignaba & En solo cancelaciones no se inscribe ni se reasigna \\
-Coordinación & Cada grupo trabajaba aislado & \texttt{RegistrationSystem} coordina grupos y estudiantes \\
-Sugerencias y reportes & No existían & Otro grupo sin cruce; top-$k$ de demanda \\
-Interfaz & Demostración guiada & Demostración guiada y menú por consola \\
-Pruebas & Revisión manual de casos borde & 48 pruebas automáticas y medición de tiempos \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-Un cambio de diseño importante es que la reasignación salió de \texttt{CourseGroup}. En la Entrega 1, \texttt{CourseGroup.cancel} entregaba el cupo al primero de la espera sin más verificaciones. Ahora la reasignación necesita conocer el horario y las demás inscripciones del estudiante, información que un grupo aislado no tiene. Por eso \texttt{CourseGroup} conserva solo las operaciones sobre sus propios datos, y la decisión de a quién entregar el cupo la toma \texttt{RegistrationSystem}.
-
-\section{Introducción y planteamiento del problema}
+% 2. INTRODUCCIÓN
+\section{Introducción}
 
 \subsection{Contexto}
-La sede Bogotá de la Universidad Nacional de Colombia (UNAL) tiene 32.090 estudiantes matriculados, de los cuales 28.700 son de pregrado~\cite{unal-cifras}. La Facultad de Ingeniería reúne cerca del 29\,\% del pregrado (unos 8.320 estudiantes), seguida de Ciencias Humanas (17\,\%) y Ciencias (12\,\%). Cada estudiante inscribe entre cuatro y cinco asignaturas por semestre, es decir, entre 115.000 y 143.500 inscripciones de pregrado en cada periodo.
+La sede Bogotá de la Universidad Nacional de Colombia (UNAL) tiene 32.090 estudiantes matriculados, de los cuales 28.700 son de pregrado~\cite{unal-cifras}. La inscripción se hace en el Sistema de Información Académica (SIA) mediante \emph{citas}. Según la Circular 13 de 2026 de la Vicerrectoría Académica~\cite{circular13}, el orden de las citas sigue cuatro grupos de prelación: (1) estudiantes en situación de discapacidad; (2) estudiantes en vulnerabilidad académica o en riesgo de abandono, por ejemplo con PAPA $\leq 3{,}1$; (3) estudiantes con un avance de al menos el 80\,\% de su carrera; y (4) los demás, ordenados por el Índice de Prioridad de Asignación (IPA). Después de la primera cita hay un periodo de adiciones y cancelaciones, y luego uno en el que solo se puede cancelar~\cite{dninfoa}.
 
-La inscripción se hace en el Sistema de Información Académica (SIA) mediante \emph{citas}: franjas de 30 minutos distribuidas en tres días. Según la Circular 13 de 2026 de la Vicerrectoría Académica~\cite{circular13}, el orden de las citas sigue cuatro grupos de prelación: (1) estudiantes en situación de discapacidad; (2) estudiantes en vulnerabilidad académica o en riesgo de abandono, por ejemplo con PAPA $\leq 3{,}1$; (3) estudiantes con un avance de al menos el 80\,\% de su carrera; y (4) los demás estudiantes, ordenados por el Índice de Prioridad de Asignación (IPA). El IPA tiene en cuenta el momento del plan de estudios, el rendimiento destacado, la respuesta a la encuesta docente EDIFICANDO y el Registro de Intención de Inscripción (RII).
+\subsection{Problema}
+Las citas deciden \emph{cuándo} entra cada estudiante, pero después la prioridad deja de tener efecto. Cuando un grupo está lleno no hay lista de espera: en las adiciones, cada cupo liberado lo obtiene quien recargue el SIA en ese momento. Además, si el grupo deseado está lleno, el estudiante debe buscar a mano otro grupo sin cruce de horario, y la universidad no conoce la demanda que quedó sin atender.
 
-El calendario de inscripción tiene cinco fases~\cite{dninfoa}:
-\begin{enumerate}
-    \item \textbf{Consulta de la citación:} cada estudiante recibe un día y una hora según su grupo de prelación.
-    \item \textbf{Primera cita:} el estudiante inscribe sus asignaturas en el SIA dentro de su franja, según los cupos disponibles.
-    \item \textbf{Adiciones y cancelaciones (semanas 1 y 2):} se pueden agregar asignaturas si hay cupo o cancelarlas sin perder créditos.
-    \item \textbf{Cancelación ordinaria (semanas 3 a 8):} solo se puede cancelar, con pérdida de créditos; ya no se puede inscribir.
-    \item \textbf{Cancelación extemporánea (desde la semana 9):} requiere una solicitud ante el Comité Asesor y el Consejo de Facultad.
-\end{enumerate}
-
-\subsection{Situación que se desea resolver}
-Las citas deciden \emph{cuándo} entra cada estudiante, pero después la prioridad deja de tener efecto:
+\subsection{Relevancia y dificultades}
+El problema afecta a los estudiantes de pregrado cada semestre: que un cupo dependa de la velocidad de conexión contradice el criterio de equidad de las citas y obliga a vigilar el sistema. Resolverlo plantea varias dificultades computacionales:
 \begin{itemize}
-    \item Cada franja de 30 minutos la comparten cientos de estudiantes, y dentro de ella el cupo lo obtiene quien inscribe primero.
-    \item No hay reserva de cupos: el RII solo registra la intención del estudiante y no le garantiza nada.
-    \item Cuando un grupo está lleno no hay lista de espera. En las adiciones y cancelaciones (fase 3), cada cupo liberado lo obtiene quien recargue el SIA en ese momento, sin importar su prioridad.
-    \item Si el grupo deseado está lleno, el estudiante debe buscar a mano otro grupo de la misma asignatura que no le cruce el horario.
-    \item Los cupos que se liberan en la cancelación ordinaria (fase 4) se pierden, porque nadie puede inscribirlos.
-    \item La universidad no sabe cuántos estudiantes quedaron sin una asignatura ni qué grupos tuvieron más demanda, información que necesita para decidir cuántos grupos abrir.
-\end{itemize}
-La competencia es mayor en las asignaturas que comparten varias facultades (cálculo, inglés, libre elección) y dentro de la Facultad de Ingeniería, que por su tamaño tiene su propio conflicto de cupos.
-
-\textbf{Diferencia con los sobrecupos.} Cuando un grupo aparece con cupo en cero durante la inscripción o las adiciones, el estudiante puede pedir un \emph{sobrecupo}. Según la facultad, la solicitud se hace por el módulo de solicitudes del SIA, por un formulario interno o por correo al docente. El docente o el Comité Asesor de Carrera revisa la capacidad del salón y la justificación del estudiante, y da preferencia a quien necesita la asignatura para graduarse o para no atrasarse. El sobrecupo no da créditos adicionales, y si se aprueba, la secretaría académica inscribe la asignatura a mano o habilita un cupo exclusivo.
-
-El sobrecupo es un mecanismo complementario que no afecta directamente este proyecto. Crea cupos adicionales por excepción, con revisión manual y criterios que cambian entre facultades, mientras que SISO-UNAL se ocupa de los cupos regulares que ya existen y se liberan por cancelaciones, en orden de prioridad y sin trámite. Además, las listas de espera darían un criterio objetivo para decidir a quién conceder un sobrecupo y en qué grupos hacen falta.
-
-\subsection{Relevancia}
-El problema afecta a todos los estudiantes de pregrado cada semestre. Que un cupo liberado dependa de la velocidad de conexión contradice la equidad que la universidad aplica en las citas, y obliga a los estudiantes a vigilar el SIA durante días. Además, sin un registro de la demanda insatisfecha, la universidad no tiene datos para planear la apertura de grupos.
-
-\subsection{Dificultades computacionales}
-\begin{itemize}
-    \item \textbf{Escala:} decenas de miles de estudiantes y más de cien mil inscripciones concentradas en pocos días, por lo que repetir búsquedas lineales tiene un costo apreciable.
-    \item \textbf{Orden por prioridad:} los estudiantes llegan a la lista de espera en cualquier orden, pero deben salir según la prioridad institucional. Esto exige una \emph{cola de prioridad} eficiente.
-    \item \textbf{Horarios:} un cupo liberado solo puede asignarse a un estudiante sin cruce de horario, lo que obliga a recorrer la espera hasta encontrar un candidato válido.
-    \item \textbf{Consistencia:} un estudiante puede esperar en varios grupos de la misma asignatura y, al recibir cupo en uno, debe salir de los demás.
+    \item \textbf{Escala:} decenas de miles de estudiantes y más de cien mil inscripciones en pocos días.
+    \item \textbf{Orden por prioridad:} los estudiantes llegan a la espera en cualquier orden y deben salir según la prioridad.
+    \item \textbf{Acceso por identidad:} la espera también debe responder si un estudiante concreto está en ella y permitir que salga, algo que una cola de prioridad simple solo hace recorriéndola.
+    \item \textbf{Restricciones académicas:} un estudiante solo puede tomar una asignatura si aprobó sus prerrequisitos, que forman una red de dependencias que no debe tener ciclos.
+    \item \textbf{Consistencia:} al obtener un cupo debe salir de las demás esperas de la asignatura y no tener cruces.
 \end{itemize}
 
+\subsection{Propuesta y contribución}
+SISO-UNAL no reemplaza las citas: las complementa. Cada grupo lleno tiene una lista de espera por prioridad y los cupos liberados se asignan automáticamente; el sistema verifica horarios y prerrequisitos, sugiere grupos alternativos y reporta la demanda por grupo. La contribución principal es la integración de estructuras propias en la que cada una responde una pregunta distinta: el montículo, \emph{quién sigue}; la tabla hash, \emph{dónde está} un estudiante; el grafo, \emph{qué falta aprobar}; y los árboles AVL, \emph{a quién corresponde} un código.
 
-\subsection{Propuesta general}
-SISO-UNAL no reemplaza las citas: las \emph{complementa}. Mantiene la prioridad institucional y el orden de atención de la cita, y agrega tres componentes:
-\begin{enumerate}
-    \item \textbf{Lista de espera por prioridad:} cada grupo lleno tiene una lista de espera ordenada por la prioridad institucional, y cada cupo liberado se asigna automáticamente al primer estudiante de la espera que pueda tomarlo, es decir, que no tenga ya la asignatura ni un cruce de horario. Este componente está completo en la Entrega 2.
-    \item \textbf{Grupos alternativos:} si el grupo deseado está lleno, el sistema sugiere otros grupos de la misma asignatura con cupo y sin cruce de horario. Este componente está implementado en la Entrega 2.
-    \item \textbf{Reportes de demanda:} los grupos y asignaturas con más estudiantes en espera, para planear cupos en semestres futuros. En la Entrega 2 se reportan los $k$ grupos con más estudiantes en espera; en la Entrega 3 se agregarán los cupos perdidos en la fase de solo cancelaciones.
-\end{enumerate}
-La lista de espera es el núcleo del sistema, porque los otros dos componentes se construyen sobre ella: las sugerencias parten de quienes esperan, y los reportes se calculan con el tamaño de las esperas.
-
-% =========================================================
-% OBJETIVOS
-% =========================================================
-
-\section{Objetivos}
+% 3. OBJETIVOS Y ALCANCE FINAL
+\section{Objetivos y alcance final}
 
 \subsection{Objetivo general}
-Diseñar e implementar en Java un sistema que complemente las citas de inscripción de la UNAL con listas de espera por prioridad y reasignación automática de los cupos liberados, justificando las estructuras de datos elegidas para cada operación y evaluando experimentalmente su desempeño.
+Diseñar e implementar en Java un sistema que complemente las citas de inscripción de la UNAL con listas de espera por prioridad y reasignación automática de los cupos liberados, justificando las estructuras de datos de cada operación y evaluando experimentalmente su desempeño.
 
 \subsection{Objetivos específicos}
-Los objetivos se mantienen respecto a la Entrega 1. Entre paréntesis se indica su estado actual.
 \begin{enumerate}
-    \item Modelar estudiantes y grupos, y ordenar a los estudiantes según los grupos de prelación con un único método de comparación que use los datos de prioridad (incluido el IPA) como datos de entrada (cumplido).
-    \item Atender las solicitudes de una cita en orden con una cola FIFO (cumplido).
-    \item Permitir que el estudiante arme un carrito de selección con la opción de \emph{deshacer}, usando una pila (cumplido).
-    \item Implementar una lista de espera por grupo que entregue siempre al estudiante de mayor prioridad, primero con una lista enlazada ordenada y luego con un montículo binario (cumplido).
-    \item Reasignar automáticamente cada cupo liberado al estudiante de mayor prioridad que haya aceptado la asignación y no tenga cruce de horario (cumplido).
-    \item Sugerir grupos alternativos de la misma asignatura, con cupo y sin cruce de horario, cuando el grupo deseado esté lleno (cumplido).
-    \item Generar reportes de demanda insatisfecha por asignatura y grupo (cumplido para grupos; el reporte por asignatura y los cupos perdidos, en la Entrega 3).
-    \item Comparar experimentalmente, con 28.700 estudiantes simulados, la asignación ``gana quien recarga primero'' frente a la lista de espera por prioridad, y las distintas implementaciones de cada estructura (comparación de estructuras iniciada; simulación completa en la Entrega 3).
+    \item Modelar estudiantes y grupos, y ordenar a los estudiantes según la prelación con un único método de comparación.
+    \item Atender las solicitudes de una cita en orden con una cola FIFO, y permitir armar un carrito con opción de deshacer.
+    \item Mantener una lista de espera por grupo que entregue siempre al estudiante de mayor prioridad.
+    \item Reasignar cada cupo liberado al primer estudiante de la espera que pueda tomarlo.
+    \item Impedir cruces de horario y sugerir grupos alternativos.
+    \item Reportar los grupos con mayor demanda insatisfecha.
+    \item Validar los prerrequisitos con un grafo dirigido sin ciclos.
+    \item Responder en tiempo promedio constante si un estudiante está en una espera, con una tabla hash propia.
+    \item Evaluar las estructuras con datos sintéticos, incluida una simulación con 28.700 estudiantes.
 \end{enumerate}
+Frente a la Entrega 2 se precisaron dos objetivos. El reporte de demanda quedó limitado a grupos (no por asignatura ni de cupos perdidos), y la comparación con la asignación ``gana quien recarga primero'' salió del alcance: la simulación evalúa rendimiento y corrección, no compara políticas de asignación.
 
-% =========================================================
-% ALCANCE
-% =========================================================
-
-\section{Alcance y limitaciones}
-
-\subsection{Funcionalidades del semestre}
-Registro de asignaturas, grupos y estudiantes; clasificación por prioridad; atención de la cita; carrito con deshacer; inscripción con control de cupo y de cruce de horario; listas de espera por prioridad; cancelación con reasignación automática durante las adiciones (fase 3); cancelación sin reasignación en la cancelación ordinaria (fase 4); búsqueda eficiente por código; sugerencia de grupos alternativos; reportes de demanda; y generación de datos simulados para los experimentos. El alcance no cambió respecto a la Entrega 1.
-
-\subsection{Fuera del alcance}
-Interfaz gráfica, base de datos, autenticación, conexión con el SIA real, posgrado, la asignación de las citas (fase 1; el sistema solo usa su resultado), los sobrecupos, la cancelación extemporánea (fase 5), el control de la bolsa de créditos y de la carga mínima de 10 créditos, y los criterios propios de cada facultad para estudiantes de primera matrícula.
-
-\subsection{Restricciones técnicas}
-Java 17 o superior, ejecución por consola y estructuras de datos implementadas por el equipo, sin usar las colecciones de \texttt{java.util}. Del paquete \texttt{java.util} solo se usan la interfaz \texttt{Iterator}, para recorrer la lista enlazada propia con un ciclo \texttt{for}; la clase \texttt{Scanner}, para leer las opciones del menú; y, en las pruebas y la medición, \texttt{Random} y \texttt{Arrays}.
-
-\subsection{Supuestos}
-\begin{itemize}
-    \item Solo se modela el pregrado de la sede Bogotá, con datos simulados.
-    \item Los datos de prioridad son \emph{datos de entrada}: cada estudiante trae su condición de discapacidad, su condición de vulnerabilidad académica, su PAPA, su porcentaje de avance y su IPA, tal como los registra la universidad. \textbf{El sistema no calcula el IPA}; solo lo usa para ordenar dentro del grupo 4.
-    \item Orden de prioridad: primero el grupo de prelación menor. Dentro de cada grupo: en el 1, PAPA de mayor a menor; en el 2, PAPA de menor a mayor (primero quien tiene más riesgo); en el 3, avance de mayor a menor y luego PAPA; y en el 4, IPA de mayor a menor. Si hay empate, decide el código del estudiante.
-    \item La asignación automática requiere la \textbf{aceptación previa del estudiante}. Si acepta, entra a la lista de espera y, cuando le corresponde, se le inscribe sin pedirle otra confirmación. Si no acepta, la solicitud se rechaza. El estudiante puede salir de la espera en cualquier momento.
-    \item Un estudiante solo puede tener un grupo por asignatura, pero puede esperar en varios grupos de la misma asignatura.
-    \item El horario de cada grupo es una lista de franjas con día, hora de inicio y hora de fin. Dos franjas se cruzan si son del mismo día y sus intervalos se solapan; una franja que empieza justo cuando otra termina no se cruza con ella.
-    \item El sistema tiene tres fases: citas, adiciones y cancelaciones (fase 3) y solo cancelaciones (fase 4). En la fase 4 no se puede inscribir y el cupo liberado queda libre.
-\end{itemize}
-
-% =========================================================
-% REQUERIMIENTOS
-% =========================================================
-
-\section{Requerimientos principales}
-
-La Tabla~\ref{tab:rf} presenta los requerimientos funcionales y su estado en esta entrega.
+\subsection{Funcionalidades implementadas}
+La Tabla~\ref{tab:rf} muestra los requerimientos funcionales. Todos los marcados como hechos se pueden demostrar con \texttt{Main}, \texttt{Menu}, las pruebas o la simulación.
 
 \begin{table}[htbp]
-\caption{Requerimientos funcionales y su estado}
+\caption{Requerimientos funcionales y su estado final}
 \label{tab:rf}
 \centering
 \footnotesize
-\begin{tabular}{@{}l p{5.0cm} c@{}}
+\begin{tabular}{@{}l p{5.6cm} c@{}}
 \toprule
 \textbf{ID} & \textbf{Requerimiento} & \textbf{Estado} \\
 \midrule
-RF1 & Registrar los grupos de una asignatura (código, nombre, número de grupo, cupo y horario). & Hecho \\
-RF2 & Registrar estudiantes con sus datos de prioridad y ubicarlos en su grupo de prelación. & Hecho \\
-RF3 & Atender las solicitudes de una cita en orden con una cola FIFO. & Hecho \\
-RF4 & Agregar grupos al carrito y deshacer el último agregado. & Hecho \\
-RF5 & Inscribir si hay cupo y rechazar solicitudes repetidas o de una asignatura que ya se tiene. & Hecho \\
-RF6 & Si el grupo está lleno y el estudiante acepta, ubicarlo en la espera por prioridad; permitirle salir de ella. & Hecho \\
-RF7 & Al cancelar, asignar el cupo al primero de la espera que pueda tomarlo. & Hecho \\
-RF8 & Mostrar los inscritos, los cupos libres, el horario y la espera de un grupo. & Hecho \\
-RF9 & Validar el cruce de horario al inscribir y al reasignar un cupo. & Hecho \\
-RF10 & Retirar a un estudiante de las demás esperas de la misma asignatura cuando obtiene cupo. & Hecho \\
-RF11 & Buscar estudiantes y grupos por código en tiempo sublineal. & Hecho \\
-RF12 & Reportar los grupos con mayor demanda insatisfecha (top-$k$). & Hecho \\
-RF13 & Sugerir otro grupo de la misma asignatura con cupo y sin cruce. & Hecho \\
-RF14 & Validar los prerrequisitos de la malla curricular. & Entrega 3 \\
-RF15 & Simular las fases del calendario con 28.700 estudiantes y comparar estrategias. & Entrega 3 \\
-RF16 & No inscribir ni reasignar en la fase de solo cancelaciones. & Hecho \\
-RF17 & Usar el sistema desde un menú por consola. & Hecho \\
+RF1 & Registrar grupos (código, nombre, número, cupo, horario). & Hecho \\
+RF2 & Registrar estudiantes y ubicarlos en su grupo de prelación. & Hecho \\
+RF3 & Atender una cita en orden con una cola FIFO. & Hecho \\
+RF4 & Carrito de grupos con deshacer. & Hecho \\
+RF5 & Inscribir si hay cupo; rechazar asignaturas repetidas. & Hecho \\
+RF6 & Espera por prioridad con aceptación; permitir salir. & Hecho \\
+RF7 & Al cancelar, reasignar el cupo. & Hecho \\
+RF8 & Mostrar inscritos, cupos, horario y espera. & Hecho \\
+RF9 & Validar cruces al inscribir y al reasignar. & Hecho \\
+RF10 & Salir de las demás esperas de la asignatura. & Hecho \\
+RF11 & Buscar estudiantes y grupos por código. & Hecho \\
+RF12 & Reportar los grupos con más demanda. & Hecho \\
+RF13 & Sugerir otro grupo con cupo y sin cruce. & Hecho \\
+RF14 & Validar prerrequisitos y rechazar ciclos. & Hecho \\
+RF15 & Simular la inscripción de 28.700 estudiantes. & Hecho \\
+RF16 & No inscribir ni reasignar en solo cancelaciones. & Hecho \\
+RF17 & Menú por consola. & Hecho \\
+RF18 & Buscar en la espera sin recorrerla. & Hecho \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Los requerimientos no funcionales se mantienen: las operaciones de la lista de espera cuestan $O(\log w)$ desde esta entrega; el código compila con un único comando documentado; el orden de prioridad es siempre el mismo para los mismos datos; y cada estructura puede cambiarse sin modificar las clases que la usan.
+\subsection{Restricciones y supuestos}
+\begin{itemize}
+    \item Java 17 o superior, ejecución por consola y estructuras implementadas por el equipo, sin colecciones de \texttt{java.util}.
+    \item Los datos de prioridad y las asignaturas aprobadas son \emph{datos de entrada}; el sistema no calcula el IPA ni el historial.
+    \item Un prerrequisito se cumple si la asignatura está \emph{aprobada}; cursarla en el semestre actual no cuenta.
+    \item El plan de estudios y las aprobadas se cargan antes de las inscripciones y no cambian durante ellas.
+    \item La asignación automática requiere la aceptación previa del estudiante. Un estudiante solo puede tener un grupo por asignatura, pero puede esperar en varios.
+    \item Dos franjas se cruzan si son del mismo día y sus intervalos se solapan.
+\end{itemize}
 
-% =========================================================
-% TRABAJO RELACIONADO
-% =========================================================
+\subsection{Limitaciones}
+No se modelan correquisitos, equivalencias ni prerrequisitos alternativos (``A o B''); no se impide pedir una asignatura ya aprobada; el menú trabaja con datos de ejemplo fijos; los datos de las evaluaciones son sintéticos; y no hay persistencia.
 
+\subsection{Fuera del alcance}
+Interfaz gráfica, base de datos, autenticación, conexión con el SIA, posgrado, asignación de las citas, sobrecupos, cancelación extemporánea, control de créditos, reporte de demanda por asignatura, conteo de cupos perdidos y comparación de políticas de asignación.
+
+% 4. TRABAJO RELACIONADO
 \section{Trabajo relacionado}
 
-\textbf{Inscripción por turnos.} El SIA de la UNAL asigna las citas según la prioridad institucional~\cite{circular13}. Atender a los estudiantes uno a uno en orden de prioridad corresponde, en la teoría de asignación, al mecanismo de \emph{dictadura serial}, estudiado por Abdulkadiroğlu y Sönmez~\cite{abdulkadiroglu1998}. Este mecanismo es eficiente y difícil de manipular, pero en la UNAL solo se aplica en el momento de la cita y no maneja los cupos que se liberan después. SISO-UNAL extiende la misma regla a esos cupos.
+\textbf{Inscripción por turnos.} Atender a los estudiantes uno a uno en orden de prioridad corresponde al mecanismo de \emph{dictadura serial}, estudiado por Abdulkadiroğlu y Sönmez~\cite{abdulkadiroglu1998}. En la UNAL esa regla se aplica en la cita~\cite{circular13}, pero no a los cupos que se liberan después; SISO-UNAL la extiende a ellos.
 
-\textbf{Asignación de cursos con preferencias.} Budish y Cantillon~\cite{budish2012} estudian la asignación de cursos por turnos de la Escuela de Negocios de Harvard y muestran que los estudiantes reportan sus preferencias de forma estratégica. Budish~\cite{budish2011} propone un mecanismo basado en mercados, que la Escuela Wharton aplica a gran escala con el nombre de \emph{Course Match}~\cite{budish2017}. Estos trabajos muestran que asignar cupos es un problema computacional relevante. SISO-UNAL tiene un alcance más acotado: conserva la prioridad institucional y la extiende a los cupos que se liberan.
+\textbf{Asignación de cursos con preferencias.} Budish y Cantillon~\cite{budish2012} muestran que en la asignación por turnos de Harvard los estudiantes reportan preferencias de forma estratégica, y Budish~\cite{budish2011} propone un mecanismo basado en mercados que Wharton aplica como \emph{Course Match}~\cite{budish2017}. Son soluciones más generales que requieren preferencias completas y optimización; este proyecto conserva la prioridad institucional.
 
-\textbf{Listas de espera en sistemas académicos.} Muchos sistemas de gestión académica tienen listas de espera que inscriben automáticamente al siguiente estudiante cuando se libera un cupo, normalmente por orden de llegada (FIFO). SISO-UNAL usa en su lugar la prioridad institucional, de acuerdo con la política de equidad de la Circular 13, y además verifica el horario del estudiante antes de entregarle el cupo.
+\textbf{Listas de espera académicas.} Una alternativa común es inscribir por orden de llegada (FIFO). Es simple, pero contradice la prelación; aquí se ordena por prioridad y se verifican horario y requisitos.
 
-\textbf{Colas de prioridad.} El montículo binario fue propuesto por Williams~\cite{williams1964} como parte del algoritmo de ordenamiento \emph{heapsort}. Guarda un árbol binario casi completo en un arreglo, de modo que insertar y extraer el elemento de mayor prioridad cuestan $O(\log n)$~\cite{cormen}. Es la implementación habitual de las colas de prioridad en planificadores de procesos y simuladores de eventos, que tienen el mismo patrón de uso que una lista de espera: muchas inserciones en cualquier orden y extracciones siempre del primero.
+\textbf{Colas de prioridad indexadas.} El montículo binario fue propuesto por Williams~\cite{williams1964}; inserta y extrae en tiempo logarítmico~\cite{cormen}. Para cambiar o quitar un elemento arbitrario se le añade un índice de posiciones, idea conocida como cola de prioridad indexada~\cite{sedgewick}. Allí el índice es un arreglo porque los elementos son enteros pequeños; aquí son estudiantes identificados por código, por lo que se usa una tabla hash.
 
-\textbf{Árboles de búsqueda balanceados.} Adelson-Velsky y Landis~\cite{avl1962} propusieron el primer árbol binario de búsqueda que se mantiene balanceado con rotaciones después de cada inserción o eliminación. Su altura es como máximo $1{,}44 \log_2 n$, por lo que buscar, insertar y eliminar cuestan $O(\log n)$ en el peor caso~\cite{goodrich}. Una tabla hash ofrece $O(1)$ en promedio, pero sin garantía en el peor caso~\cite{cormen}; el proyecto la implementará en la Entrega 3 para compararla con el AVL.
+\textbf{Diccionarios.} Las tablas hash con encadenamiento ofrecen $O(1)$ promedio y $O(n)$ en el peor caso~\cite{cormen}; los árboles AVL~\cite{avl1962} garantizan $O(\log n)$ y mantienen las llaves en orden~\cite{goodrich}. El proyecto usa ambos según la necesidad.
 
-% =========================================================
-% DISEÑO
-% =========================================================
+\textbf{Dependencias entre tareas.} Los prerrequisitos forman un grafo dirigido acíclico. El recorrido en profundidad permite detectar ciclos y obtener un orden topológico en tiempo lineal~\cite{tarjan1972,cormen}.
 
-\section{Metodología y diseño actualizado}
+% 5. METODOLOGÍA Y DISEÑO
+\section{Metodología y diseño de la solución}
 
-\subsection{Metodología}
-El equipo trabaja de forma incremental. Cada estructura que puede cambiar se usa a través de una interfaz, de modo que una implementación más eficiente reemplace a la anterior sin modificar las clases que la usan. Cada funcionalidad se agrega en un commit separado del repositorio y se acompaña de pruebas automáticas que se ejecutan con un solo comando.
+\subsection{Proceso}
+El trabajo fue incremental. Cada estructura reemplazable se usa mediante una interfaz (\texttt{PriorityQueueADT}, \texttt{Dictionary}); cada funcionalidad se acompaña de pruebas; y cada cambio de rendimiento se mide contra la versión anterior, que se conserva para la comparación.
 
-\subsection{Arquitectura}
-El código de la Entrega 2 se organiza en tres capas y dos programas de verificación (Fig.~\ref{fig:clases}):
-\begin{itemize}
-    \item \textbf{Coordinación:} \texttt{RegistrationSystem} recibe las solicitudes, las cancelaciones y las salidas de la espera. Busca al estudiante y al grupo por código, revisa la fase, la asignatura repetida y los cruces de horario, y decide a quién entregar cada cupo liberado. Además sugiere grupos alternativos (\texttt{suggestAlternatives}) y arma el reporte de demanda (\texttt{topDemand}). También guarda, para cada estudiante, los grupos en que está inscrito y los grupos en que espera, y para cada asignatura, sus grupos.
-    \item \textbf{Modelo:} \texttt{Student} guarda los datos de prioridad y define el orden con \texttt{compareTo}. \texttt{CourseGroup} guarda la asignatura, el número de grupo, el cupo, el horario, los inscritos y la lista de espera. \texttt{TimeSlot} representa una franja del horario y detecta solapamientos. \texttt{Phase} indica la fase del calendario y \texttt{RequestResult}, el resultado de una solicitud.
-    \item \textbf{Estructuras de datos:} implementadas por el equipo y genéricas: \texttt{Node<T>}, \texttt{LinkedList<T>}, \texttt{LinkedQueue<T>}, \texttt{LinkedStack<T>}, la interfaz \texttt{PriorityQueueADT<T>} con sus implementaciones \texttt{SortedLinkedPriorityQueue<T>} y \texttt{BinaryHeapPriorityQueue<T>}, y la interfaz \texttt{Dictionary<K,V>} con su implementación \texttt{AVLTreeDictionary<K,V>}.
-    \item \textbf{Interfaz y verificación:} \texttt{Menu} permite usar el sistema desde la consola con los datos de ejemplo de \texttt{SampleData}; \texttt{Main} recorre un escenario guiado; \texttt{TestRunner} ejecuta las pruebas automáticas; y \texttt{Benchmark} mide los tiempos de las estructuras.
-\end{itemize}
+\subsection{Evolución entre entregas}
+La Entrega 1 construyó el producto mínimo con listas, cola y pila, y una lista ordenada como espera. La Entrega 2 la sustituyó por un montículo, agregó árboles AVL, horarios, fases, sugerencias y reportes, y dejó anotado que sacar a un estudiante del montículo costaba $O(w)$. La Entrega 3 resuelve ese problema con un índice hash, agrega el grafo de prerrequisitos (pendiente desde la Entrega 2), evalúa a la escala de la sede y reorganiza este documento.
+
+\subsection{Arquitectura y componentes}
+El código tiene una capa de interfaz (\texttt{Main}, \texttt{Menu}), una de coordinación (\texttt{RegistrationSystem}), un modelo (\texttt{Student}, \texttt{CourseGroup}, \texttt{Curriculum}, \texttt{TimeSlot}, \texttt{Phase}, \texttt{RequestResult}) y las estructuras de datos, genéricas e independientes del dominio. La Fig.~\ref{fig:clases} muestra las relaciones principales.
 
 \begin{figure}[htbp]
 \centering
-\footnotesize
 \begin{tikzpicture}[
   box/.style={draw, rounded corners=2pt, align=center, inner sep=2.5pt, font=\scriptsize\ttfamily},
   arr/.style={-{Stealth[length=4pt]}},
-  impl/.style={dashed, -{Triangle[open, length=5pt]}}]
-\node[box] (main) {Main / Menu};
-\node[box, below=0.45cm of main] (sys) {RegistrationSystem\\[1pt]\rmfamily\tiny request, cancel, leaveWaitlist};
-\node[box, below left=0.55cm and -0.4cm of sys] (dict) {Dictionary};
-\node[box, below=0.4cm of dict] (avl) {AVLTreeDictionary};
-\node[box, below right=0.55cm and -0.4cm of sys] (group) {CourseGroup};
-\node[box, below=0.4cm of group] (adt) {PriorityQueueADT};
-\node[box, below left=0.4cm and -0.5cm of adt] (heap) {BinaryHeap-\\PriorityQueue};
-\node[box, below right=0.4cm and -0.5cm of adt] (sorted) {SortedLinked-\\PriorityQueue};
-\node[box, right=0.25cm of group] (slot) {TimeSlot};
-\node[box, left=0.3cm of main] (queue) {LinkedQueue};
-\node[box, right=0.3cm of main] (stack) {LinkedStack};
-\node[box, right=0.25cm of sys] (student) {Student};
-\node[box, below=0.4cm of avl] (list) {LinkedList};
-\draw[arr] (main) -- (sys);
-\draw[arr] (main) -- (queue);
-\draw[arr] (main) -- (stack);
-\draw[arr] (sys) -- (student);
-\draw[arr] (sys) -- node[left, font=\tiny\rmfamily] {búsqueda} (dict);
-\draw[arr] (sys) -- (group);
-\draw[impl] (avl) -- (dict);
-\draw[arr] (group) -- node[right, font=\tiny\rmfamily] {espera} (adt);
-\draw[arr] (group) -- (slot);
-\draw[impl] (heap) -- (adt);
-\draw[impl] (sorted) -- (adt);
-\draw[arr] (group.south west) -- node[above, sloped, font=\tiny\rmfamily, pos=0.3] {inscritos, horario} (list);
+  her/.style={dashed, -{Triangle[open, length=5pt]}}]
+\node[box] (ui)   at (0,0)        {Main / Menu};
+\node[box] (sys)  at (0,-1.0)     {RegistrationSystem};
+\node[box] (avl)  at (-2.9,-2.2)  {AVLTree-\\Dictionary};
+\node[box] (cur)  at (0,-2.2)     {Curriculum};
+\node[box] (grp)  at (2.7,-2.2)   {CourseGroup};
+\node[box] (dg)   at (0,-3.4)     {DirectedGraph};
+\node[box] (adt)  at (2.7,-3.4)   {PriorityQueueADT};
+\node[box] (heap) at (2.7,-4.5)   {BinaryHeap-\\PriorityQueue};
+\node[box] (idx)  at (2.7,-5.8)   {IndexedBinaryHeap-\\PriorityQueue};
+\node[box] (ht)   at (0,-5.8)     {HashTable};
+\node[box] (st)   at (-2.9,-4.5)  {Student};
+\draw[arr] (ui) -- (sys);
+\draw[arr] (sys) -- (avl);
+\draw[arr] (sys) -- (cur);
+\draw[arr] (sys) -- (grp);
+\draw[arr] (sys.west) -| (st.west |- avl.west) |- (st.west);
+\draw[arr] (cur) -- (dg);
+\draw[arr] (grp) -- (adt);
+\draw[her] (heap) -- (adt);
+\draw[her] (idx) -- (heap);
+\draw[arr] (idx) -- (ht);
+\draw[arr] (dg) -- (ht);
+\draw[arr] (st) |- (ht);
 \end{tikzpicture}
-\caption{Clases de la Entrega 2. Las flechas sólidas indican uso; las punteadas, implementación de una interfaz.}
+\caption{Clases principales. Las flechas sólidas indican uso; las punteadas, herencia o implementación.}
 \label{fig:clases}
 \end{figure}
 
-\subsection{Criterio de prioridad}
-Toda la regla de prioridad sigue en un solo método de comparación de \texttt{Student}, de costo $O(1)$, sin cambios respecto a la Entrega 1. Por convención, \texttt{a.compareTo(b) < 0} significa que \texttt{a} tiene \emph{más} prioridad que \texttt{b}. Primero compara el grupo de prelación; dentro del grupo aplica el criterio propio (PAPA, avance o IPA); y como último desempate usa el código del estudiante, de modo que dos estudiantes nunca quedan empatados. Como el montículo y la lista ordenada usan el mismo \texttt{compareTo}, ambas implementaciones entregan a los estudiantes exactamente en el mismo orden, lo que se comprobó en las pruebas.
-
 \subsection{Flujo de información}
-\begin{enumerate}
-    \item Los grupos y los estudiantes se registran en \texttt{RegistrationSystem}, que los guarda en dos árboles AVL indexados por código.
-    \item Los estudiantes de una cita se ordenan con la cola de prioridad y pasan, en ese orden, a la cola FIFO de la cita.
-    \item Cada solicitud se procesa con \texttt{request} (Algoritmo~\ref{alg:request}). Se rechaza si la fase no permite inscribir, si el estudiante ya tiene un grupo de esa asignatura o si el grupo se cruza con su horario. Si hay cupo, el estudiante queda inscrito y sale de las demás esperas de la asignatura. Si no hay cupo, entra a la espera solo si aceptó la asignación automática.
-    \item Al cancelar, el estudiante sale del grupo y, si la fase lo permite, el cupo se reasigna (Algoritmo~\ref{alg:reassign}).
-    \item Aparte, el carrito de selección guarda grupos en una pila, y deshacer retira el último grupo agregado.
-\end{enumerate}
+Se registran grupos, estudiantes (con sus aprobadas) y prerrequisitos. Los estudiantes de una cita se ordenan con una cola de prioridad y pasan a una cola FIFO. Cada solicitud sigue el Algoritmo~\ref{alg:request}: la fase, la espera, la asignatura repetida, los prerrequisitos y el horario se revisan antes de inscribir o poner en espera. Al cancelar, el cupo se reasigna con el Algoritmo~\ref{alg:reassign}. Como nadie entra a una espera sin cumplir los prerrequisitos, no hace falta revisarlos otra vez al reasignar.
 
 \begin{algorithm}[htbp]
-\caption{Solicitar un grupo (\texttt{RegistrationSystem.request})}
+\caption{Solicitar un grupo (\texttt{request})}
 \label{alg:request}
 \begin{algorithmic}[1]
 \Require código del estudiante, clave del grupo, aceptación $a$
-\Ensure resultado de la solicitud
-\State $e \gets$ buscar estudiante; $g \gets$ buscar grupo \Comment{$O(\log n)$}
+\State $e \gets$ buscar estudiante; $g \gets$ buscar grupo
 \If{la fase es solo cancelaciones} \Return \textsc{PhaseClosed} \EndIf
-\If{$e$ ya está en la espera de $g$} lanzar error \EndIf \Comment{$O(w)$}
-\If{$e$ ya tiene un grupo de la asignatura} \Return \textsc{AlreadyInCourse} \EndIf \Comment{$O(k)$}
-\If{$g$ se cruza con un grupo de $e$} \Return \textsc{ScheduleClash} \EndIf \Comment{$O(k)$}
+\If{$e \in$ espera de $g$} lanzar error \EndIf \Comment{tabla hash}
+\If{$e$ ya tiene la asignatura} \Return \textsc{AlreadyInCourse} \EndIf
+\If{falta un prerrequisito} \Return \textsc{MissingPrerequisites} \EndIf
+\If{$g$ se cruza con el horario de $e$} \Return \textsc{ScheduleClash} \EndIf
 \If{$g$ tiene cupo}
-    \State inscribir $e$ y retirarlo de sus otras esperas de la asignatura
+    \State inscribir $e$; sacarlo de otras esperas de la asignatura
     \State \Return \textsc{Enrolled}
-\ElsIf{$a$}
-    \State insertar $e$ en el montículo de $g$ \Comment{$O(\log w)$}
-    \State \Return \textsc{Waitlisted}
-\Else
-    \State \Return \textsc{Rejected}
 \EndIf
+\If{$a$} insertar $e$ en la espera; \Return \textsc{Waitlisted} \EndIf
+\State \Return \textsc{Rejected}
 \end{algorithmic}
 \end{algorithm}
 
 \begin{algorithm}[htbp]
-\caption{Reasignar un cupo liberado (\texttt{reassignSeat})}
+\caption{Reasignar un cupo (\texttt{reassignSeat})}
 \label{alg:reassign}
 \begin{algorithmic}[1]
 \Require grupo $g$ con un cupo libre
-\Ensure estudiante que recibió el cupo, o nulo
 \While{la espera de $g$ no está vacía}
-    \State $p \gets g.\mathit{espera}.\mathrm{removeHighest}()$ \Comment{$O(\log w)$}
-    \If{$p$ no tiene la asignatura y no tiene cruce} \Comment{$O(k)$}
-        \State inscribir $p$ y retirarlo de sus otras esperas de la asignatura
-        \State \Return $p$
+    \State $p \gets$ sacar al de mayor prioridad
+    \If{$p$ no tiene la asignatura ni cruce}
+        \State inscribir $p$; sacarlo de otras esperas; \Return $p$
     \EndIf
 \EndWhile
 \State \Return nulo
 \end{algorithmic}
 \end{algorithm}
 
-En el Algoritmo~\ref{alg:reassign}, un candidato que ya no puede tomar el cupo (porque en el tiempo de espera inscribió otro grupo que se cruza) sale de la espera y el cupo pasa al siguiente. Así el cupo nunca queda bloqueado por un estudiante que no puede usarlo.
+\subsection{Ejemplo de prerrequisitos}
+La Fig.~\ref{fig:grafo} muestra el plan ficticio de los datos de ejemplo. Cada arista va de una asignatura a un prerrequisito. Para inscribir Cálculo en Varias Variables se exigen sus dos sucesores directos; el recorrido en anchura desde ella entrega la cadena completa (Integral, Álgebra, Diferencial). Agregar la arista de Diferencial hacia Varias Variables formaría un ciclo y se rechaza.
 
-\textbf{Sugerencia de grupos.} \texttt{suggestAlternatives} toma los grupos de la misma asignatura desde el árbol de grupos por asignatura, en $O(\log n)$, y devuelve los que tienen cupo y no se cruzan con el horario del estudiante. Si la asignatura tiene $a$ grupos, el costo es $O(\log n + a\,k)$.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt},
+  arr/.style={-{Stealth[length=4pt]}}]
+\node[box] (v) at (0,0)     {Varias Variables\\1000006};
+\node[box] (i) at (2.8,0.6) {Integral\\1000005};
+\node[box] (a) at (2.8,-0.6){Álgebra Lineal\\1000003};
+\node[box] (d) at (5.6,0.6) {Diferencial\\1000004};
+\draw[arr] (v) -- (i);
+\draw[arr] (v) -- (a);
+\draw[arr] (i) -- (d);
+\end{tikzpicture}
+\caption{Grafo de prerrequisitos de los datos de ejemplo.}
+\label{fig:grafo}
+\end{figure}
 
-\textbf{Reporte de demanda.} \texttt{topDemand} recorre todos los grupos y guarda los $k$ con más estudiantes en espera en un montículo de tamaño $k$ (Algoritmo~\ref{alg:topk}). La raíz del montículo es el grupo con \emph{menos} demanda entre los guardados; si llega uno con más demanda y ya hay $k$, se descarta la raíz. Así se reutiliza la misma clase \texttt{BinaryHeapPriorityQueue} sin ordenar todos los grupos: con $g$ grupos el costo es $O(g \log k)$, menor que $O(g \log g)$ cuando $k$ es pequeño.
-
-\begin{algorithm}[htbp]
-\caption{Los $k$ grupos con más demanda (\texttt{topDemand})}
-\label{alg:topk}
-\begin{algorithmic}[1]
-\Require grupos $G$, entero $k > 0$
-\Ensure los $k$ grupos con más estudiantes en espera, de mayor a menor
-\State $H \gets$ montículo vacío; raíz = menor demanda
-\For{cada grupo $g \in G$ con espera no vacía}
-    \State insertar $g$ en $H$ \Comment{$O(\log k)$}
-    \If{$|H| > k$} \State sacar la raíz de $H$ \Comment{$O(\log k)$} \EndIf
-\EndFor
-\State sacar todos de $H$ y devolverlos en orden inverso
-\end{algorithmic}
-\end{algorithm}
-
-\subsection{Ejemplo de funcionamiento}
-La demostración de \texttt{Main} usa cuatro grupos: Cálculo Diferencial grupo 1 (cupo 2, lunes de 7 a 9), grupo 2 (cupo 1, martes de 9 a 11) y grupo 3 (cupo 3, jueves de 14 a 16), y Álgebra Lineal grupo 1 (cupo 3, lunes de 8 a 10). Los estudiantes son los mismos de la Entrega 1: Ana (grupo 1), Carla y Daniel (grupo 3), y Elena y Felipe (grupo 4).
-\begin{enumerate}
-    \item \textbf{Cita.} Ana y Carla quedan inscritas en Cálculo grupo 1. Elena acepta la asignación automática y entra a la espera; Felipe no la acepta y su solicitud se rechaza.
-    \item \textbf{Adiciones.} Daniel entra a la espera del grupo 1. Elena se inscribe en el grupo 2 y, por eso, sale de la espera del grupo 1. Daniel entra también a la espera del grupo 2, que quedó lleno. El reporte muestra los dos grupos con más demanda (los grupos 1 y 2 de Cálculo) y, para Felipe, el sistema sugiere el grupo 3, que tiene cupo y no se le cruza.
-    \item \textbf{Cruce.} Ana pide Álgebra Lineal, pero se cruza con su grupo de Cálculo el lunes de 8 a 9, y la solicitud se rechaza.
-    \item \textbf{Cancelación.} Carla cancela y el cupo pasa a Daniel, que sale además de la espera del grupo 2.
-    \item \textbf{Solo cancelaciones.} Elena cancela el grupo 2; el cupo queda libre y Felipe ya no puede inscribirse.
-    \item \textbf{Búsqueda y carrito.} Se buscan un estudiante y un grupo por código, y se deshace el último grupo del carrito.
-\end{enumerate}
-La salida completa del programa está en el repositorio.
-
-% =========================================================
-% ESTRUCTURAS DE DATOS
-% =========================================================
-
+% 6. ESTRUCTURAS DE DATOS Y ALGORITMOS
 \section{Estructuras de datos y algoritmos}
 
-La Tabla~\ref{tab:ed} resume las estructuras de la Entrega 2. En ella, $w$ es el tamaño de la lista de espera de un grupo, $c$ su cupo, $n$ el número de estudiantes o grupos registrados, $k$ el número de grupos inscritos por un estudiante y $q$ el número de grupos en que espera. Todas fueron implementadas por el equipo.
+La Tabla~\ref{tab:ed} resume qué problema resuelve cada estructura, qué guarda y qué alternativas se consideraron. Sus costos se analizan en la Sección~\ref{sec:complejidad}.
 
 \begin{table*}[htbp]
-\caption{Estructuras de datos de la Entrega 2}
+\caption{Estructuras de datos de la solución final}
 \label{tab:ed}
 \centering
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{2.7cm} p{2.6cm} p{2.3cm} p{4.4cm} p{2.6cm} p{2.4cm}@{}}
+\begin{tabular}{@{}p{2.9cm} p{3.0cm} p{2.7cm} p{4.6cm} p{3.6cm}@{}}
 \toprule
-\textbf{Estructura} & \textbf{Información} & \textbf{Operaciones} & \textbf{Por qué es apropiada} & \textbf{Alternativas} & \textbf{Costo} \\
+\textbf{Estructura} & \textbf{Información y problema} & \textbf{Operaciones} & \textbf{Por qué se eligió} & \textbf{Alternativas} \\
 \midrule
-Montículo binario (\texttt{BinaryHeap}\allowbreak\texttt{PriorityQueue}, interfaz \texttt{PriorityQueueADT}) \textbf{nueva} & Lista de espera de cada grupo; orden de los estudiantes para las citas; reporte top-$k$ & insert, removeHighest, peekHighest, remove, contains & Una lista de espera recibe estudiantes en cualquier orden y siempre entrega al de mayor prioridad. El montículo hace ambas cosas en tiempo logarítmico, y al estar en un arreglo no necesita nodos ni referencias. & Lista enlazada ordenada (Entrega 1); árbol AVL & insert y removeHighest $O(\log w)$; peekHighest $O(1)$; remove y contains $O(w)$ \\
-Lista enlazada ordenada (\texttt{SortedLinked}\allowbreak\texttt{PriorityQueue}) & Se conserva para comparar con el montículo & las mismas & Extraer es $O(1)$, pero insertar cuesta $O(w)$; por eso se reemplazó en la espera. & --- & insert $O(w)$; removeHighest $O(1)$ \\
-Árbol AVL (\texttt{AVLTreeDictionary}, interfaz \texttt{Dictionary}) \textbf{nueva} & Estudiantes por código; grupos por clave asignatura-grupo; inscripciones y esperas de cada estudiante & put, get, containsKey, remove & Cada operación del sistema empieza buscando un estudiante y un grupo. El AVL garantiza $O(\log n)$ aun si los códigos llegan en orden, caso en que un árbol sin balancear degenera en una lista. & Lista enlazada ($O(n)$); tabla hash (Entrega 3) & $O(\log n)$ en el peor caso \\
-Lista enlazada con referencia al último nodo (\texttt{LinkedList}), ahora recorrible con \texttt{for} & Inscritos y horario de un grupo; grupos de cada estudiante & addLast, remove, contains, recorrido & Las listas son cortas (cupo, franjas, grupos de un estudiante) y se recorren completas; agregar al final cuesta $O(1)$. & Arreglo dinámico & addLast $O(1)$; remove y contains $O(c)$ \\
-Cola FIFO enlazada (\texttt{LinkedQueue}) & Estudiantes de una cita & enqueue, dequeue, peek & Atiende las solicitudes en el orden en que llegan. & Cola circular sobre arreglo & $O(1)$ \\
-Pila enlazada (\texttt{LinkedStack}) & Grupos del carrito de selección & push, pop, peek & Deshacer retira el grupo agregado más recientemente (LIFO). & Pila sobre arreglo dinámico & $O(1)$ \\
+Montículo binario (\texttt{BinaryHeap}\allowbreak\texttt{PriorityQueue}) & Espera: quién recibe el siguiente cupo. También ordena citas y el top-$k$ & insert, removeHighest, peekHighest, remove, contains & Acepta llegadas en cualquier orden, entrega el primero en tiempo logarítmico y usa un arreglo compacto & Lista ordenada (insertar $O(w)$); AVL (más memoria y código para lo mismo) \\
+Montículo indexado (\texttt{IndexedBinary}\allowbreak\texttt{HeapPriorityQueue}) & Espera: dónde está un estudiante & las anteriores; sin repetidos & Elimina la búsqueda lineal sin cambiar el orden ni el código que usa la interfaz & Recorrer el arreglo; marcar como borrado (el montículo crece con entradas muertas); un AVL aparte \\
+Tabla hash con encadenamiento (\texttt{HashTable}) & Estudiante $\to$ posición; vértice $\to$ sucesores; asignaturas aprobadas & put, get, containsKey, remove, values & Solo se necesita buscar por llave exacta; el orden no importa & AVL ($O(\log n)$); direccionamiento abierto (borrar es más delicado) \\
+Grafo dirigido (\texttt{DirectedGraph}) & Prerrequisitos entre asignaturas & addEdge, successors, hasPath (DFS), reachableFrom (BFS), topologicalOrder & Las dependencias son dirigidas y pueden encadenarse; el grafo es disperso, así que se usan listas de adyacencia & Matriz de adyacencia ($O(V^2)$ memoria); union-find (no representa dirección) \\
+Árbol AVL (\texttt{AVLTree}\allowbreak\texttt{Dictionary}) & Estudiantes y grupos por código; esperas e inscripciones por estudiante; grupos por asignatura & put, get, remove, values & Garantiza $O(\log n)$ y recorre los grupos en orden de código para el menú y el reporte & Tabla hash (más rápida en promedio, sin orden) \\
+Lista, cola y pila enlazadas & Inscritos, horarios y adyacencias; cita y BFS; carrito y DFS & addLast, remove; enqueue, dequeue; push, pop & Colecciones cortas o de acceso por un extremo & Arreglos dinámicos o circulares \\
 \bottomrule
 \end{tabular}
 \end{table*}
 
-\textbf{Por qué se reemplazó la lista ordenada.} En la Entrega 1 se eligió la lista enlazada ordenada porque era simple y entregaba al primero en $O(1)$. Sin embargo, cada inserción recorre la lista hasta su posición, así que llenar una espera de $w$ estudiantes cuesta $O(w^2)$. En los grupos de asignaturas compartidas por varias facultades la espera puede tener cientos de estudiantes, y ordenar a miles para las citas sería todavía más costoso. El montículo reduce ambas operaciones a $O(\log w)$ y la secuencia completa a $O(w \log w)$. Gracias a la interfaz \texttt{PriorityQueueADT}, el cambio en \texttt{CourseGroup} fue una sola línea.
+\subsection{Montículo indexado}
+El montículo guarda un árbol binario casi completo en un arreglo: los hijos de la posición $i$ están en $2i+1$ y $2i+2$, y cada padre tiene más prioridad que sus hijos. El índice es una tabla hash de estudiante a posición. La invariante es que, para todo elemento $x$ de la cola, \texttt{heap[pos(x)] = x}. Para mantenerla, toda escritura en el arreglo pasa por un único método, \texttt{place}, que la subclase observa; así no hay que duplicar el código del montículo. La Fig.~\ref{fig:indice} muestra las dos vistas.
 
-\textbf{Montículo binario.} El montículo guarda los elementos en un arreglo que se duplica cuando se llena, con costo amortizado $O(1)$ por inserción. El hijo izquierdo de la posición $i$ está en $2i+1$ y el derecho en $2i+2$, y cada padre tiene más prioridad que sus hijos. Insertar coloca el elemento al final y lo sube mientras tenga más prioridad que su padre; extraer reemplaza la raíz por el último elemento y lo baja mientras algún hijo tenga más prioridad. Ambas operaciones recorren a lo sumo la altura del árbol, $\lfloor \log_2 w \rfloor$. Para que un estudiante salga de la espera se busca su posición en $O(w)$ y se reemplaza por el último elemento, que luego se sube o se baja según corresponda.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[n/.style={draw, circle, font=\scriptsize, inner sep=1pt, minimum size=8mm},
+  level distance=9mm, level 1/.style={sibling distance=20mm}, level 2/.style={sibling distance=12mm}]
+\node[n] {Ana}
+  child {node[n] {Dan} child {node[n] {Fel}} child[missing] {}}
+  child {node[n] {Ele}};
+\node[font=\scriptsize, anchor=west] at (2.0,-0.9) {
+  \begin{tabular}{@{}lc@{}}
+  \toprule Código & Posición \\ \midrule
+  2024101 (Ana) & 0 \\ 2024103 (Dan) & 1 \\ 2024104 (Ele) & 2 \\ 2024105 (Fel) & 3 \\ \bottomrule
+  \end{tabular}};
+\end{tikzpicture}
+\caption{Montículo (izquierda) y tabla de posiciones (derecha). Para retirar a Dan la tabla da la posición 1; el último elemento, Fel, ocupa el hueco y se reubica.}
+\label{fig:indice}
+\end{figure}
 
-\textbf{Árbol AVL.} Cada nodo guarda su altura. Después de insertar o eliminar, al volver por el camino de la recursión se recalcula la altura y, si la diferencia entre los dos subárboles es mayor que 1, se aplica una rotación simple o una doble (caso zigzag). La eliminación de un nodo con dos hijos lo reemplaza por su sucesor, el menor del subárbol derecho. El sistema usa cinco árboles: estudiantes, grupos, inscripciones por estudiante, esperas por estudiante y grupos por asignatura. El recorrido en orden del árbol (\texttt{values}, $O(n)$) entrega todos los grupos, lo que usan el reporte y el menú.
+Para retirar un elemento de la posición $i$, el último ocupa su lugar y se baja o se sube según su prioridad. Como hay una sola posición por elemento, la versión indexada rechaza duplicados, lo que coincide con la regla del sistema: nadie está dos veces en la misma espera.
 
-\textbf{Costo de las operaciones del sistema.} La Tabla~\ref{tab:ops} resume el costo de las operaciones de \texttt{RegistrationSystem}. Como $k$ y $q$ son pequeños (un estudiante inscribe de cuatro a cinco asignaturas), el costo está dominado por las búsquedas en el AVL y las operaciones del montículo.
+\subsection{Tabla hash}
+Es un arreglo cuyas casillas son listas enlazadas. La capacidad es potencia de dos; el índice se obtiene mezclando los bits altos y bajos de \texttt{hashCode} y aplicando una máscara. Las entradas nuevas se insertan al inicio de su lista. Cuando se superaría un factor de carga $\alpha = 0{,}75$, el arreglo se duplica y las entradas se redistribuyen. El código del estudiante es inmutable, condición necesaria para usarlo como llave.
 
-\begin{table}[htbp]
-\caption{Costo de las operaciones de \texttt{RegistrationSystem}}
+\subsection{Grafo de prerrequisitos}
+\texttt{DirectedGraph} guarda una tabla hash de vértice a lista de sucesores, y una lista con los vértices en orden de inserción para que los resultados sean reproducibles. Tres algoritmos operan sobre él: (a) \texttt{hasPath}, un DFS con pila que, antes de agregar la arista curso$\to$requisito, comprueba que el requisito no llegue ya al curso; (b) \texttt{reachableFrom}, un BFS que entrega primero los requisitos directos y luego los indirectos; y (c) \texttt{topologicalOrder}, un DFS con pila explícita que emite cada vértice cuando ya emitió todos sus sucesores, de modo que cada asignatura aparece después de sus requisitos. La pila explícita evita desbordar la pila de llamadas en cadenas largas.
+
+% 7. ANÁLISIS DE COMPLEJIDAD
+\section{Análisis de complejidad}
+\label{sec:complejidad}
+
+Notación: $w$, tamaño de una espera; $n$, estudiantes; $g$, grupos; $c$, cupo; $k$, grupos inscritos por un estudiante; $q$, grupos en que espera; $a$, grupos de una asignatura; $V$ y $E$, asignaturas y relaciones de prerrequisito; $p$, prerrequisitos directos de una asignatura; $m$, número de elementos de una tabla hash. Las franjas por grupo y la longitud de los códigos se consideran constantes.
+
+\subsection{Estructuras}
+La Tabla~\ref{tab:compest} presenta los costos de las estructuras principales.
+
+\begin{table*}[htbp]
+\caption{Complejidad de las operaciones de las estructuras. El espacio adicional es el auxiliar de la operación}
+\label{tab:compest}
+\centering
+\footnotesize
+\begin{tabular}{@{}l l c c c@{}}
+\toprule
+\textbf{Operación} & \textbf{Estructura} & \textbf{Tiempo promedio} & \textbf{Peor caso} & \textbf{Espacio adicional} \\
+\midrule
+insert, removeHighest & Montículo simple & $O(\log w)$ amortizado & $O(w)$ al redimensionar & $O(1)$ amortizado \\
+contains, remove & Montículo simple & $O(w)$ & $O(w)$ & $O(1)$ \\
+insert, removeHighest & Montículo indexado & $O(\log w)$ amortizado & $O(w \log w)$ & $O(1)$ amortizado \\
+contains & Montículo indexado & $O(1)$ & $O(w)$ & $O(1)$ \\
+remove & Montículo indexado & $O(\log w)$ & $O(w \log w)$ & $O(1)$ \\
+get, containsKey, remove & Tabla hash & $O(1)$ & $O(m)$ & $O(1)$ \\
+put & Tabla hash & $O(1)$ amortizado & $O(m)$ & $O(1)$ amortizado \\
+put, get, remove & Árbol AVL & $O(\log n)$ & $O(\log n)$ & $O(\log n)$ (recursión) \\
+addEdge & Grafo & $O(p)$ & $O(V + p)$ & $O(1)$ amortizado \\
+hasPath, reachableFrom & Grafo & $O(V + E)$ & $O(V^2 + E)$ & $O(V)$ \\
+topologicalOrder & Grafo & $O(V + E)$ & $O(V^2 + E)$ & $O(V)$ \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Montículo.} La altura de un árbol casi completo de $w$ nodos es $\lfloor \log_2 w \rfloor$; subir o bajar un elemento hace como máximo un intercambio por nivel. Duplicar el arreglo cuesta $O(w)$, pero ocurre después de al menos $w/2$ inserciones, así que su costo amortizado es $O(1)$. Sin índice, encontrar un elemento exige comparar hasta $w$ posiciones.
+
+\textbf{Tabla hash.} Si la función reparte uniformemente, la longitud esperada de una lista es $\alpha \leq 0{,}75$, por lo que una búsqueda recorre una cantidad constante de entradas en promedio. En el peor caso todas las llaves caen en la misma casilla y la búsqueda es $O(m)$. Duplicar cuesta $O(m)$ y se amortiza en $O(1)$ por inserción.
+
+\textbf{Montículo indexado.} Cada intercambio actualiza dos posiciones en la tabla, $O(1)$ esperado cada una; con $O(\log w)$ intercambios se obtiene $O(\log w)$ promedio. Si la tabla degenera, cada actualización cuesta $O(w)$ y de ahí el peor caso $O(w \log w)$: el índice cambia una garantía por una mejora promedio.
+
+\textbf{Grafo.} Un recorrido visita cada vértice una vez y examina cada arista una vez; marcar y consultar visitados es $O(1)$ promedio. El peor caso con colisiones añade $O(V)$ a cada consulta. \texttt{addEdge} revisa la lista del origen para no duplicar la arista.
+
+\textbf{Memoria.} La espera indexada ocupa $O(w)$: el arreglo, más una entrada de tabla y un entero por elemento, y un arreglo de casillas proporcional a $w$. El grafo ocupa $O(V + E)$. El sistema completo ocupa $O(n + g + V + E + I + W + A)$, donde $I$, $W$ y $A$ son el total de inscripciones, esperas y asignaturas aprobadas.
+
+\subsection{Operaciones del sistema}
+La Tabla~\ref{tab:ops} combina los costos anteriores en las operaciones de \texttt{RegistrationSystem}, en promedio.
+
+\begin{table*}[htbp]
+\caption{Costo promedio de las operaciones del sistema}
 \label{tab:ops}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{2.2cm} p{5.6cm}@{}}
+\begin{tabular}{@{}l p{6.6cm} p{6.2cm}@{}}
 \toprule
-\textbf{Operación} & \textbf{Costo y explicación} \\
+\textbf{Operación} & \textbf{Tiempo} & \textbf{Justificación} \\
 \midrule
-\texttt{request} & $O(\log n + w + k + q\,w)$: dos búsquedas en el AVL, verificar que no esté ya en la espera, revisar asignatura y cruces, e inscribir y limpiar sus otras esperas; si entra a la espera, $O(\log w)$. \\
-\texttt{cancel} & $O(\log n + c + k)$ por retirar al estudiante, más el costo de \texttt{reassignSeat}. \\
-\texttt{reassignSeat} & $O(\log w + k + q\,w)$ si el primer candidato es válido; en el peor caso, $O(w(\log w + k))$ si hay que descartar a toda la espera. \\
-\texttt{leaveWaitlist} & $O(\log n + w + q)$. \\
-\texttt{findStudent}, \texttt{findGroup} & $O(\log n)$. \\
-\texttt{suggest\-Alternatives} & $O(\log n + a\,k)$, con $a$ grupos en la asignatura. \\
-\texttt{topDemand} & $O(g + g \log k)$: recorrido del AVL y montículo de tamaño $k$. \\
+\texttt{request} & $O(\log n + \log g + p + k + q(\log w + q))$ & Dos AVL; espera $O(1)$; requisitos $O(p)$; asignatura y cruces $O(k)$; al inscribir, salir de hasta $q$ esperas \\
+\texttt{cancel} sin reasignar & $O(\log n + \log g + c + k)$ & Quitar de las listas de inscritos y del estudiante \\
+\texttt{reassignSeat} (mejor caso) & $O(\log w + \log n + k + q(\log w + q))$ & El primer candidato sirve \\
+\texttt{reassignSeat} (peor caso) & $O(w(\log w + \log n + k + q))$ & Hay que descartar toda la espera \\
+\texttt{leaveWaitlist} & $O(\log n + \log g + q + \log w)$ & Antes incluía un término $O(w)$ \\
+\texttt{suggestAlternatives} & $O(\log n + \log g + p + a k)$ & Revisa los $a$ grupos \\
+\texttt{topDemand} & $O(g + g \log k')$, con $k'$ el número pedido; espacio $O(g)$ & Recorre los grupos y mantiene un montículo de tamaño $k'$ \\
+\texttt{addPrerequisite} & $O(V + E)$ & Comprobación de ciclo con DFS \\
+\texttt{studyOrder}, \texttt{getAllPrerequisites} & $O(V + E)$ & Un recorrido \\
 \bottomrule
 \end{tabular}
-\end{table}
+\end{table*}
 
-% =========================================================
-% IMPLEMENTACIÓN
-% =========================================================
+Como $k$, $q$ y $p$ son pequeños (un estudiante inscribe de cuatro a cinco asignaturas), el costo de \texttt{request} está dominado por las búsquedas en los AVL. Antes del índice incluía un término $O(w)$ para saber si el estudiante ya esperaba y $O(qw)$ para sacarlo de otras esperas.
 
+% 8. IMPLEMENTACIÓN
 \section{Implementación}
 
-\textbf{Funcionalidades implementadas.} Todas las de la Entrega 1 y, además: el montículo binario como lista de espera; el diccionario sobre árbol AVL para buscar estudiantes y grupos; los horarios por grupo y la detección de cruces al inscribir y al reasignar; el rechazo de un segundo grupo de la misma asignatura; el retiro automático de las demás esperas de la asignatura; la distinción de la fase de solo cancelaciones; la sugerencia de grupos alternativos sin cruce; el reporte de los $k$ grupos con más demanda; el menú interactivo por consola; y los programas de pruebas y de medición.
+\textbf{Organización.} \texttt{src/} contiene el modelo, las estructuras y los programas \texttt{Main} y \texttt{Menu}; \texttt{tests/} contiene \texttt{TestRunner}, las clases de prueba, \texttt{Benchmark} y \texttt{Simulation}; \texttt{resultados/}, las salidas de las mediciones; y \texttt{docs/}, este documento. Todas las estructuras son genéricas y propias.
 
-\textbf{Operaciones principales.} \texttt{addStudent}, \texttt{addGroup}, \texttt{findStudent}, \texttt{findGroup}, \texttt{setPhase}, \texttt{request}, \texttt{cancel}, \texttt{leaveWaitlist}, \texttt{suggestAlternatives} y \texttt{topDemand} en \texttt{RegistrationSystem}; \texttt{addTimeSlot} y \texttt{clashesWith} en \texttt{CourseGroup}; y \texttt{overlaps} en \texttt{TimeSlot}.
+\textbf{Decisiones de diseño.} (1) El índice se implementa como subclase del montículo mediante tres puntos de extensión (\texttt{indexOf}, \texttt{placed}, \texttt{removed}), lo que conserva la versión simple para comparar sin duplicar código. El punto de escritura es:
+\begin{lstlisting}
+private void place(int index, T item) {
+    heap[index] = item;
+    placed(item, index);
+}
+\end{lstlisting}
+(2) \texttt{CourseGroup} acepta otra implementación de la espera en un segundo constructor, usado por la simulación. (3) \texttt{Curriculum} separa las reglas académicas del grafo genérico. (4) Los métodos que devuelven sucesores entregan copias, para no exponer el interior del grafo. (5) La reasignación está en \texttt{RegistrationSystem} porque necesita datos de varios grupos.
 
-\textbf{Decisiones técnicas.} (1) La reasignación pasó de \texttt{CourseGroup} a \texttt{RegistrationSystem}, porque necesita información de varios grupos. (2) Se conservó la lista ordenada como segunda implementación de \texttt{PriorityQueueADT} para compararla con el montículo usando los mismos datos. (3) Cada grupo se identifica por la clave \texttt{código-grupo} (por ejemplo, \texttt{1000004-Gr-1}), que es la llave del AVL. (4) Las entradas inválidas (estudiante o grupo inexistente, cancelar sin estar inscrito, cupo negativo, franja con inicio posterior al fin) lanzan excepciones con un mensaje claro, mientras que las situaciones normales del proceso (cruce, asignatura repetida, fase cerrada) se informan con un valor de \texttt{RequestResult}. (5) El menú atrapa esas excepciones y muestra el mensaje, de modo que una entrada equivocada no detiene el programa.
+\textbf{Entradas y errores.} Un estudiante, grupo o asignatura inexistente, cancelar sin estar inscrito, un cupo negativo, una franja invertida, una llave nula o un prerrequisito que forma un ciclo lanzan excepciones con mensaje. Las situaciones normales (cruce, requisitos faltantes, fase cerrada) se devuelven como valores de \texttt{RequestResult}. El menú atrapa las excepciones y continúa.
 
-\textbf{Parcialmente implementado.} El reporte de demanda trabaja por grupo; el reporte por asignatura y el conteo de cupos perdidos en la fase de solo cancelaciones quedan para la Entrega 3. El menú usa datos de ejemplo fijos; la carga de datos simulados a escala real también queda para la Entrega 3.
+\textbf{Bibliotecas.} Ninguna externa. De \texttt{java.util} solo se usan \texttt{Iterator} y \texttt{NoSuchElementException}; \texttt{Scanner} en el menú; y \texttt{Random}, \texttt{Arrays} y \texttt{Supplier} en las pruebas y mediciones.
 
-\textbf{Pendiente.} Tabla hash propia, grafo de prerrequisitos con BFS y DFS, generación de 28.700 estudiantes simulados y la simulación completa del calendario (Entrega 3).
-
-% =========================================================
-% PRUEBAS
-% =========================================================
-
-\section{Pruebas}
-
-Las pruebas están escritas en Java sin bibliotecas externas, en la carpeta \texttt{tests/}. \texttt{TestRunner} ejecuta todas, imprime cada caso con su resultado y termina con un código de error si alguna falla. Se compilan y ejecutan con:
-\begin{lstlisting}[language=bash,numbers=none]
+\textbf{Reproducción.} Con JDK 17 o superior, desde la carpeta de la entrega:
+\begin{lstlisting}[language=bash]
 javac -encoding UTF-8 -d out src/*.java tests/*.java
-java -cp out TestRunner
+java -cp out TestRunner   # pruebas
+java -cp out Menu         # sistema
+java -cp out Benchmark    # mediciones
+java -cp out Simulation   # simulacion
 \end{lstlisting}
 
-La Tabla~\ref{tab:pruebas} resume las 48 pruebas. Todas pasaron en la versión entregada.
+% 9. PRUEBAS Y METODOLOGÍA DE EVALUACIÓN
+\section{Pruebas y metodología de evaluación}
+
+\subsection{Pruebas funcionales}
+Las pruebas están escritas en Java sin bibliotecas externas y terminan con código de error si alguna falla. La Tabla~\ref{tab:pruebas} las resume. Incluyen casos límite (estructuras vacías, empates, llaves en orden creciente, todas las llaves en una casilla, ciclos, una cadena de 50.000 vértices) y entradas inválidas. El montículo indexado se prueba contra el simple con 20.000 operaciones aleatorias. \texttt{Main} sirve además de prueba de integración, y el menú se probó con entradas redirigidas.
 
 \begin{table}[htbp]
 \caption{Pruebas automáticas}
 \label{tab:pruebas}
 \centering
 \footnotesize
-\begin{tabular}{@{}p{2.1cm} c p{4.6cm}@{}}
+\begin{tabular}{@{}p{2.3cm} c p{4.6cm}@{}}
 \toprule
 \textbf{Componente} & \textbf{N.\textsuperscript{o}} & \textbf{Qué se verifica} \\
 \midrule
-Montículo & 8 & Estructura vacía y sus excepciones; con 1.000 valores aleatorios entrega el mismo orden que la lista ordenada; eliminación de un elemento intermedio. \\
-Árbol AVL & 12 & 1.023 llaves insertadas en orden quedan con altura 10 (óptima); búsqueda de llaves existentes e inexistentes; reemplazo de valor; eliminación de 512 llaves; altura 16 con 10.000 llaves aleatorias; recorrido en orden; llave nula. \\
-\texttt{TimeSlot} & 5 & Solapamiento, franjas contiguas, días distintos, franja contenida en otra y franja inválida. \\
-\texttt{Registration\-System} & 23 & Prioridad sobre orden de llegada; asignatura repetida; retiro de otras esperas; rechazo por cruce; salto de un candidato con cruce; fase de solo cancelaciones; estudiante o grupo inexistente; cancelación inválida; cupo negativo; sugerencias solo con cupo, sin cruce y de la misma asignatura; orden del top-$k$, $k$ mayor que los grupos con espera y $k$ inválido. \\
+Montículo & 8 & Vacío, orden igual al de la lista ordenada, eliminación intermedia \\
+Árbol AVL & 12 & Altura, búsqueda, reemplazo, eliminación, orden \\
+Tabla hash & 13 & Llaves repetidas y nulas, redimensionamiento, colisiones forzadas \\
+Montículo indexado & 6 & Equivalencia con el simple, repetidos, reinserción \\
+Grafo & 9 & DFS, BFS, orden topológico, ciclos, encapsulamiento \\
+Franjas & 5 & Solapamientos y franja inválida \\
+Inscripción & 23 & Prioridad, reasignación, cruces, fases, sugerencias, top-$k$ \\
+Prerrequisitos & 13 & Ciclos, cadena, rechazo, espera y sugerencias \\
 \midrule
-\textbf{Total} & \textbf{48} & 48 correctas, 0 fallidas. \\
+\textbf{Total} & \textbf{89} & 89 correctas, 0 fallidas \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Las pruebas cubren casos límite (estructuras vacías, un solo elemento, empates, llaves en orden creciente, que es el peor caso de un árbol sin balancear) y entradas inválidas. Además, \texttt{Main} sirve como prueba de integración del escenario completo, y el menú se probó a mano con entradas válidas e inválidas (grupo inexistente, texto donde se espera un número, opción no válida e inscripción en la fase de solo cancelaciones).
+\subsection{Experimentos de rendimiento}
+Las mediciones se hicieron en un AMD Ryzen 5 5600H con 16~GB de RAM, Windows 11 y OpenJDK 25, compilando con \texttt{-{}-release 17}. Los datos son sintéticos y usan semillas fijas.
 
-% =========================================================
-% RESULTADOS
-% =========================================================
+\textbf{Benchmark.} Cada medida es la mediana de 5 corridas después de 3 de calentamiento. (A) Insertar $n$ estudiantes y sacarlos todos con tres colas. (B) Con una espera de tamaño fijo $w$, 10.000 consultas \texttt{contains} (mitad presentes, mitad ausentes) y 10.000 pares \texttt{remove}+\texttt{insert}. (C) $n$ búsquedas por código en AVL y tabla hash. (D) Orden topológico de planes aleatorios con hasta 3 requisitos por asignatura.
 
-\section{Resultados preliminares}
+\textbf{Simulación.} 28.700 estudiantes, 300 asignaturas con 4 grupos cada una (200 con uno o dos prerrequisitos entre las 100 básicas) y dos franjas semanales por grupo. Cada estudiante tiene aprobada cada básica con probabilidad 0,7. El 30\,\% de las solicitudes va a 20 asignaturas populares. En las citas, en orden de prioridad, cada estudiante pide 4 o 5 grupos y, si queda en espera, la mitad de las veces pide otro grupo de la asignatura. Luego hay 28.700 solicitudes de adición y 28.700 intentos de salida de espera o cancelación. Se corre con cupos de 100 y de 60, con ambas colas; se reporta la mediana de 3 corridas tras una de calentamiento. La memoria se estima con \texttt{Runtime} después de \texttt{System.gc}, por lo que es aproximada. Al final se verifica que ningún grupo exceda su cupo, que no haya cruces, asignaturas repetidas ni requisitos incumplidos, y que nadie espere una asignatura que ya tiene. Estos parámetros son supuestos, no datos de demanda de la UNAL.
 
-\texttt{Benchmark} genera estudiantes con datos aleatorios y una semilla fija, y mide dos operaciones para $n$ = 1.000, 5.000, 10.000 y 20.000: (a) insertar $n$ estudiantes en la lista de espera y sacarlos todos; y (b) hacer $n$ búsquedas por código entre $n$ estudiantes. Cada medida es la mediana de cinco corridas, después de una corrida de calentamiento. La Tabla~\ref{tab:tiempos} muestra los resultados obtenidos con Java 21 en un equipo Linux; los valores absolutos cambian según el equipo, pero la tendencia se mantiene.
+% 10. RESULTADOS
+\section{Resultados}
+
+\subsection{Funcionamiento}
+Las 89 pruebas pasan. En las dos simulaciones no se violó ninguna regla y ambas colas produjeron las mismas inscripciones, esperas y espera máxima.
+
+\subsection{Lista de espera}
+La Tabla~\ref{tab:llenar} muestra que, si solo se llena y vacía la cola, el índice es un sobrecosto: con 10.000 y 20.000 estudiantes la versión indexada tarda cerca del doble que el montículo simple. Ambas están muy por debajo de la lista ordenada.
 
 \begin{table}[htbp]
-\caption{Tiempo en milisegundos (mediana de 5 corridas)}
-\label{tab:tiempos}
+\caption{Experimento A: llenar y vaciar la espera (ms)}
+\label{tab:llenar}
+\centering
+\footnotesize
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+$n$ & \textbf{Lista ordenada} & \textbf{Montículo} & \textbf{Indexado} \\
+\midrule
+1.000 & 1,35 & 0,43 & 1,84 \\
+5.000 & 30,54 & 2,69 & 3,10 \\
+10.000 & 165,13 & 3,42 & 7,26 \\
+20.000 & 1.090,24 & 7,80 & 16,29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+En cambio, la Tabla~\ref{tab:buscar} y la Fig.~\ref{fig:remove} muestran la ventaja al buscar a un estudiante concreto. El montículo simple crece con $w$, mientras que el indexado permanece casi constante en \texttt{contains} y crece muy lentamente al sacar y reinsertar.
+
+\begin{table}[htbp]
+\caption{Experimento B: tiempo por operación ($\mu$s)}
+\label{tab:buscar}
 \centering
 \footnotesize
 \begin{tabular}{@{}r r r r r@{}}
 \toprule
-& \multicolumn{2}{c}{\textbf{Lista de espera}} & \multicolumn{2}{c}{\textbf{Búsqueda}} \\
+& \multicolumn{2}{c}{\texttt{contains}} & \multicolumn{2}{c}{\texttt{remove}+\texttt{insert}} \\
 \cmidrule(lr){2-3} \cmidrule(l){4-5}
-$n$ & \textbf{Lista ord.} & \textbf{Montículo} & \textbf{Lista} & \textbf{AVL} \\
+$w$ & \textbf{Simple} & \textbf{Indexado} & \textbf{Simple} & \textbf{Indexado} \\
 \midrule
-1.000 & 2,96 & 0,78 & 1,75 & 0,16 \\
-5.000 & 29,47 & 2,01 & 42,38 & 1,36 \\
-10.000 & 149,89 & 3,69 & 269,10 & 3,12 \\
-20.000 & 968,02 & 8,46 & 1.579,13 & 6,24 \\
+100 & 0,318 & 0,019 & 0,378 & 0,202 \\
+1.000 & 3,727 & 0,080 & 3,091 & 0,189 \\
+10.000 & 66,752 & 0,019 & 46,983 & 0,241 \\
+20.000 & 208,134 & 0,024 & 130,658 & 0,332 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-Los resultados coinciden con el análisis teórico. Al multiplicar $n$ por 20 (de 1.000 a 20.000), el tiempo de la lista ordenada creció unas 327 veces, cerca de las 400 que predice un costo $O(n^2)$, mientras que el del montículo creció unas 11 veces, incluso por debajo de las 29 que predice $O(n \log n)$; con $n$ pequeño pesan más los costos fijos de la máquina virtual de Java. En la búsqueda ocurre lo mismo: $n$ búsquedas lineales cuestan $O(n^2)$ y crecieron unas 900 veces, mientras que en el AVL cuestan $O(n \log n)$ y crecieron unas 39 veces, un valor del mismo orden que el teórico. Con 1.000 estudiantes la diferencia es de pocos milisegundos, pero con 20.000 el montículo es unas 114 veces más rápido que la lista ordenada y el AVL unas 250 veces más rápido que la búsqueda lineal. Como la sede tiene 28.700 estudiantes de pregrado, estas diferencias justifican el cambio de estructuras.
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{loglogaxis}[width=0.95\columnwidth, height=5cm, xlabel={tamaño de la espera $w$}, ylabel={$\mu$s por operación},
+  legend pos=north west, legend style={font=\scriptsize}, label style={font=\scriptsize}, tick label style={font=\scriptsize}]
+\addplot coordinates {(100,0.378) (1000,3.091) (10000,46.983) (20000,130.658)};
+\addplot coordinates {(100,0.202) (1000,0.189) (10000,0.241) (20000,0.332)};
+\legend{Montículo simple, Indexado}
+\end{loglogaxis}
+\end{tikzpicture}
+\caption{Sacar y reinsertar un estudiante (escala logarítmica en ambos ejes).}
+\label{fig:remove}
+\end{figure}
 
-Las pruebas del AVL dan otra evidencia: con 1.023 llaves insertadas en orden creciente la altura fue 10, la mínima posible, mientras que un árbol binario de búsqueda sin balancear habría tenido altura 1.023.
+\subsection{Búsqueda por código y plan de estudios}
+La Tabla~\ref{tab:hash} compara el AVL con la tabla hash. Con 20.000 búsquedas la tabla fue unas 15 veces más rápida, y su lista más larga nunca pasó de 6 entradas. Los tiempos de la tabla son tan pequeños que varían entre corridas (por ejemplo, 5.000 salió menor que 1.000).
 
-% =========================================================
-% ESTADO
-% =========================================================
+\begin{table}[htbp]
+\caption{Experimento C: $n$ búsquedas por código (ms)}
+\label{tab:hash}
+\centering
+\footnotesize
+\begin{tabular}{@{}r r r r@{}}
+\toprule
+$n$ & \textbf{AVL} & \textbf{Tabla hash} & \textbf{Lista más larga} \\
+\midrule
+1.000 & 0,29 & 0,17 & 4 \\
+5.000 & 1,48 & 0,10 & 5 \\
+10.000 & 2,43 & 0,26 & 6 \\
+20.000 & 4,35 & 0,29 & 6 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\section{Estado actual y trabajo pendiente}
+La Tabla~\ref{tab:topo} muestra que ordenar un plan de 10.000 asignaturas, mucho mayor que uno real, toma menos de 3~ms. Con estos tamaños el calentamiento de la máquina virtual pesa mucho, así que la medición no permite confirmar la linealidad, solo que el costo es despreciable.
 
-\textbf{Avance.} El equipo considera completado cerca del 75\,\% del proyecto: los tres componentes de la propuesta (lista de espera con reasignación automática, sugerencia de grupos y reporte de demanda), la búsqueda por código y el menú están implementados y probados; faltan los prerrequisitos, la tabla hash y la evaluación a escala real.
+\begin{table}[htbp]
+\caption{Experimento D: orden topológico (ms)}
+\label{tab:topo}
+\centering
+\footnotesize
+\begin{tabular}{@{}r r r@{}}
+\toprule
+$V$ & $E$ & \textbf{Tiempo} \\
+\midrule
+100 & 283 & 0,202 \\
+1.000 & 2.979 & 1,173 \\
+10.000 & 29.967 & 2,725 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Funcionalidades pendientes.} Validación de prerrequisitos (RF14), simulación del calendario con 28.700 estudiantes (RF15), reporte de demanda por asignatura con los cupos perdidos y tabla hash propia, en la Entrega 3.
+\subsection{Simulación de la inscripción}
+La Tabla~\ref{tab:sim} presenta el sistema completo. La versión indexada fue entre 1,7 y 2,1 veces más rápida en las citas y en los ajustes, con 2 a 3~MB más de memoria (menos del 2\,\%).
 
-\textbf{Problemas técnicos abiertos.} (1) Sacar a un estudiante de la mitad del montículo cuesta $O(w)$, porque hay que buscar su posición; se puede bajar a $O(\log w)$ guardando la posición de cada estudiante en una tabla hash, lo que se evaluará en la Entrega 3. (2) En el peor caso, la reasignación descarta a toda la espera. (3) Falta confirmar la referencia oficial de la Circular 13 de 2026.
+\begin{table}[htbp]
+\caption{Simulación con 28.700 estudiantes}
+\label{tab:sim}
+\centering
+\footnotesize
+\begin{tabular}{@{}l r r r r@{}}
+\toprule
+& \multicolumn{2}{c}{\textbf{Cupo 100}} & \multicolumn{2}{c}{\textbf{Cupo 60}} \\
+\cmidrule(lr){2-3} \cmidrule(l){4-5}
+\textbf{Medida} & \textbf{Simple} & \textbf{Indexado} & \textbf{Simple} & \textbf{Indexado} \\
+\midrule
+Citas (ms) & 472,3 & 242,5 & 483,7 & 225,8 \\
+Ajustes (ms) & 301,4 & 135,5 & 307,2 & 180,2 \\
+Memoria (MB) & 167,0 & 169,0 & 166,8 & 169,8 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\textbf{Actividades para la entrega final.} Implementar la tabla hash propia y compararla con el AVL; construir el grafo de prerrequisitos con BFS, DFS y orden topológico; generar 28.700 estudiantes simulados con la distribución por facultades; simular las fases del calendario; y comparar ``gana quien recarga primero'' frente a la lista de espera por prioridad.
+La Tabla~\ref{tab:salida} describe la carga generada. Con cupo 60 hay más estudiantes en espera y la más larga crece de 554 a 638. Las solicitudes por falta de prerrequisitos casi no cambian, porque no dependen del cupo. Las inscripciones por reasignación no aparecen como solicitudes \textsc{Enrolled}.
 
-\textbf{Repositorio:} \url{https://github.com/byepesg/DS-262}, carpeta \texttt{DS3/teams/team-07/projects/entrega-02/}. El \texttt{README.md} explica cómo compilar, ejecutar la demostración, las pruebas y la medición.
+\begin{table}[htbp]
+\caption{Estado final y resultado de las solicitudes simuladas}
+\label{tab:salida}
+\centering
+\footnotesize
+\begin{tabular}{@{}l r r@{}}
+\toprule
+\textbf{Medida} & \textbf{Cupo 100} & \textbf{Cupo 60} \\
+\midrule
+Inscripciones al final & 55.402 & 51.959 \\
+Estudiantes en espera (suma) & 40.247 & 47.724 \\
+Espera más larga & 554 & 638 \\
+\midrule
+\textsc{Enrolled} & 71.083 & 61.917 \\
+\textsc{Waitlisted} & 52.812 & 66.586 \\
+\textsc{ScheduleClash} & 18.705 & 17.152 \\
+\textsc{AlreadyInCourse} & 768 & 618 \\
+\textsc{MissingPrerequisites} & 29.571 & 29.654 \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-% =========================================================
+% 11. DISCUSIÓN
+\section{Discusión}
+
+\textbf{Cumplimiento.} Los nueve objetivos específicos, en su versión final, se cumplen y se pueden demostrar. Dos aspiraciones de la Entrega 2 (reporte por asignatura y comparación de políticas) no se desarrollaron, de modo que el proyecto no aporta evidencia de cuánto mejora la equidad frente a la situación actual; solo muestra que la regla de prioridad se aplica y es eficiente.
+
+\textbf{Decisiones de mayor impacto.} Pasar de la lista ordenada al montículo evitó el costo cuadrático. El índice hash tuvo el mayor efecto de esta entrega, porque \texttt{isWaiting} se ejecuta en cada solicitud y casi siempre con respuesta negativa, el peor caso de un recorrido lineal.
+
+\textbf{Comportamiento al crecer.} El montículo simple creció al menos linealmente en el experimento B. Entre 10.000 y 20.000 el tiempo creció unas tres veces, más que el doble teórico; una explicación probable es la jerarquía de memoria, porque cada comparación sigue una referencia al estudiante y a su código, pero no se midió. El indexado se mantuvo por debajo de medio microsegundo.
+
+\textbf{Teoría y práctica.} Los resultados concuerdan con el análisis: $O(1)$ frente a $O(w)$ en \texttt{contains}, y $O(\log w)$ frente a $O(w)$ en \texttt{remove}. También se ve lo que la notación oculta: el índice duplica aproximadamente el costo de llenar y vaciar. Por eso el reporte \texttt{topDemand}, que nunca busca elementos, usa el montículo simple. A la escala simulada, la ganancia total es de unos cientos de milisegundos sobre toda la inscripción: real, pero poco perceptible para un usuario individual. El índice importa sobre todo si las esperas son largas y muy consultadas.
+
+\textbf{Limitaciones y mejoras.} Los datos son sintéticos y no hay concurrencia, que en un sistema real sería central. El peor caso de la tabla depende de la calidad de \texttt{hashCode}. La reasignación sigue siendo lineal en la espera cuando hay que descartar candidatos. Se podrían usar tablas hash en lugar de los AVL que no necesitan orden, representar requisitos alternativos y leer los datos desde archivos.
+
+% 12. CONCLUSIONES
+\section{Conclusiones}
+
+Se construyó un sistema funcional que asigna los cupos liberados según la prioridad institucional, respetando horarios, fases y prerrequisitos, con todas las estructuras implementadas por el equipo y 89 pruebas que pasan. Las contribuciones técnicas son un montículo indexado por una tabla hash que extiende el montículo sin duplicar su código, y un grafo de prerrequisitos que rechaza ciclos y produce un orden de estudio.
+
+El principal hallazgo es que una sola estructura rara vez responde bien todas las preguntas. El montículo es adecuado para saber quién sigue y malo para saber dónde está alguien; la tabla hash complementa esa debilidad con poca memoria (menos del 2\,\% en la simulación), pero hace más lentas las inserciones y extracciones y cambia una garantía de peor caso por un buen promedio.
+
+Quedan como trabajo futuro el reporte de demanda por asignatura y de cupos perdidos, la comparación con ``gana quien recarga primero'', correquisitos y equivalencias (para las que un \emph{union-find} sería adecuado), la persistencia y la concurrencia.
+
 % USO DE IA
-% =========================================================
-
 \section*{Declaración de uso de herramientas de IA}
-El equipo usó un asistente de inteligencia artificial (Claude, de Anthropic) para organizar el documento, revisar la redacción, discutir alternativas de diseño y proponer e implementar parte del código y de las pruebas. Las decisiones, el código y su verificación son responsabilidad de los integrantes, quienes pueden explicarlos en la sustentación.
+El equipo usó un asistente de inteligencia artificial (Claude, de Anthropic). En las entregas anteriores ayudó a organizar el documento, discutir el diseño y proponer e implementar parte del código y las pruebas. En esta entrega implementó la tabla hash, el montículo indexado, el grafo de prerrequisitos, las pruebas nuevas y los programas de medición, ejecutó las mediciones y redactó este documento y el \texttt{README.md}, a partir de las decisiones de alcance y diseño del equipo. Los integrantes son responsables del contenido y deben poder explicarlo en la sustentación.
 
-% =========================================================
-% REFERENCIAS
-% =========================================================
+\textbf{Repositorio:} \url{https://github.com/byepesg/DS-262}, carpeta \texttt{DS3/teams/team-07/projects/entrega-03/}.
 
+% 13. REFERENCIAS
 \begin{thebibliography}{00}
 
 \bibitem{unal-cifras}
@@ -633,25 +693,35 @@ E. Budish, G. P. Cachon, J. B. Kessler y A. Othman,
 ``Course Match: A large-scale implementation of approximate competitive equilibrium from equal incomes for combinatorial allocation,''
 \textit{Operations Research}, vol. 65, no. 2, pp. 314--336, 2017.
 
+\bibitem{williams1964}
+J. W. J. Williams,
+``Algorithm 232: Heapsort,''
+\textit{Communications of the ACM}, vol. 7, no. 6, pp. 347--348, 1964.
+
 \bibitem{cormen}
 T. H. Cormen, C. E. Leiserson, R. L. Rivest y C. Stein,
 \textit{Introduction to Algorithms}, 4th ed.
 Cambridge, MA, USA: MIT Press, 2022.
+
+\bibitem{sedgewick}
+R. Sedgewick y K. Wayne,
+\textit{Algorithms}, 4th ed.
+Boston, MA, USA: Addison-Wesley, 2011.
+
+\bibitem{avl1962}
+G. M. Adelson-Velsky y E. M. Landis,
+``An algorithm for the organization of information,''
+\textit{Soviet Mathematics Doklady}, vol. 3, pp. 1259--1263, 1962.
 
 \bibitem{goodrich}
 M. T. Goodrich, R. Tamassia y M. H. Goldwasser,
 \textit{Data Structures and Algorithms in Java}, 6th ed.
 Hoboken, NJ, USA: Wiley, 2014.
 
-\bibitem{williams1964}
-J. W. J. Williams,
-``Algorithm 232: Heapsort,''
-\textit{Communications of the ACM}, vol. 7, no. 6, pp. 347--348, 1964.
-
-\bibitem{avl1962}
-G. M. Adelson-Velsky y E. M. Landis,
-``An algorithm for the organization of information,''
-\textit{Soviet Mathematics Doklady}, vol. 3, pp. 1259--1263, 1962.
+\bibitem{tarjan1972}
+R. E. Tarjan,
+``Depth-first search and linear graph algorithms,''
+\textit{SIAM Journal on Computing}, vol. 1, no. 2, pp. 146--160, 1972.
 
 \end{thebibliography}
 
