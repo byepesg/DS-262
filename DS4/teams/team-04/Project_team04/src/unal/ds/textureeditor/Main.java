@@ -1,14 +1,13 @@
 package unal.ds.textureeditor;
 
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 import unal.ds.textureeditor.view.MainFrame;
+import unal.ds.textureeditor.view.Theme;
 
 public class Main {
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
-            try { UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName()); }
-            catch (Exception ignored) { }
+            Theme.install();
             EditorState state = new EditorState();
             new MainFrame(state).setVisible(true);
         });

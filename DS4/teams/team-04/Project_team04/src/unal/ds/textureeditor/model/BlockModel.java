@@ -8,7 +8,6 @@ public class BlockModel {
     public final int n;
     public final int pixelsPerFace;   // n*n
     public final int totalPixels;     // 6*n*n
-    public final Selection selection;
 
     private final BufferedImage[] images = new BufferedImage[Face.COUNT];
     private final int[][] px = new int[Face.COUNT][];   // arreglos ARGB compartidos con las imágenes
@@ -18,7 +17,6 @@ public class BlockModel {
         this.n = n;
         this.pixelsPerFace = n * n;
         this.totalPixels = Face.COUNT * pixelsPerFace;
-        this.selection = new Selection(totalPixels);
         for (int f = 0; f < Face.COUNT; f++) {
             images[f] = new BufferedImage(n, n, BufferedImage.TYPE_INT_ARGB);
             px[f] = ((DataBufferInt) images[f].getRaster().getDataBuffer()).getData();
