@@ -1,0 +1,483 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{booktabs,array,longtable,xcolor,fancyhdr,hyperref,listings,enumitem,tabularx,tikz,caption,pgfplots}
+\pgfplotsset{compat=1.16}
+\usetikzlibrary{arrows.meta,positioning}
+\renewcommand{\tablename}{Tabla}\renewcommand{\figurename}{Figura}
+\captionsetup{font=small,labelfont=bf}
+\definecolor{unal}{HTML}{2E6B34}
+\definecolor{azul}{HTML}{1565C0}
+\hypersetup{colorlinks=true,linkcolor=azul,urlcolor=azul}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\textbf{Estructuras de Datos}}\fancyhead[R]{Proyecto Semestral -- Entrega 3}
+\fancyfoot[C]{Página \thepage}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.15}
+\lstset{basicstyle=\ttfamily\footnotesize,frame=single,breaklines=true,columns=fullflexible,
+ backgroundcolor=\color{gray!6},
+ literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1 {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1}
+\renewcommand{\contentsname}{Contenido}
+\renewcommand{\refname}{Referencias}
+\begin{document}
+\begin{center}
+{\large\textbf{UNIVERSIDAD NACIONAL DE COLOMBIA}}\\ Facultad de Ingeniería\\[4pt]
+{\Large\textbf{Estructuras de Datos}}\\[2pt]
+{\color{azul}\textbf{Proyecto Semestral -- Entrega 3: versión final}}\\[6pt]
+\rule{\linewidth}{0.8pt}
+\end{center}
+
+\textbf{Docente:} Sebastián Yepes García \hfill \textbf{Semestre:} 2026-2
+
+\vspace{2pt}
+\begin{center}
+{\LARGE\textbf{Sistema de Asignación Prioritaria de Camas en la Unidad de Cuidados Intensivos del Hospital Universitario Nacional de Colombia}}
+\end{center}
+
+\textbf{Autores:} Daniel Poveda, Daniel Morales, John Diaz\\
+Universidad Nacional de Colombia, Facultad de Ingeniería.
+
+\section*{Resumen}
+Una unidad de cuidados intensivos tiene pocas camas y, con frecuencia, más pacientes críticos que cupos, y el estado de cada paciente cambia con el tiempo. Este trabajo presenta un sistema en Java que mantiene una lista de prioridad por índice de gravedad (menor índice = mayor urgencia), asigna las $N$ camas a los pacientes más urgentes y reubica automáticamente a quien empeora, mejora o recibe el alta. La metodología fue incremental (diseño y MVP, sistema funcional, versión final) y se evaluó con pruebas automáticas y experimentos de tiempo. El diseño se centra en la elección y el análisis de las estructuras de datos: un \textbf{árbol binario de búsqueda (ABB) implementado desde cero} con clave compuesta (índice, ID), una \textbf{tabla hash} para el acceso directo por ID, una \textbf{cola} para repartir las camas libres, una \textbf{pila} y una cola para recorrer el árbol sin recursión, y \textbf{arreglos dinámicos} para los listados. Registrar, actualizar el índice y dar de alta cuestan $O(h)$, buscar por ID cuesta $O(1)$ promedio y asignar cuesta $O(n+C)$. Las mediciones confirman que la altura del árbol crece como $O(\log n)$ con datos aleatorios y degenera a $O(n)$ con datos ordenados, y que, con $n=100\,000$, la tabla hash resuelve la búsqueda por ID unas 2\,300 veces más rápido que recorrer la lista. El sistema incluye ingreso con tarjeta NFC mediante Arduino, interfaz gráfica, validación de entradas, persistencia en archivos y 180 pruebas automáticas que pasan. La conclusión principal es que cada estructura se justifica por la operación que resuelve y que la mayor debilidad del diseño, el árbol sin balancear, queda identificada, medida y propuesta como trabajo futuro (AVL).
+
+\textbf{Palabras clave:} estructuras de datos, árbol binario de búsqueda, tabla hash, cola de prioridad, análisis de complejidad, asignación de camas UCI, Java.
+
+\tableofcontents
+
+\section{Introducción}
+\subsection{Contexto y problema}
+En cuidados intensivos la demanda de camas puede superar la oferta, y el estado de un paciente cambia con el tiempo. El sistema debe decidir con rapidez quién tiene prioridad, reflejar cambios de gravedad y altas, y permitir a cada paciente consultar su estado. Desde el punto de vista de las estructuras de datos, el problema exige: (1) mantener un orden por prioridad con inserciones, eliminaciones y \emph{reubicaciones} frecuentes; (2) resolver empates de forma determinista; (3) tener acceso directo por identificación; y (4) repartir un recurso limitado (las camas) sin mover pacientes innecesariamente.
+
+\emph{Aclaración:} el índice de gravedad es una medida académica y ficticia de urgencia; no corresponde a una escala clínica real y el sistema no pretende usarse en un hospital. Todos los datos son inventados.
+
+\subsection{Relevancia y dificultades existentes}
+La asignación de un recurso escaso, como una cama de cuidados intensivos, es un problema de prioridades que cambian con el tiempo: no basta ordenar una vez, hay que reubicar al paciente que empeora, liberar la cama del que recibe el alta y no mover sin necesidad a quien ya está atendido. Las dificultades que aparecen al resolverlo con estructuras simples son: (i) una lista o un arreglo ordenado obliga a desplazar elementos en cada cambio, $O(n)$; (ii) un montículo entrega rápido al más urgente pero no permite listar en orden ni retirar a un paciente cualquiera; (iii) una tabla hash da acceso directo por ID pero no conserva el orden; y (iv) los empates de gravedad son frecuentes y deben resolverse de forma predecible. Es un problema pequeño en datos, pero adecuado para estudiar cómo se combinan estructuras y cómo cambia su costo con el tamaño de la entrada.
+
+\subsection{Propuesta y contribución principal}
+Se propone un sistema que combina un árbol binario de búsqueda propio con clave compuesta (índice, ID), una tabla hash, una cola y una pila, cada una asignada a la operación que resuelve mejor. La contribución principal es: (1) un ABB genérico implementado desde cero, con todas sus operaciones iterativas y verificado contra \texttt{java.util.TreeSet}; (2) una arquitectura que mantiene varias estructuras sincronizadas sobre los mismos objetos; (3) un análisis teórico y una medición experimental de su costo, incluida la degradación del árbol sin balancear; y (4) un sistema utilizable, con login, ingreso por tarjeta NFC con Arduino, rúbrica de gravedad, validación y persistencia.
+
+\section{Objetivos y alcance}
+\subsection{Objetivos}
+\textbf{General.} Diseñar e implementar un sistema que asigne camas UCI por prioridad, justificando y analizando las estructuras de datos y los algoritmos utilizados.
+
+\textbf{Específicos (verificables).}
+\begin{enumerate}[nosep]
+\item Implementar desde cero un ABB genérico con inserción, búsqueda, eliminación (hoja, un hijo, dos hijos), recorrido inorden y cálculo de altura; verificarlo contra \texttt{java.util.TreeSet} con 20\,000 operaciones aleatorias.
+\item Resolver los empates de índice con la clave $(\text{índice},\text{ID})$.
+\item Acceder y validar pacientes, funcionarios y tarjetas por ID en $O(1)$ promedio con tablas hash.
+\item Asignar $N$ camas por prioridad, conservando la cama de quien ya la tenía y sigue entre los primeros.
+\item Medir la altura y los tiempos del árbol para distintos tamaños y tipos de entrada, y comparar la búsqueda con tabla hash frente a la búsqueda secuencial.
+\item Controlar el acceso (paciente con ID; funcionario con ID y clave o con tarjeta NFC), validar todas las entradas y persistir los datos.
+\end{enumerate}
+
+\subsection{Alcance final}
+\textbf{Funcionalidades implementadas (dentro del alcance):} login general (paciente con ID; funcionario con ID y clave o con tarjeta NFC); registro de pacientes con validación de campos; consulta por ID y verificación de existencia; actualización del índice (con rúbrica) y reubicación; alta; definición de camas (1--30) y asignación; listas con cama y en espera; vinculación de tarjetas NFC; interfaz gráfica y de consola; persistencia en archivos; pruebas automáticas y mediciones. Todas pueden demostrarse con el código entregado.\\
+\textbf{Restricciones:} un único hilo de ejecución sobre las estructuras; ID numérico de 5 a 12 dígitos; a lo sumo 30 camas; Java 17 o superior; la lectura de tarjetas requiere un Arduino con lector RC522 (opcional: sin lector se ingresa con el ID).\\
+\textbf{Limitaciones:} el ABB no se balancea (puede degenerar a $O(n)$); la posición de un paciente cuesta $O(n)$; el UID de una tarjeta puede copiarse; el índice es académico y los datos son ficticios (sección~\ref{sec:futuro}).\\
+\textbf{Fuera del alcance (no forman parte de la solución):} base de datos relacional, red o servidor, historia clínica real, cálculo clínico del índice, múltiples unidades, árbol balanceado, reportes estadísticos e historial de cambios.
+
+\subsection{Requerimientos}
+\begin{longtable}{@{}lp{0.64\linewidth}p{0.18\linewidth}@{}}
+\toprule \textbf{Id} & \textbf{Requerimiento} & \textbf{Rol}\\ \midrule \endhead
+RF1 & Iniciar sesión: paciente con ID; funcionario con ID y clave, o con tarjeta NFC; el ID debe existir en su base de datos & Todos\\
+RF2 & Registrar paciente con ID único, nombre, diagnóstico e índice (0--100); calcular el índice con una rúbrica & Funcionario\\
+RF3 & Consultar un paciente por ID y confirmar si existe en la base de datos & Funcionario\\
+RF4 & Listar pacientes por prioridad (índice creciente, desempate por ID) & Funcionario\\
+RF5 & Definir la cantidad de camas (1--30) y ejecutar la asignación & Funcionario\\
+RF6 & Actualizar el índice de un paciente y reubicarlo; dar de alta & Funcionario\\
+RF7 & Vincular y quitar tarjetas NFC de pacientes y funcionarios & Funcionario\\
+RF8 & Consultar el estado propio: cama, ubicación, posición e índice & Paciente\\
+RF9 & Validar los campos: ID e índice solo números; nombre y diagnóstico solo letras & Todos\\
+RF10 & Guardar y recuperar los datos entre ejecuciones & Sistema\\
+\bottomrule
+\end{longtable}
+
+
+\section{Trabajo relacionado y marco teórico}
+Los árboles binarios de búsqueda y el análisis de sus costos en función de la altura se tratan en los textos clásicos de algoritmos \cite{cormen,sedgewick,weiss}. El primer árbol de búsqueda autobalanceado fue el AVL, que garantiza altura $O(\log n)$ \cite{avl}; es la mejora natural de este proyecto. Las tablas hash con encadenamiento y su análisis de costo promedio se explican en \cite{cormen}, y las colas de prioridad con montículo (\emph{heap}) como alternativa para extraer el elemento más urgente en \cite{cormen,sedgewick}. Para un análisis exhaustivo de árboles de búsqueda y de la ordenación y búsqueda se puede consultar \cite{knuth}.
+
+En la práctica clínica la gravedad se estima con escalas como SOFA \cite{sofa} o APACHE II \cite{apache}. Este proyecto \textbf{no} implementa ninguna de ellas: modela el problema computacional de ordenar y asignar por un índice numérico, que el personal calcula con una rúbrica académica propia (sección~\ref{sec:rubrica}). Las clases de la biblioteca estándar de Java utilizadas (\texttt{HashMap}, \texttt{ArrayDeque}, \texttt{ArrayList}) están documentadas en \cite{javadoc}.
+
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}p{0.2\linewidth}p{0.36\linewidth}p{0.34\linewidth}@{}}
+\toprule \textbf{Alternativa} & \textbf{Qué ofrece} & \textbf{Relación con el proyecto}\\ \midrule
+Montículo (\emph{heap}) \cite{cormen,sedgewick} & Extrae el mínimo en $O(\log n)$ & No lista en orden ni retira a un paciente cualquiera sin estructura auxiliar\\
+AVL \cite{avl} & Altura $O(\log n)$ garantizada con rotaciones & Es la mejora natural; se deja como trabajo futuro\\
+Lista o arreglo ordenado & Recorrido y orden simples & Insertar y eliminar cuestan $O(n)$\\
+Tabla hash \cite{cormen} & Acceso por clave en $O(1)$ promedio & Se usa para el acceso por ID, no mantiene el orden\\
+Escalas SOFA \cite{sofa}, APACHE II \cite{apache} & Estiman gravedad clínica & No se implementan; el proyecto ordena por un índice numérico\\
+\bottomrule
+\end{tabular}
+\caption{Alternativas relevantes y su relación con el proyecto.}\label{tab:rel}
+\end{table}
+La \emph{diferencia} de este trabajo respecto de esas soluciones es la integración: un ABB propio que conserva el orden con reubicación en $O(h)$, junto con una tabla hash para el acceso por ID, con el costo de cada combinación analizado y medido (Tabla~\ref{tab:rel}).
+
+\textbf{Temas del curso aplicados.} Análisis asintótico (notación $O$, mejor, promedio y peor caso, y medición empírica); árboles (terminología de raíz, hoja, hijo, altura y subárbol; recorridos inorden y por niveles); pilas; colas y arreglos circulares; arreglos dinámicos con costo amortizado. Además se usa la tabla hash, que complementa el temario.
+
+\section{Metodología y diseño de la solución}
+\subsection{Metodología}
+El proyecto se desarrolló de forma incremental. \textbf{Entrega 1 (MVP, Residencias UNAL):} se definió el problema, la clave compuesta y el ABB propio con una cola de asignación. \textbf{Entrega 2:} la misma arquitectura se aplicó al triaje de camas UCI y se añadieron login, interfaz gráfica, validación, persistencia y la tabla hash por ID. \textbf{Entrega 3:} se añadieron el ingreso con tarjeta NFC, la rúbrica de gravedad, la pantalla de bienvenida, la eliminación iterativa (corregida tras una falla con árboles degenerados), el análisis de complejidad y las mediciones. En cada paso se escribieron primero los casos de prueba de la operación y luego se midió su costo.
+
+\subsection{Arquitectura y componentes}
+El código se organiza en paquetes con una responsabilidad cada uno:
+\begin{longtable}{@{}p{0.2\linewidth}p{0.72\linewidth}@{}}
+\toprule \textbf{Paquete} & \textbf{Contenido}\\ \midrule
+\texttt{estructuras} & \texttt{ArbolBinarioBusqueda<T>} y \texttt{Nodo<T>}, implementados desde cero\\
+\texttt{modelo} & \texttt{Paciente}, \texttt{Funcionario}, \texttt{Cama}, \texttt{Validador}, \texttt{Rubrica}\\
+\texttt{servicio} & \texttt{SistemaUCI} (lógica y estructuras), \texttt{Autenticacion}, \texttt{Seguridad}, \texttt{Aplicacion}\\
+\texttt{persistencia} & \texttt{RepositorioCSV}: lectura y escritura segura de los archivos de datos\\
+\texttt{tarjetas} & \texttt{LectorTarjetas} (puerto serie del Arduino) y \texttt{RegistroTarjetas}\\
+\texttt{ui} & Interfaz gráfica Swing (azul y blanco), pantalla de bienvenida con logo y versión de consola\\
+\bottomrule
+\end{longtable}
+La interfaz valida los datos y llama a \texttt{SistemaUCI}; este mantiene sincronizadas las estructuras sobre los \emph{mismos objetos} \texttt{Paciente} y guarda cada cambio a través de \texttt{RepositorioCSV}. La Figura~\ref{fig:arq} resume el flujo de información. Equivalencia con la Entrega 1: \emph{Estudiante}~$\to$~\emph{Paciente}; \emph{puntaje socioeconómico}~$\to$~\emph{índice de gravedad}; \emph{cupos}~$\to$~\emph{camas}; \texttt{SistemaResidencias}~$\to$~\texttt{SistemaUCI}.
+
+\begin{figure}[h]\centering
+\begin{tikzpicture}[node distance=7mm and 9mm,font=\footnotesize,
+ caja/.style={draw,rounded corners=2pt,fill=azul!8,minimum width=24mm,minimum height=8mm,align=center},
+ est/.style={draw,rounded corners=2pt,fill=unal!10,minimum width=24mm,minimum height=7mm,align=center},
+ flecha/.style={-{Stealth},thick}]
+\node[caja] (ui) {Interfaz\\(Swing / consola)};
+\node[caja,right=of ui] (srv) {Servicios\\\texttt{SistemaUCI}, \texttt{Autenticacion}};
+\node[caja,right=of srv] (rep) {\texttt{RepositorioCSV}\\(archivos)};
+\node[caja,below=of ui] (nfc) {\texttt{LectorTarjetas}\\(Arduino, USB)};
+\node[est,below=of srv,xshift=-17mm] (abb) {ABB propio\\(orden)};
+\node[est,right=2mm of abb] (hash) {HashMap\\(ID)};
+\node[est,below=3mm of abb] (cola) {Cola / pila\\(camas, inorden)};
+\node[est,below=3mm of hash] (arr) {ArrayList\\(listados)};
+\draw[flecha] (ui) -- (srv); \draw[flecha] (srv) -- (rep); \draw[flecha] (nfc) -- (ui);
+\draw[flecha] (srv) -- (abb); \draw[flecha] (srv) -- (hash);
+\end{tikzpicture}
+\caption{Arquitectura y flujo de información: la interfaz valida y llama a los servicios; estos mantienen las estructuras sincronizadas sobre los mismos objetos \texttt{Paciente} y guardan cada cambio.}\label{fig:arq}
+\end{figure}
+
+\section{Estructuras de datos y algoritmos}\label{sec:ed}
+\subsection{Mapa de estructuras}
+La Tabla~\ref{tab:mapa} indica, para cada estructura, qué problema resuelve, qué información representa y por qué se eligió; las alternativas se discuten en la sección~\ref{sec:alt}.
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.20\linewidth}p{0.27\linewidth}p{0.20\linewidth}@{}}
+\toprule \textbf{Estructura} & \textbf{Tema del curso} & \textbf{Dónde y para qué} & \textbf{Costo}\\ \midrule
+ABB propio, genérico, con \texttt{Nodo<T>} & árboles: terminología, recorridos & \texttt{SistemaUCI}: lista de prioridad ordenada por (índice, ID) & insertar, eliminar, buscar $O(h)$; inorden y altura $O(n)$\\
+\texttt{HashMap<String, Paciente>} & tabla hash & \texttt{SistemaUCI}: existencia y acceso por ID & $O(1)$ promedio\\
+\texttt{HashMap} UID$\leftrightarrow$ID (dos) & tabla hash & \texttt{RegistroTarjetas}: tarjeta $\to$ persona y persona $\to$ tarjeta & $O(1)$ promedio\\
+\texttt{HashMap<String, Funcionario>} & tabla hash & \texttt{Autenticacion}: validar el ID del funcionario & $O(1)$ promedio\\
+\texttt{ArrayDeque} como \textbf{cola} & colas, arreglo circular & \texttt{asignar()}: camas libres; \texttt{altura()}: recorrido por niveles & $O(1)$ por operación\\
+\texttt{ArrayDeque} como \textbf{pila} & pilas & \texttt{enOrden()}: inorden sin recursión & $O(1)$ por operación\\
+\texttt{ArrayList} & arreglos dinámicos, costo amortizado & listados (\texttt{enOrden}, \texttt{conCama}, \texttt{enEspera}) & agregar $O(1)$ amortizado; acceso $O(1)$\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Estructuras utilizadas, tema del curso y costo.}\label{tab:mapa}
+\end{center}
+\textbf{Qué representa cada una.} El ABB representa la \emph{lista de prioridad} (un paciente por nodo, ordenado por gravedad); el \texttt{HashMap} de pacientes, el \emph{directorio por ID}; la cola, las \emph{camas libres}; la pila, el \emph{camino pendiente} en el inorden; el \texttt{ArrayList}, los \emph{listados} que se muestran. Solo el ABB está implementado desde cero; el resto son clases de \texttt{java.util} que se usan por sus propiedades de costo, no se reimplementan. Todas las estructuras comparten los mismos objetos \texttt{Paciente}: el \texttt{HashMap} localiza al paciente y el árbol lo reubica; la prueba de consistencia verifica que ambas contienen la misma cantidad de elementos.
+
+\subsection{El árbol binario de búsqueda propio}
+\textbf{Representación.} Cada \texttt{Nodo<T>} guarda un dato y dos referencias (\texttt{izquierdo}, \texttt{derecho}), que son \texttt{null} si no hay hijo. El árbol guarda la raíz y el tamaño. En la terminología del curso: la raíz es el único nodo sin padre; una hoja no tiene hijos; la \emph{altura} es el número de nodos del camino más largo desde la raíz (0 si el árbol está vacío).
+
+\textbf{Invariante de ordenamiento.} Para todo nodo $x$, todo elemento del subárbol izquierdo es menor que $x$ y todo elemento del derecho es mayor, según \texttt{compareTo}. Las operaciones preservan este invariante, y el recorrido inorden (izquierda, nodo, derecha) devuelve los elementos en orden creciente.
+
+\textbf{Clave compuesta.} Muchos pacientes comparten el mismo índice, por lo que un árbol ordenado solo por índice no tendría claves únicas. \texttt{Paciente.compareTo} compara primero por índice y, si empatan, por ID:
+\begin{lstlisting}
+public int compareTo(Paciente otro) {
+    int c = Integer.compare(indiceGravedad, otro.indiceGravedad);
+    return (c != 0) ? c : id.compareTo(otro.id);
+}
+\end{lstlisting}
+Así la clave $(\text{índice},\text{ID})$ es única, el orden es total y determinista, y el desempate es predecible (quien tiene el ID menor aparece antes).
+
+\textbf{Inserción} (iterativa, $O(h)$): se desciende desde la raíz comparando; si la comparación da 0 el elemento ya existe y se rechaza.
+\begin{lstlisting}
+insertar(dato):
+    si raiz = null: raiz = nuevo Nodo(dato); retornar verdadero
+    actual = raiz
+    mientras verdadero:
+        c = dato.compareTo(actual.dato)
+        si c = 0: retornar falso                // ya existe
+        si c < 0: si actual.izquierdo = null: actual.izquierdo = nuevo Nodo(dato); retornar verdadero
+                  sino actual = actual.izquierdo
+        sino:     si actual.derecho = null: actual.derecho = nuevo Nodo(dato); retornar verdadero
+                  sino actual = actual.derecho
+\end{lstlisting}
+
+\textbf{Eliminación} (iterativa, $O(h)$). Se busca el nodo guardando a su padre y se distinguen tres casos:
+\begin{enumerate}[nosep]
+\item \emph{Hoja:} el padre apunta a \texttt{null} en su lugar.
+\item \emph{Un hijo:} el padre apunta al único hijo (si era la raíz, la raíz pasa a ser ese hijo).
+\item \emph{Dos hijos:} se localiza el \textbf{sucesor inorden} (el menor del subárbol derecho, que no tiene hijo izquierdo), se copia su dato en el nodo y se retira el sucesor de su lugar, reemplazándolo por su hijo derecho.
+\end{enumerate}
+El sucesor inorden es el elemento inmediatamente mayor, por lo que copiarlo preserva el invariante. Las pruebas cubren los tres casos, la raíz y el elemento inexistente.
+
+\textbf{Recorrido inorden sin recursión} ($O(n)$): usa una pila explícita.
+\begin{lstlisting}
+enOrden():
+    resultado = ArrayList; pila = ArrayDeque; actual = raiz
+    mientras actual != null o pila no vacia:
+        mientras actual != null: pila.push(actual); actual = actual.izquierdo
+        actual = pila.pop(); resultado.add(actual.dato); actual = actual.derecho
+\end{lstlisting}
+Cada nodo entra y sale de la pila una vez: $O(n)$ en tiempo y $O(h)$ en espacio auxiliar.
+
+\textbf{Altura por niveles con una cola} ($O(n)$): se encola la raíz y, por cada nivel, se procesan todos los nodos que hay en la cola en ese momento y se encolan sus hijos; la altura es el número de niveles.
+
+\textbf{Por qué iterativo.} Con datos ordenados el árbol se vuelve una lista de $n$ nodos. Una versión recursiva tendría $n$ llamadas anidadas y desbordaría la pila de Java. En una versión anterior de \texttt{eliminar}, recursiva, esto ocurría con un árbol degenerado de 10\,000 nodos (\texttt{StackOverflowError}). Se reescribió de forma iterativa y hoy una prueba elimina nodos de un árbol degenerado de 50\,000 sin desbordar la pila.
+
+\subsection{Complejidad del ABB}\label{sec:cabb}
+Cada operación recorre un único camino desde la raíz, y hace a lo sumo una comparación por nodo, por lo que cuesta $O(h)$ con $h$ la altura. Lo que cambia es $h$:
+\begin{center}
+\begin{tabular}{@{}lll@{}}
+\toprule \textbf{Caso} & \textbf{Altura} & \textbf{Costo de insertar / buscar / eliminar}\\ \midrule
+Mejor (árbol completo) & $h=\lceil\log_2(n+1)\rceil$ & $O(\log n)$\\
+Promedio (claves aleatorias) & $h=O(\log n)$ & $O(\log n)$\\
+Peor (claves ya ordenadas) & $h=n$ & $O(n)$; construir el árbol: $O(n^2)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+En el peor caso la inserción $i$-ésima recorre $i-1$ nodos, y la construcción completa suma $\sum_{i=1}^{n}(i-1)=\frac{n(n-1)}{2}=O(n^2)$. Esto se mide en la sección~\ref{sec:res}.
+
+\subsection{Tablas hash: acceso por ID}
+El ABB está ordenado por $(\text{índice},\text{ID})$, de modo que \emph{no permite buscar un paciente solo por su ID}: sin otra estructura habría que recorrer el árbol, con costo $O(n)$. Por eso \texttt{SistemaUCI} mantiene también un \texttt{HashMap<String,Paciente>}. Una tabla hash calcula un índice a partir de la clave y accede directamente a su casilla; con una buena función de dispersión y un factor de carga acotado (Java redimensiona la tabla cuando se supera 0,75) el costo esperado de buscar, insertar y eliminar es $O(1)$. En el peor caso (muchas colisiones) sería mayor, pero con IDs numéricos esto no ocurre en la práctica.
+
+El \texttt{HashMap} cumple tres funciones: validar la existencia del ID en el login y en las consultas (``el ID no existe en la base de datos''); detectar IDs repetidos al registrar en $O(1)$; y localizar al paciente para reubicarlo. La misma estructura se usa para los funcionarios (\texttt{Autenticacion}) y para las tarjetas, con dos tablas, UID$\to$ID e ID$\to$UID, de modo que consultar desde la tarjeta (login) o desde la persona (desvincular) cuesta $O(1)$.
+
+\subsection{Colas, pilas y arreglos dinámicos}
+\textbf{Cola de camas libres.} Al asignar, las camas libres se encolan en orden numérico y se entregan a los pacientes por prioridad; encolar y desencolar cuestan $O(1)$. \texttt{ArrayDeque} se implementa con un \textbf{arreglo circular} redimensionable, el mismo concepto visto en clase para colas. \textbf{Pila:} se usa la misma clase como pila en el inorden iterativo. \textbf{Arreglos dinámicos:} \texttt{ArrayList} amplía su capacidad de forma geométrica cuando se llena (por un factor constante), por lo que agregar $n$ elementos cuesta $O(n)$ en total, es decir, $O(1)$ \emph{amortizado} por elemento; así \texttt{enOrden()} construye su resultado en $O(n)$.
+
+\subsection{Algoritmo de asignación de camas}
+Dado el número de camas $C$ y los pacientes ordenados por el árbol, deben tener cama los $\min(C,n)$ más urgentes. Para no mover pacientes sin necesidad, quien ya tiene cama y sigue entre los primeros la conserva:
+\begin{lstlisting}
+asignar():
+    orden = arbol.enOrden()                       // O(n)
+    ganadores = primeros min(C, n) de orden
+    ocupada = arreglo booleano de tamano C+1
+    para cada p en orden:                         // O(n)
+        si p tiene cama:
+            si p en ganadores y p.cama <= C: ocupada[p.cama] = verdadero
+            sino: p.cama = 0                      // pierde la cama
+    libres = cola con las camas i (1..C) no ocupadas    // O(C)
+    para cada p en ganadores sin cama:            // O(C)
+        p.cama = libres.sacar()                   // O(1)
+\end{lstlisting}
+\textbf{Corrección.} Las camas ocupadas tras el primer paso pertenecen solo a ganadores y son distintas entre sí; las libres son exactamente las restantes. Si $k$ ganadores conservan su cama, hay $C-k$ camas libres y solo $|\text{ganadores}|-k\le C-k$ pacientes sin cama, así que la cola nunca se vacía antes de tiempo. \textbf{Costo:} $O(n+C)$ y, como $C\le 30$, en la práctica $O(n)$.
+
+\subsection{Actualizar el índice}
+El índice forma parte de la clave del árbol, así que cambiarlo con el paciente dentro del árbol rompería el invariante de ordenamiento: la búsqueda de ese nodo (que sigue la clave nueva) podría tomar el camino equivocado. El orden correcto es: (1) validar el nuevo índice, (2) \textbf{eliminar} al paciente con la clave vieja, (3) cambiar el índice y (4) \textbf{reinsertarlo}. El costo es $O(h)+O(h)=O(h)$.
+\begin{lstlisting}
+modificarIndice(id, nuevo):
+    p = hash.get(id)          // O(1)
+    validar(nuevo)            // antes de tocar el arbol
+    arbol.eliminar(p)         // clave VIEJA
+    p.indice = nuevo
+    arbol.insertar(p)         // clave nueva
+\end{lstlisting}
+
+\subsection{Alternativas consideradas}\label{sec:alt}
+\begin{center}
+\small
+\begin{tabular}{@{}p{0.22\linewidth}p{0.70\linewidth}@{}}
+\toprule \textbf{Alternativa} & \textbf{Por qué se descartó o se difirió}\\ \midrule
+Min-heap (cola de prioridad) & Da el más urgente en $O(1)$, pero no permite listar en orden ni retirar o reubicar a un paciente cualquiera sin una estructura auxiliar; aquí se necesita ambas cosas\\
+Lista o arreglo ordenado & Insertar y eliminar cuestan $O(n)$ por los desplazamientos\\
+Solo \texttt{HashMap} & Acceso por ID en $O(1)$, pero sin orden: habría que ordenar en cada asignación, $O(n\log n)$\\
+AVL (árbol balanceado) & Garantiza $h=O(\log n)$, pero era más complejo y no formaba parte del temario visto al construir el proyecto. Es el trabajo futuro más natural: el \texttt{compareTo} y la clave se reutilizan sin cambios\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Ejemplo completo}
+Pacientes, en orden de registro: Ana Torres 35, Carlos Pérez 12, Laura Gómez 48, Juan Díaz 12, Valentina Ruiz 60 y Andrés Mora 22. El árbol resultante (con $h=4$) se muestra a continuación.
+\begin{figure}[h]\centering
+\begin{tikzpicture}[level distance=11mm,
+  every node/.style={draw,rounded corners=2pt,fill=azul!8,inner sep=3pt,font=\footnotesize},
+  level 1/.style={sibling distance=45mm},level 2/.style={sibling distance=30mm},level 3/.style={sibling distance=22mm}]
+\node {Ana (35)} child {node {Carlos (12)} child[missing] child {node {Juan (12)} child[missing] child {node {Andrés (22)}}}}
+ child {node {Laura (48)} child[missing] child {node {Valentina (60)}}};
+\end{tikzpicture}
+\caption{ABB del ejemplo (clave: índice, ID); altura 4.}\label{fig:ej}
+\end{figure}
+La Figura~\ref{fig:ej} muestra el árbol: Juan y Carlos tienen índice 12: Juan queda a la derecha de Carlos porque su ID es mayor. El recorrido inorden da: Carlos, Juan, Andrés, Ana, Laura, Valentina. Con 3 camas: UCI-01 Carlos, UCI-02 Juan, UCI-03 Andrés. Si Valentina empeora (60$\to$8), se elimina con la clave vieja y se reinserta con la nueva: pasa de la posición 6 a la 1, recibe la UCI-03 y Andrés pasa a la lista de espera. Si luego se da de alta a Carlos, queda libre la UCI-01 y la ocupa Andrés. Este caso está verificado en las pruebas.
+
+\section{Análisis de complejidad}\label{sec:comp}
+Notación: $n$ = pacientes registrados; $h$ = altura del ABB ($\lceil\log_2(n+1)\rceil\le h\le n$); $C$ = número de camas ($\le 30$). El espacio indicado es el \emph{auxiliar} de la operación; el almacenamiento total del sistema es $\Theta(n)$ (un nodo, una entrada de la tabla hash y un objeto \texttt{Paciente} por paciente).
+\begin{table}[h]\centering\small
+\begin{tabular}{@{}p{0.2\linewidth}p{0.14\linewidth}p{0.13\linewidth}p{0.14\linewidth}p{0.13\linewidth}p{0.11\linewidth}@{}}
+\toprule \textbf{Operación} & \textbf{Entrada} & \textbf{Estructura} & \textbf{Peor caso} & \textbf{Caso promedio} & \textbf{Espacio}\\ \midrule
+Insertar / buscar / eliminar en el ABB & $h$ & ABB & $\Theta(n)$ & $\Theta(\log n)$ & $O(1)$\\
+Registrar paciente & $n$ & hash + ABB & $O(n)$ & $O(\log n)$ & $O(1)$\\
+Buscar por ID / validar existencia & $n$ & hash & $O(n)$ (colisiones) & $\Theta(1)$ & $O(1)$\\
+Actualizar índice & $n$ & hash + ABB & $O(n)$ & $O(\log n)$ & $O(1)$\\
+Dar de alta & $n$ & hash + ABB & $O(n)$ & $O(\log n)$ & $O(1)$\\
+Listar por prioridad (inorden) & $n$ & ABB + pila + lista & $\Theta(n)$ & $\Theta(n)$ & $O(n)$\\
+Altura & $n$ & ABB + cola & $\Theta(n)$ & $\Theta(n)$ & $O(n)$\\
+Asignar $C$ camas & $n, C$ & ABB + cola + lista & $\Theta(n+C)$ & $\Theta(n+C)$ & $O(n+C)$\\
+Posición de un paciente & $n$ & ABB (inorden) & $\Theta(n)$ & $\Theta(n)$ & $O(n)$\\
+Login con tarjeta & $n$ & dos hash & $O(n)$ (colisiones) & $\Theta(1)$ & $O(1)$\\
+Construir el ABB con $n$ inserciones & $n$ & ABB & $\Theta(n^2)$ & $\Theta(n\log n)$ & $\Theta(n)$\\
+Agregar a un \texttt{ArrayList} & $n$ & arreglo dinámico & $O(n)$ (un redimensionado) & $O(1)$ \textbf{amortizado} & $O(1)$\\
+\bottomrule
+\end{tabular}
+\caption{Resumen del análisis de complejidad de las operaciones principales.}\label{tab:comp}
+\end{table}
+La Tabla~\ref{tab:comp} se justifica así.
+
+\textbf{ABB (insertar, buscar, eliminar).} Cada operación sigue un único camino desde la raíz hasta un nodo y hace una comparación por nivel, por lo que hace a lo sumo $h$ comparaciones: $O(h)$ (sección~\ref{sec:cabb}). En el peor caso (claves ya ordenadas) $h=n$, de modo que cuesta $\Theta(n)$. En el caso promedio, la altura esperada de un ABB construido con inserciones en orden aleatorio es $\Theta(\log n)$ \cite{cormen,reed}; esto supone que las claves llegan sin orden, supuesto que la medición de la sección~\ref{sec:res} contrasta. Eliminar añade, en el caso de dos hijos, buscar el sucesor (otro descenso de a lo sumo $h$ pasos): sigue siendo $O(h)$. Todas son iterativas, así que el espacio auxiliar es $O(1)$.
+
+\textbf{Operaciones con tabla hash.} Con una función de dispersión razonable y factor de carga acotado, el número esperado de elementos por cubeta es constante, de modo que buscar, insertar y eliminar cuestan $\Theta(1)$ en promedio \cite{cormen}; en el peor caso, si todas las claves colisionan, costarían $O(n)$. Por eso \emph{registrar}, \emph{actualizar} y \emph{dar de alta} cuestan $O(1)+O(h)=O(h)$: el término del árbol domina.
+
+\textbf{Inorden, altura y asignación.} El inorden visita cada nodo exactamente una vez (entra y sale de la pila una vez): $\Theta(n)$ en tiempo; la pila guarda a lo sumo un camino, $O(h)$, y la lista resultado $O(n)$. La altura por niveles encola cada nodo una vez: $\Theta(n)$, con espacio proporcional al nivel más ancho ($\le n$). La asignación recorre la lista ordenada dos veces ($O(n)$), construye la cola de camas libres ($O(C)$) y entrega cada cama en $O(1)$: $\Theta(n+C)$ en todos los casos, y espacio $O(n+C)$ por la lista, el arreglo de camas ocupadas y la cola.
+
+\textbf{Construcción del árbol.} En el peor caso la inserción $i$-ésima recorre $i-1$ nodos: $\sum_{i=1}^{n}(i-1)=n(n-1)/2=\Theta(n^2)$. En el caso promedio cada una cuesta $O(\log n)$ y el total es $\Theta(n\log n)$.
+
+\textbf{Costo amortizado del \texttt{ArrayList}.} Agregar un elemento cuesta $O(1)$ salvo cuando el arreglo está lleno: entonces se copian todos sus elementos a uno mayor. Como la capacidad crece por un factor constante $f>1$ (en Java $\approx1{,}5$), las copias suman $n(1+1/f+1/f^2+\dots)\le n\cdot\frac{f}{f-1}=O(n)$ para $n$ inserciones, es decir, $O(1)$ amortizado por inserción, aunque una sola inserción pueda costar $O(n)$.
+
+\textbf{Tiempo frente a espacio.} El proyecto gasta espacio a propósito para ganar tiempo: la tabla hash añade $\Theta(n)$ de memoria para pasar la búsqueda por ID de $O(n)$ a $O(1)$ promedio; el \texttt{ArrayList} del inorden añade $O(n)$ para entregar un listado ordenado sin tocar el árbol.
+
+\section{Implementación}
+\textbf{Organización del código.} Seis paquetes bajo \texttt{src/uci} (\texttt{estructuras}, \texttt{modelo}, \texttt{servicio}, \texttt{persistencia}, \texttt{tarjetas}, \texttt{ui}), más \texttt{Main}; las pruebas y el \emph{benchmark} están en \texttt{pruebas/uci}. La separación de responsabilidades es: la interfaz solo valida y presenta; \texttt{SistemaUCI} contiene la lógica y las estructuras; \texttt{RepositorioCSV} es la única clase que lee y escribe archivos; \texttt{Paciente.compareTo} concentra la regla de orden, de modo que el ABB es reutilizable con cualquier tipo \texttt{Comparable}.
+
+\textbf{Bibliotecas externas.} Ninguna en el programa Java: solo la biblioteca estándar (\texttt{java.util}, \texttt{javax.swing}, \texttt{java.security}). El único componente externo es la biblioteca \emph{MFRC522} del IDE de Arduino, que usa el sketch \texttt{arduino/lector\_nfc/lector\_nfc.ino} para manejar el lector; es opcional, porque el sistema funciona sin lector.
+
+\textbf{Manejo de entradas y errores.} Las entradas se validan en dos capas (filtro de teclado y modelo); los errores esperados (ID inexistente o repetido, índice fuera de rango, clave incorrecta, puerto no disponible) se informan al usuario con un mensaje y no detienen el programa. Un índice inválido se rechaza antes de tocar el árbol, de modo que no rompe el invariante.
+
+\textbf{Reproducir la solución.} Requisito: JDK 17 o superior (probado con 21 y 25), sin Maven ni dependencias. Desde la carpeta del proyecto: \texttt{compilar.bat} (o \texttt{compilar.sh}), \texttt{ejecutar.bat} para la interfaz, \texttt{ejecutar-consola.bat} para la consola, \texttt{pruebas.bat} para las 180 pruebas y \texttt{java -cp out uci.Benchmark} para las mediciones. Debe ejecutarse desde la carpeta que contiene \texttt{data/}; \texttt{restaurar-datos.bat} devuelve la base de ejemplo. Las credenciales de ejemplo están en el \texttt{README.md}.
+
+\textbf{Validación.} ID solo dígitos (5 a 12); nombre y diagnóstico solo letras y espacios (3 a 60); índice solo dígitos entre 0 y 100; camas entre 1 y 30; clave de 4 a 20 caracteres sin espacios. En la interfaz, un filtro de documento impide escribir el carácter inválido, y los datos se vuelven a validar en el modelo al enviar.
+
+\textbf{Persistencia.} \texttt{data/pacientes.csv}, \texttt{funcionarios.csv}, \texttt{tarjetas.csv} y \texttt{config.properties}. Se guarda de forma segura: se escribe un archivo temporal y luego reemplaza al original.
+
+\textbf{Seguridad.} Las claves se guardan como \texttt{salt\$SHA-256(salt+clave)}, nunca en texto; tras tres claves incorrectas el ID queda bloqueado durante la sesión.
+
+\textbf{Ingreso con tarjeta NFC.} Un Arduino Uno con un lector RC522 envía por USB una línea \texttt{UID:XXXXXXXX} (9\,600 baudios). \texttt{LectorTarjetas} la lee sin librerías externas y \texttt{RegistroTarjetas} la relaciona con una persona. El paciente entra al acercar su tarjeta; el funcionario, según la configuración (\texttt{funcionarioConTarjeta}), entra directamente o debe escribir además su clave. Un funcionario vincula tarjetas desde el panel ``Tarjetas NFC''. El UID de una tarjeta Mifare no es secreto y puede copiarse; por eso en un sistema real se exigiría además la clave. El sketch se verificó con el Monitor Serie del IDE; la aplicación lee el puerto indicado en \texttt{data/lector.properties}.
+
+\textbf{Rúbrica del índice de gravedad.}\label{sec:rubrica} Cinco criterios (respiratorio, circulatorio, neurológico, renal y metabólico, estado general) se califican en cinco niveles de 0 (más grave) a 20 (más estable) y el índice es la suma, de 0 a 100. Es una rúbrica académica propia del proyecto, no una escala clínica.
+
+\textbf{Interfaz.} Pantalla de bienvenida con logo, login, panel del funcionario (general, registro, gestión, camas, tarjetas) y pantalla del paciente, en azul y blanco; también hay una versión de consola con el mismo login.
+
+\section{Pruebas y metodología de evaluación}
+\subsection{Pruebas funcionales}
+Se ejecutan con \texttt{pruebas.bat} y no requieren librerías externas. Son pruebas unitarias (ABB, validación, modelo), de integración (el sistema completo con las cuatro estructuras sincronizadas, la persistencia y el login) y de interfaz sin pantalla. La Tabla~\ref{tab:pruebas} resume los conjuntos. Como oráculo para el ABB se usa \texttt{java.util.TreeSet}: 20\,000 operaciones aleatorias de inserción y eliminación se aplican a ambos y se compara el recorrido inorden.
+\begin{center}
+\small
+\begin{tabular}{@{}lrp{0.55\linewidth}@{}}
+\toprule \textbf{Conjunto} & \textbf{Pruebas} & \textbf{Qué cubren}\\ \midrule
+\texttt{PruebasSistema} & 88 & ABB (hoja, un hijo, dos hijos, raíz, vacío, inexistente, desempate, degeneración, eliminación en un árbol de 50\,000 nodos, comparación aleatoria contra \texttt{TreeSet}), validaciones, registro, ID repetido, modificación, alta, asignación (más camas que pacientes, reducción de camas, desplazamiento), seguridad, persistencia y base de ejemplo\\
+\texttt{PruebasInterfaz} & 21 & Filtros de teclado, login de paciente y funcionario, registro, búsqueda, actualización y asignación sin pantalla\\
+\texttt{PruebasTarjetas} & 49 & Lectura de líneas del Arduino (simulada), captura de tarjeta, registro y persistencia de tarjetas, login con tarjeta y vinculación desde el panel\\
+\texttt{PruebasRubrica} & 22 & Cálculo de la rúbrica (0, 100, mixtos, errores), coherencia con el nivel de urgencia, panel y logo\\
+\midrule
+\textbf{Total} & \textbf{180} & Todas pasan\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Conjuntos de pruebas automáticas.}\label{tab:pruebas}
+\end{center}
+Casos límite y entradas inválidas probados: ID con letras, muy corto o muy largo; nombre con números o símbolos; índice menor que 0 o mayor que 100; 0 y 31 camas; ID inexistente y repetido; clave incorrecta y cuenta bloqueada; índice inválido que no daña el árbol; UID de largo inválido; nombre de puerto con intento de inyección de comandos.
+
+\subsection{Metodología de los experimentos}
+Los experimentos los ejecuta la clase \texttt{uci.Benchmark} y se pueden repetir con \texttt{java -cp out uci.Benchmark} tras compilar. Se comparan dos formas de llegada de los datos: \emph{aleatorios} (índices con \texttt{Random}, semillas fijas 7, 11 y 42, y los IDs barajados) y \emph{ordenados} (índices crecientes), que son el caso promedio y el peor caso del ABB. Para cada tamaño $n$ se mide con \texttt{System.nanoTime}: el tiempo de insertar $n$ pacientes, del inorden, de 1\,000 búsquedas por ID con \texttt{HashMap} y de 1\,000 búsquedas recorriendo la lista (alternativa sin tabla hash), la altura del árbol, y las operaciones de \texttt{SistemaUCI} (registrar, 1\,000 actualizaciones, asignar, 1\,000 altas). Antes de medir se calienta la JVM, y por medición se toma la \emph{mejor de tres repeticiones} para reducir el ruido del sistema. Entorno: Java 21, 2 CPU, sin otros programas pesados. Los tiempos dependen del equipo; lo que importa es su tendencia frente a $n$. \textbf{Límite:} una sola ejecución del experimento, sin intervalos de confianza.
+
+\section{Resultados}\label{sec:res}
+Los resultados corresponden a la versión del código entregada: las 180 pruebas pasan (Tabla~\ref{tab:pruebas}) y las mediciones se reproducen con \texttt{uci.Benchmark}.
+
+\subsection{El árbol y la búsqueda por ID}
+La Tabla~\ref{tab:arbol} y la Figura~\ref{fig:graf} muestran los resultados del árbol y de la búsqueda por ID.
+\begin{center}
+\small
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule \textbf{Datos} & $n$ & \textbf{Altura} & $\log_2 n$ & \textbf{Insertar $n$} & \textbf{Inorden} & \textbf{1000 búsq. hash} & \textbf{1000 búsq. lista}\\
+ & & & & (ms) & (ms) & ($\mu$s) & ($\mu$s)\\ \midrule
+Aleatorios & 1\,000 & 21 & 10,0 & 0,5 & 0,08 & 39 & 4\,665\\
+Aleatorios & 10\,000 & 29 & 13,3 & 3,4 & 0,38 & 42 & 16\,024\\
+Aleatorios & 100\,000 & 37 & 16,6 & 99,9 & 3,79 & 225 & 519\,781\\
+Ordenados & 1\,000 & 1\,000 & 10,0 & 1,5 & 0,04 & 81 & 2\,583\\
+Ordenados & 5\,000 & 5\,000 & 12,3 & 37,4 & 0,05 & 56 & 10\,217\\
+Ordenados & 20\,000 & 20\,000 & 14,3 & 668,4 & 0,15 & 177 & 21\,291\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Altura y tiempos del ABB y de la búsqueda por ID según el tipo de datos y $n$ (mejor de tres repeticiones).}\label{tab:arbol}
+\end{center}
+\begin{figure}[h]\centering
+\begin{tikzpicture}
+\begin{axis}[width=0.47\linewidth,height=5.2cm,xmode=log,ymode=log,xlabel={$n$},ylabel={altura},legend style={font=\tiny,at={(0.03,0.97)},anchor=north west},title style={font=\footnotesize},title={(a) Altura del ABB},tick label style={font=\tiny},label style={font=\footnotesize}]
+\addplot[mark=*,blue] coordinates {(1000,21)(10000,29)(100000,37)}; \addlegendentry{aleatorios}
+\addplot[mark=square*,red] coordinates {(1000,1000)(5000,5000)(20000,20000)}; \addlegendentry{ordenados}
+\addplot[dashed,gray,domain=1000:100000] {ln(x)/ln(2)}; \addlegendentry{$\log_2 n$}
+\end{axis}
+\end{tikzpicture}\hfill
+\begin{tikzpicture}
+\begin{axis}[width=0.47\linewidth,height=5.2cm,xmode=log,ymode=log,xlabel={$n$},ylabel={ms},legend style={font=\tiny,at={(0.03,0.97)},anchor=north west},title style={font=\footnotesize},title={(b) Tiempo de insertar $n$ pacientes},tick label style={font=\tiny},label style={font=\footnotesize}]
+\addplot[mark=*,blue] coordinates {(1000,0.5)(10000,3.4)(100000,99.9)}; \addlegendentry{aleatorios}
+\addplot[mark=square*,red] coordinates {(1000,1.5)(5000,37.4)(20000,668.4)}; \addlegendentry{ordenados}
+\end{axis}
+\end{tikzpicture}
+\caption{Efecto del orden de llegada, en escala logarítmica: (a) la altura crece como $\log n$ con datos aleatorios y como $n$ con datos ordenados; (b) la inserción pasa de casi lineal a cuadrática.}\label{fig:graf}
+\end{figure}
+\textbf{Interpretación.} \textbf{Altura} (Tabla~\ref{tab:arbol}, Fig.~\ref{fig:graf}a). Con índices aleatorios la altura crece de forma logarítmica (37 con $n=100\,000$, frente a $\log_2 n\approx 16{,}6$; un ABB sin balancear queda por encima del mínimo teórico). Con índices ya ordenados la altura es exactamente $n$: el árbol degenera en una lista.
+
+\textbf{Inserción.} Con datos ordenados el costo pasa de $O(n\log n)$ a $O(n^2)$: al cuadruplicar $n$ de 5\,000 a 20\,000 el tiempo se multiplica por unas 18 veces (37\,ms a 668\,ms), cercano al factor 16 que predice $n^2$, mientras que con datos aleatorios insertar 100\,000 elementos (99,9\,ms) cuesta mucho menos que insertar 20\,000 ordenados (668\,ms). \textbf{Inorden:} crece de forma lineal o menor en ambos casos y su costo no depende de la forma del árbol (gracias a la pila explícita, también funciona con altura $n$).
+
+\textbf{Tabla hash frente a recorrer la lista.} Buscar por ID con el \texttt{HashMap} es casi constante: 1\,000 búsquedas tardan del orden de 40 a 230\,$\mu$s según $n$, con pequeñas variaciones por el ruido de la medición y la memoria caché. Recorriendo la lista crece con $n$: con $n=100\,000$ tarda unos 520\,ms, unas 2\,300 veces más. Esto confirma la decisión de mantener el \texttt{HashMap} además del árbol.
+
+\subsection{Operaciones del sistema completo}
+Con \texttt{SistemaUCI} en memoria, 30 camas e índices aleatorios (Tabla~\ref{tab:sis}):
+\begin{center}
+\small
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule $n$ & \textbf{registrar $n$} & \textbf{1000 modif.} & \textbf{asignar} & \textbf{1000 altas} & \textbf{altura}\\
+ & (ms) & (ms) & (ms) & (ms) & del ABB\\ \midrule
+1\,000 & 0,6 & 1,0 & 15,4 & 0,4 & 24\\
+10\,000 & 6,3 & 1,3 & 2,1 & 0,3 & 125\\
+50\,000 & 479,9 & 29,7 & 20,7 & 0,2 & 565\\
+\bottomrule
+\end{tabular}
+\captionof{table}{Tiempos de las operaciones de \texttt{SistemaUCI} y altura del ABB.}\label{tab:sis}
+\end{center}
+La Tabla~\ref{tab:sis} muestra que, con 50\,000 pacientes, mil actualizaciones de índice tardan unos 30\,ms y una asignación completa unos 21\,ms, lejos de cualquier límite práctico para una UCI. La asignación para $n=1\,000$ resulta más lenta que para $n=10\,000$ porque es la primera ejecución del método y está dominada por la compilación en tiempo de ejecución de la JVM; no refleja su complejidad.
+
+\textbf{Hallazgo sobre la clave.} En esta medición los IDs se registraron en orden creciente y el índice solo toma 101 valores, de modo que, para un mismo índice, los pacientes llegan ordenados por ID; lo más probable es que esto forme cadenas dentro del árbol y explique que la altura sea 125 con 10\,000 pacientes, mucho mayor que $\log_2 n$, aunque menor que $n$. Con IDs reales, no consecutivos, el efecto es menor. En una UCI real $n$ es de decenas, por lo que $h$ es pequeña en cualquier caso; con grandes volúmenes convendría un árbol balanceado.
+
+\section{Discusión}
+\textbf{¿Qué significan los resultados?} Confirman el análisis de la sección~\ref{sec:comp}: el costo de las operaciones del ABB es proporcional a $h$, y $h$ depende por completo del orden de llegada (Tabla~\ref{tab:arbol}). Con datos aleatorios, $h$ fue de 2,1 a 2,2 veces $\log_2 n$; con datos ordenados, $h=n$ y insertar $n$ pacientes pasó de 5\,000 a 20\,000 en 18 veces más tiempo, cercano al factor 16 que predice $n^2$.
+
+\textbf{¿Los resultados coinciden con la teoría?} Sí en las tendencias: logarítmica para la altura aleatoria, cuadrática para la construcción ordenada, constante para la búsqueda con hash y lineal para el recorrido de la lista. Los valores absolutos no son comparables con la teoría porque dependen de la JVM y del equipo, y una sola ejecución no permite estimar la dispersión.
+
+\textbf{¿Qué decisiones tuvieron mayor impacto?} (1) La tabla hash: a $n=100\,000$ la búsqueda por ID fue unas 2\,300 veces más rápida que recorrer la lista, por el costo de $\Theta(n)$ de memoria. (2) El diseño \emph{iterativo} del árbol: evitó el desbordamiento de pila con árboles degenerados, que sí ocurrió con la primera versión recursiva de \texttt{eliminar}. (3) La clave compuesta $(\text{índice},\text{ID})$: da un orden total y desempates predecibles, pero tiene un efecto secundario: como el índice solo toma 101 valores y los IDs se registraron crecientes, los pacientes con igual índice forman cadenas y la altura con 10\,000 pacientes fue 125, muy por encima de $\log_2 n\approx 13$ (probablemente la causa, aunque no se verificó con un experimento aparte).
+
+\textbf{¿Qué ocurre al crecer la entrada?} Con aleatorios el sistema escala bien: con 50\,000 pacientes, 1\,000 actualizaciones tardan unos 30\,ms. La tabla de operaciones (Tabla~\ref{tab:sis}) muestra que registrar 50\,000 cuesta 480\,ms, bastante más de lo lineal, otro indicio del efecto de las cadenas en la altura (565).
+
+\textbf{¿Se cumplieron los objetivos?} Sí: el ABB está implementado y verificado contra \texttt{TreeSet}; los empates se resuelven con la clave compuesta; el acceso por ID es $O(1)$ promedio; la asignación conserva las camas; se midieron altura y tiempos; y el acceso, la validación y la persistencia funcionan (180 pruebas). Lo no medido: el consumo de memoria y el rendimiento con la interfaz gráfica; y el ingreso por tarjeta se verificó con lecturas simuladas en las pruebas y con el Arduino en el Monitor Serie, no con una prueba automática del puerto real.
+
+\textbf{¿Qué podría mejorarse?} Balancear el árbol (AVL) eliminaría la dependencia del orden de llegada y las cadenas; guardar el tamaño de cada subárbol bajaría la consulta de posición de $O(n)$ a $O(h)$; y exigir la clave además de la tarjeta corregiría la debilidad de seguridad. Para el uso real (decenas de pacientes) ninguna de estas mejoras cambia la experiencia del usuario, pero sí importan para el análisis de escalabilidad.
+
+\section{Conclusiones}
+\subsection{Conclusiones}
+La elección de las estructuras se derivó de las operaciones que exige el problema: el \emph{orden con reubicación} lo resuelve el ABB, el \emph{acceso por identificación} la tabla hash, el \emph{reparto de las camas} una cola y el \emph{recorrido sin recursión} una pila. Cada estructura tiene un costo conocido y medido, y ninguna sobra: la búsqueda por ID con tabla hash fue de decenas a miles de veces más rápida que el recorrido secuencial en las mediciones, y el árbol es el único que mantiene el orden con $O(h)$ por cambio. El análisis empírico confirmó la teoría, incluida su debilidad: sin balanceo, los datos ordenados llevan el árbol a $O(n)$, lo que justifica el AVL como mejora. Quedan dos lecciones de ingeniería: los casos extremos aparecen al probar con datos reales de borde (la eliminación recursiva falló con 10\,000 nodos degenerados y se reescribió de forma iterativa), y la comparación con una implementación de referencia (\texttt{TreeSet}) da confianza en un árbol propio.
+
+\textbf{Cumplimiento de objetivos y contribuciones técnicas.} Se cumplieron los seis objetivos específicos: un ABB genérico propio, con sus operaciones iterativas y verificado contra \texttt{TreeSet}; una integración de ABB, tabla hash, cola, pila y arreglo dinámico, cada una justificada por su operación; un análisis de complejidad con peor caso, promedio y costo amortizado; y un conjunto de 180 pruebas y de mediciones reproducibles. \textbf{Aprendizajes:} el costo de una estructura depende de la forma de los datos, no solo de su tamaño; los casos extremos revelan fallas que los casos típicos ocultan; y comparar con una implementación de referencia da confianza en un código propio.
+
+\subsection{Limitaciones y trabajo futuro}\label{sec:futuro}
+\begin{itemize}[nosep]
+\item \textbf{El ABB no se balancea.} Su costo depende de $h$ y puede llegar a $O(n)$. La mejora es un AVL, con rotaciones que garantizan $h=O(\log n)$; el \texttt{compareTo} y la clave se reutilizan sin cambios.
+\item \textbf{La posición de un paciente cuesta $O(n)$,} porque se recorre el inorden; podría resolverse guardando en cada nodo el tamaño de su subárbol (árbol de estadísticas de orden), con costo $O(h)$.
+\item \textbf{La asignación es una acción explícita:} tras un cambio, el funcionario debe ejecutarla; el sistema avisa cuando hay cambios pendientes.
+\item \textbf{El índice es académico,} no una escala clínica; los datos son ficticios.
+\item \textbf{Seguridad de las tarjetas:} el UID puede copiarse; con \texttt{funcionarioConTarjeta=true} quien copie la tarjeta de un funcionario entra como él. En un sistema real se exigiría además la clave.
+\item Pendientes opcionales: reportes y estadísticas, historial de cambios por paciente.
+\end{itemize}
+
+
+\section{Declaración de ayuda y recursos}
+El código está escrito en Java y usa la biblioteca estándar (\texttt{HashMap}, \texttt{ArrayDeque}, \texttt{ArrayList}, Swing). Se utilizó un asistente de inteligencia artificial (Claude, de Anthropic) como apoyo para diseñar y redactar el código, las pruebas y este documento. El equipo revisó, ejecutó y probó el resultado, y todos los integrantes deben poder explicar su funcionamiento. El repositorio contiene el código correspondiente a esta versión del documento.
+
+\begin{thebibliography}{9}
+\bibitem{cormen} T.~H. Cormen, C.~E. Leiserson, R.~L. Rivest y C. Stein, \emph{Introduction to Algorithms}, 3.ª ed., MIT Press, 2009.
+\bibitem{sedgewick} R. Sedgewick y K. Wayne, \emph{Algorithms}, 4.ª ed., Addison-Wesley, 2011.
+\bibitem{weiss} M.~A. Weiss, \emph{Data Structures and Algorithm Analysis in Java}, 3.ª ed., Pearson, 2012.
+\bibitem{knuth} D.~E. Knuth, \emph{The Art of Computer Programming, Vol.~3: Sorting and Searching}, 2.ª ed., Addison-Wesley, 1998.
+\bibitem{avl} G.~M. Adelson-Velsky y E.~M. Landis, ``An algorithm for the organization of information'', \emph{Doklady Akademii Nauk SSSR}, 146(2):263--266, 1962.
+\bibitem{sofa} J.-L. Vincent et~al., ``The SOFA (Sepsis-related Organ Failure Assessment) score to describe organ dysfunction/failure'', \emph{Intensive Care Medicine}, 22(7):707--710, 1996.
+\bibitem{apache} W.~A. Knaus, E.~A. Draper, D.~P. Wagner y J.~E. Zimmerman, ``APACHE II: a severity of disease classification system'', \emph{Critical Care Medicine}, 13(10):818--829, 1985.
+\bibitem{reed} B. Reed, ``The height of a random binary search tree'', \emph{Journal of the ACM}, 50(3):306--332, 2003.
+\bibitem{javadoc} Oracle, \emph{Java Platform, Standard Edition API Specification}: \texttt{java.util.HashMap}, \texttt{java.util.ArrayDeque}, \texttt{java.util.ArrayList}.
+\end{thebibliography}
+\end{document}
