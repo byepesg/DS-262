@@ -33,9 +33,13 @@ class ArbolCinematico:
         self._visor_3d = None
         self._modo_visual_activo: bool = False
         self._headless_detectado: bool = False
-
         self.ultimo_tiempo_propagacion_ns: int = 0
         self.nodos_visitados_ultimo_ciclo: int = 0
+
+        self._angulos_previos_falanges: list[float] = [0.0] * 15
+        self._nombres_dedos_hud = ("PULGAR ", "INDICE ", "MEDIO  ", "ANULAR ", "MENIQUE")
+        self._fuerza_max_dedos = (25.0, 18.0, 18.0, 15.0, 12.0)  # Fuerza maxima estimada (N)
+        self._sufijos_falanges = ("P", "M", "D")
         self.actualizar_topologia()
 
     @classmethod
@@ -198,10 +202,84 @@ class ArbolCinematico:
             if self._visor_3d is None:
                 self._headless_detectado = True
 
+    def actualizar_hud_3d(self, tiempo_transcurrido_seg: float, canal_dominante: str = "-") -> None:
+        """
+        Calcula fuerza estimada por dedo, tiempo transcurrido y falanges activas
+        en Theta(V) sin usar dict/set, y envia el reporte al HUD del visor 3D.
+        """
+        minutos = int(tiempo_transcurrido_seg // 60)
+        segundos = tiempo_transcurrido_seg % 60.0
+
+        lineas: list[str] = [
+            f"TIEMPO TRANSCURRIDO : {minutos:02d}:{segundos:05.2f} s",
+            f"CANAL DOMINANTE     : {canal_dominante}",
+            "--------------------------------------------------------",
+            "DEDO    | FUERZA EST.          | ANGULOS POR FALANGE",
+            "--------------------------------------------------------",
+        ]
+
+        falanges_activas: list[str] = []
+        idx_falange = 0
+
+        for d in range(5):
+            nombre_dedo = self._nombres_dedos_hud[d].strip()
+            nodos_dedo = (
+                self.buscar_nodo(f"{nombre_dedo}_PROXIMAL"),
+                self.buscar_nodo(f"{nombre_dedo}_MEDIA"),
+                self.buscar_nodo(f"{nombre_dedo}_DISTAL"),
+            )
+
+            suma_norm = 0.0
+            estados_f: list[str] = []
+
+            for f in range(3):
+                nodo = nodos_dedo[f]
+                if nodo is None:
+                    idx_falange += 1
+                    continue
+
+                rango = max(1e-6, nodo.angulo_maximo - nodo.angulo_minimo)
+                norm = max(0.0, min(1.0, (nodo.angulo_actual - nodo.angulo_minimo) / rango))
+                suma_norm += norm
+
+                delta = nodo.angulo_actual - self._angulos_previos_falanges[idx_falange]
+                self._angulos_previos_falanges[idx_falange] = nodo.angulo_actual
+                idx_falange += 1
+
+                sufijo = self._sufijos_falanges[f]
+                if abs(delta) > 0.4:
+                    signo = "+" if delta > 0 else "-"
+                    estados_f.append(f"{sufijo}:{nodo.angulo_actual:3.0f}°{signo}")
+                    falanges_activas.append(f"{nombre_dedo}_{sufijo}({signo})")
+                else:
+                    estados_f.append(f"{sufijo}:{nodo.angulo_actual:3.0f}° ")
+
+            activacion_pct = (suma_norm / 3.0) * 100.0
+            fuerza_n = (suma_norm / 3.0) * self._fuerza_max_dedos[d]
+            bloques_llenos = int(activacion_pct // 12.5)
+            barra = "[" + ("#" * bloques_llenos) + ("." * (8 - bloques_llenos)) + "]"
+
+            lineas.append(
+                f"{self._nombres_dedos_hud[d]} | {fuerza_n:4.1f}N ({activacion_pct:3.0f}%) {barra} | {' '.join(estados_f)}"
+            )
+
+        lineas.append("--------------------------------------------------------")
+        if falanges_activas:
+            resumen = ", ".join(falanges_activas[:4])
+            if len(falanges_activas) > 4:
+                resumen += f" (+{len(falanges_activas) - 4})"
+            lineas.append(f"EN MOVIMIENTO: {resumen}")
+        else:
+            lineas.append("EN MOVIMIENTO: Reposo / Sosteniendo postura")
+
+        if self._modo_visual_activo and self._visor_3d is not None:
+            if hasattr(self._visor_3d, "actualizar_hud_dedos"):
+                self._visor_3d.actualizar_hud_dedos("\n".join(lineas))
+
     def renderizar_3d(self, ciclo: int = -1, canal: str = "", rms: float = 0.0) -> None:
         """Actualiza la escena 3D interactiva o emite telemetria estructurada en modo headless."""
         if self._modo_visual_activo and self._visor_3d is not None:
-            self.visor_3d.registrar_telemetria(ciclo, canal, rms)
+            self._visor_3d.registrar_telemetria(ciclo, canal, rms)
             self._visor_3d.actualizar_escena()
         else:
             if ciclo >= 0:

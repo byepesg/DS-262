@@ -1,84 +1,82 @@
+"""
+Script auxiliar de inspeccion de metadatos y rango dinamico RMS en archivos .fif.
+Ejecutar desde la carpeta del proyecto:
+    PYTHONPATH=src python scripts/inspeccionar_fif.py --archivo data/Subject_01.fif
+"""
 
+import argparse
+import os
 import mne
 import numpy as np
 from ProcesadorEMG import ProcesadorEMG
 
-# ==============================================================================
-# PROYECTO: Simulación de Prótesis
-# Script de Inspección de Metadatos FIF
-# ==============================================================================
 
-def inspeccionar_metadatos(ruta_archivo):
-    """
-    Carga el archivo .fif y extrae su información general y canales.
-    """
+def inspeccionar_metadatos(ruta_archivo: str) -> None:
+    """Carga la cabecera del archivo .fif y lista sus canales disponibles."""
     print(f"--- Inspeccionando: {ruta_archivo} ---")
     try:
-        # Cargar el archivo sin precargar todos los datos en RAM para ahorrar memoria[cite: 1]
         raw = mne.io.read_raw_fif(ruta_archivo, preload=False, verbose=False)
-        
-        # Obtener la información general (frecuencia, número de canales, etc.)[cite: 1]
-        info_general = raw.info
         print("\n[INFO GENERAL DEL ARCHIVO]")
-        print(info_general)
-        
-        # Extraer únicamente los nombres de las columnas/canales[cite: 1]
-        nombres_canales = raw.info['ch_names']
+        print(raw.info)
+
+        nombres_canales = raw.info["ch_names"]
         print(f"\n[TOTAL DE CANALES: {len(nombres_canales)}]")
         print("[LISTA DE CANALES]")
-        
-        # Imprimir los canales numerados para facilitar la lectura
         for i, canal in enumerate(nombres_canales):
-            print(f"  {i+1}. {canal}")
-            
+            print(f"  {i + 1}. {canal}")
+
     except FileNotFoundError:
-        print(f"[Error] El archivo '{ruta_archivo}' no existe en la carpeta actual.")
+        print(f"[Error] El archivo '{ruta_archivo}' no existe.")
     except Exception as e:
         print(f"[Error] No se pudo leer el archivo: {e}")
-def analizar_actividad_canales(ruta_archivo):
-    # 1. Cargar archivo y frecuencia de muestreo
+
+
+def analizar_actividad_canales(ruta_archivo: str) -> None:
+    """Evalua el rango dinamico RMS de los canales EMG presentes en el archivo."""
     raw = mne.io.read_raw_fif(ruta_archivo, preload=True, verbose=False)
-    fs = raw.info['sfreq']
+    fs = float(raw.info["sfreq"])
     procesador = ProcesadorEMG(frecuencia_muestreo=fs)
-    
-    canales_emg = [f"EMG {i}" for i in range(1, 9)]
+
+    canales_emg = [c for c in raw.ch_names if "EMG" in c.upper()]
     resultados = []
 
-    print(f"Analizando 8 canales EMG en {ruta_archivo}...\n")
+    print(f"\nAnalizando {len(canales_emg)} canales EMG en {ruta_archivo}...\n")
 
     for canal in canales_emg:
-        # Extraer señal completa del canal
         datos = raw.get_data(picks=[canal])[0]
-        
-        # Dividir en ventanas de 200 muestras (400 ms) para simular tu cola circular
         tamano_ventana = 200
         lista_rms = []
-        
-        for i in range(0, len(datos) - tamano_ventana, 50): # Avanza de 50 en 50
-            ventana = datos[i : i + tamano_ventana]
-            rms = procesador.calcular_rms(ventana)
-            lista_rms.append(rms)
-            
-        rms_promedio = np.mean(lista_rms)
-        rms_maximo = np.max(lista_rms)
-        # El rango dinámico (Max - Min) mide qué tanto reacciona el músculo
-        rango_dinamico = rms_maximo - np.min(lista_rms) 
-        
+
+        for i in range(0, len(datos) - tamano_ventana, 50):
+            ventana = datos[i : i + tamano_ventana].tolist()
+            lista_rms.append(procesador.calcular_rms(ventana))
+
+        if not lista_rms:
+            continue
+
+        rms_promedio = float(np.mean(lista_rms))
+        rms_maximo = float(np.max(lista_rms))
+        rango_dinamico = rms_maximo - float(np.min(lista_rms))
         resultados.append((canal, rms_promedio, rms_maximo, rango_dinamico))
 
-    # Ordenar de mayor a menor según el Rango Dinámico (actividad real)
     resultados.sort(key=lambda x: x[3], reverse=True)
 
-    print(f"{'CANAL':<10} | {'RMS PROMEDIO':<15} | {'RMS MÁXIMO':<15} | {'ACTIVIDAD (RANGO)':<15}")
+    print(f"{'CANAL':<10} | {'RMS PROMEDIO':<15} | {'RMS MAXIMO':<15} | {'ACTIVIDAD (RANGO)':<15}")
     print("-" * 65)
     for canal, prom, maximo, rango in resultados:
         print(f"{canal:<10} | {prom:<15.6f} | {maximo:<15.6f} | {rango:<15.6f}")
 
-  
-if __name__ == "__main__":
-    # Ruta estática para pruebas (Asegúrate de tener un archivo .fif con este nombre)
-    archivo_prueba = r"c:\Users\CASA\Documents\courses\Estructura de datos\Proyeto\ArchivosFif\Subject_01.fif"
-    
-    inspeccionar_metadatos(archivo_prueba)
-    analizar_actividad_canales(archivo_prueba)
 
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Inspector de metadatos y actividad RMS en .fif")
+    parser.add_argument(
+        "--archivo",
+        type=str,
+        default=os.path.join("data", "Subject_01.fif"),
+        help="Ruta al archivo .fif (por defecto: data/Subject_01.fif)",
+    )
+    args = parser.parse_args()
+
+    inspeccionar_metadatos(args.archivo)
+    if os.path.isfile(args.archivo):
+        analizar_actividad_canales(args.archivo)

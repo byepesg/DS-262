@@ -1,10 +1,9 @@
 """
-Suite de pruebas para RF-05 (visor_protesis_3d.py) e integracion M1-M5.
+Suite de pruebas para RF-05 (visor_protesis_3d.py), ValidadorFIF e integracion M1-M5.
 Ejecutar con: PYTHONPATH=src pytest -v tests/test_visor_3d.py
 """
 
 import math
-import os
 import threading
 import time
 
@@ -13,9 +12,10 @@ import pytest
 
 from ColaCircular import ColaCircular
 from ProcesadorEMG import ProcesadorEMG
+from ValidadorFIF import ValidadorFIF
 from arbol_cinematico import ArbolCinematico
 from mapeador_hash import MapeadorHash
-from visor_protesis_3d import ExtractorEscenaPreorden, VisorProtesis3D
+from visor_protesis_3d import ExtractorEscenaPreorden
 
 
 def test_extractor_rechaza_arbol_nulo():
@@ -36,11 +36,10 @@ def test_extraccion_preorden_17_articulaciones_y_orientacion():
     seg_pos, _seg_col, art_pos, _art_col, eje_pos, _eje_col, _prop_ns, _ext_ns = snap
     # 17 extremos + 1 anclaje de muneca = 18 puntos articulares
     assert art_pos.shape == (18, 3)
-    # 17 eslabones + 5 conectores metacarpianos (palma -> base con offset de cada dedo) = 22 segmentos = 44 vertices
+    # 17 eslabones + 5 conectores metacarpianos = 22 segmentos = 44 vertices
     assert seg_pos.shape == (44, 3)
     # 1 raiz + 5 hojas distales = 6 triadas x 3 ejes x 2 vertices = 36 vertices
     assert eje_pos.shape == (36, 3)
-    # No deben existir NaN ni infinitos
     assert np.all(np.isfinite(seg_pos))
     assert np.all(np.isfinite(art_pos))
     assert np.all(np.isfinite(eje_pos))
@@ -59,7 +58,6 @@ def test_propagacion_rotacion_muneca_afecta_todas_las_falanges():
     extractor.producir_frame()
     art_rotada = extractor.consumir_frame()[2]  # type: ignore[index]
 
-    # El anclaje base de la muneca (indice 0) permanece en (0,0,0), los demas nodos se desplazan
     assert np.allclose(art_inicial[0], art_rotada[0])
     assert not np.allclose(art_inicial[1:], art_rotada[1:])
 
@@ -70,7 +68,6 @@ def test_fallback_headless_desde_arbol_cinematico(monkeypatch):
     arbol = ArbolCinematico.crear_protesis_transradial_estandar()
     arbol.habilitar_visualizacion_3d(True)
     assert arbol.visor_3d is None
-    # renderizar_3d debe continuar funcionando sin lanzar excepciones
     arbol.renderizar_3d(ciclo=1, canal="EMG 2", rms=0.00025)
 
 
@@ -105,7 +102,7 @@ def test_concurrencia_doble_bufer_sin_bloqueo():
     assert not errores
     assert extractor.frames_producidos == 300
     assert extractor.frames_consumidos >= 1
-    assert extractor.ultimo_tiempo_swap_ns < 5_000_000  # Swap < 5 ms (tipicamente < 50 us)
+    assert extractor.ultimo_tiempo_swap_ns < 5_000_000
 
 
 def test_integracion_completa_m1_a_m5():
@@ -135,3 +132,20 @@ def test_integracion_completa_m1_a_m5():
     assert nodo_indice.angulo_actual > 0.0
     assert snap is not None
     assert snap[2].shape == (18, 3)
+
+
+def test_hud_3d_calcula_fuerzas_y_falanges_en_headless(monkeypatch):
+    """Verifica que actualizar_hud_3d opera en Theta(V) sin errores y registra estado previo."""
+    monkeypatch.setenv("PROTESIS_HEADLESS", "1")
+    arbol = ArbolCinematico.crear_protesis_transradial_estandar()
+    arbol.buscar_nodo("INDICE_PROXIMAL").actualizar_angulo(45.0)
+    arbol.actualizar_topologia()
+    arbol.actualizar_hud_3d(tiempo_transcurrido_seg=12.5, canal_dominante="EMG 2")
+    assert arbol._angulos_previos_falanges[3] == pytest.approx(45.0)
+
+
+def test_validador_fif_rechaza_archivo_inexistente():
+    """Caso limite: ValidadorFIF retorna es_valido=False sin lanzar excepcion ante ruta invalida."""
+    res = ValidadorFIF.validar_archivo("ruta/que/no/existe.fif")
+    assert res.es_valido is False
+    assert res.puntaje == 0

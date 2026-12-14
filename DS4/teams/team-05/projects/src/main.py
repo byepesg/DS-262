@@ -1,8 +1,14 @@
+import argparse
+import os
+import subprocess
+import sys
 import time
 import numpy as np
+
 from LectorFIF import LectorFIF
 from ColaCircular import ColaCircular
 from ProcesadorEMG import ProcesadorEMG
+from ValidadorFIF import ValidadorFIF
 from mapeador_hash import MapeadorHash
 from arbol_cinematico import ArbolCinematico
 
@@ -10,50 +16,102 @@ from arbol_cinematico import ArbolCinematico
 class ControladorPrincipal:
     def __init__(
         self,
-        ruta_archivo: str,
+        ruta_archivo: str = "",
         tamano_ventana: int = 150,
         paso_bloque: int = 15,
         activar_3d: bool = True,
     ):
-        self.ruta_archivo = ruta_archivo
         self.tamano_ventana = tamano_ventana
         self.paso_bloque = paso_bloque
         self.activar_3d = activar_3d
+        self.listo_para_ejecutar = False
 
+        if not ruta_archivo:
+            ruta_archivo = self.seleccionar_archivo_fif()
+            if not ruta_archivo:
+                print("[INFO] Operacion cancelada: no se selecciono ningun archivo .fif.")
+                return
+        else:
+            if not os.path.isfile(ruta_archivo):
+                print(f"[ERROR] No se encontro el archivo: {ruta_archivo}")
+                return
+            resultado = ValidadorFIF.validar_archivo(ruta_archivo)
+            print(f"[VALIDADOR FIF] {resultado.resumen}")
+            if not resultado.es_valido:
+                print("[ERROR] El archivo proporcionado no es compatible con una protesis de mano.")
+                return
+
+        self.ruta_archivo = ruta_archivo
         self.inicializar_componentes()
         self.configurar_mapeo_canales()
+        self.listo_para_ejecutar = True
+
+    @staticmethod
+    def _dialogo_tk_aislado(modo: str, mensaje: str = "") -> str:
+        """Abre el explorador/alerta de tkinter en un subproceso independiente."""
+        if modo == "abrir":
+            codigo = (
+                "import tkinter as tk; from tkinter import filedialog; "
+                "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
+                "ruta = filedialog.askopenfilename("
+                "title='Seleccionar archivo EMG-Kinematics (.fif) de mano/antebrazo', "
+                "filetypes=[('Archivos FIF', '*.fif *.fif.gz'), ('Todos los archivos', '*.*')]); "
+                "r.destroy(); print(ruta, end='')"
+            )
+            res = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True)
+            return res.stdout.strip()
+
+        codigo = (
+            "import sys, tkinter as tk; from tkinter import messagebox; "
+            "r = tk.Tk(); r.withdraw(); r.attributes('-topmost', True); "
+            "ok = messagebox.askretrycancel('Archivo .fif incompatible', sys.argv[1]); "
+            "r.destroy(); print('1' if ok else '0', end='')"
+        )
+        res = subprocess.run(
+            [sys.executable, "-c", codigo, f"{mensaje}\n\n¿Deseas seleccionar otro archivo?"],
+            capture_output=True,
+            text=True,
+        )
+        return res.stdout.strip()
+
+    def seleccionar_archivo_fif(self) -> str:
+        while True:
+            ruta = self._dialogo_tk_aislado("abrir")
+            if not ruta:
+                return ""
+
+            resultado = ValidadorFIF.validar_archivo(ruta)
+            print(f"[VALIDADOR FIF] {resultado.resumen}")
+
+            if resultado.es_valido:
+                return ruta
+
+            if self._dialogo_tk_aislado("reintentar", resultado.resumen) != "1":
+                return ""
 
     def inicializar_componentes(self):
-        # 1. Lector multicanal (carga todos los canales del .fif una sola vez)
         self.lector = LectorFIF(self.ruta_archivo)
         self.nombres_canales: list[str] = self.lector.obtener_nombres_canales()
         self.num_canales: int = len(self.nombres_canales)
 
-        # 2. Arreglo paralelo de Colas Circulares (una por canal, sin dict ni set)
         self.colas_por_canal: list[ColaCircular] = [
             ColaCircular(capacidad=self.tamano_ventana) for _ in range(self.num_canales)
         ]
 
-        # 3. Procesador EMG
         self.procesador = ProcesadorEMG(frecuencia_muestreo=self.lector.frecuencia_muestreo)
-
-        # 4. Tabla Hash y Árbol Cinemático de 17 nodos
         self.mapeador = MapeadorHash(capacidad_inicial=max(17, self.num_canales * 2))
         self.arbol = ArbolCinematico.crear_protesis_transradial_estandar()
 
-        # 5. Inicialización del motor gráfico 3D (con fallback automático a headless)
         if self.activar_3d:
             self.arbol.habilitar_visualizacion_3d(True)
             if self.arbol.visor_3d is not None:
+                self.arbol.visor_3d.establecer_paso_bloque(self.paso_bloque)
                 print("[INFO] Visor 3D OpenGL/VisPy inicializado correctamente (60 FPS).")
             else:
-                print("[INFO] Ejecutando en modo headless (sin ventana gráfica).")
+                print("[INFO] Ejecutando en modo headless (sin ventana grafica).")
 
     def configurar_mapeo_canales(self):
-        """
-        Calibra automáticamente los umbrales RMS (reposo vs. contracción)
-        para cada canal EMG y los vincula con las 3 falanges de su dedo.
-        """
+        """Calibra automaticamente los umbrales RMS por percentiles para cada canal EMG."""
         asignaciones = (
             ("EMG 1", "PULGAR"),
             ("EMG 2", "INDICE"),
@@ -77,7 +135,6 @@ class ControladorPrincipal:
             idx_canal = self.nombres_canales.index(nombre_canal)
             min_rms, umbral_ruido, max_rms = 35.0, 45.0, 130.0
 
-            # Auto-calibración por ventanas sobre los datos cargados del .fif
             if matriz_datos is not None:
                 senal = np.asarray(matriz_datos[idx_canal], dtype=np.float64)
                 num_ventanas = len(senal) // self.tamano_ventana
@@ -111,10 +168,10 @@ class ControladorPrincipal:
                     )
 
     def iniciar(self):
-        """
-        Ejecuta el pipeline EMG en un hilo trabajador y mantiene
-        el bucle de eventos OpenGL/VisPy en el hilo principal.
-        """
+        """Ejecuta el pipeline EMG en un hilo trabajador y mantiene VisPy en el hilo principal."""
+        if not self.listo_para_ejecutar:
+            return
+
         visor = self.arbol.visor_3d
         if self.activar_3d and visor is not None:
             visor.ejecutar_con_hilo_simulacion(self.ejecutar_ciclo_principal)
@@ -122,17 +179,24 @@ class ControladorPrincipal:
             self.ejecutar_ciclo_principal()
 
     def ejecutar_ciclo_principal(self):
-        print(f"[INFO] Iniciando simulación multicanal ({self.num_canales} canales)...")
+        print(f"[INFO] Iniciando simulacion multicanal ({self.num_canales} canales)...")
         ciclo = 0
 
         while True:
-            if self.arbol.visor_3d is not None and not self.arbol.visor_3d.esta_abierto:
+            visor = self.arbol.visor_3d
+            if visor is not None and not visor.esta_abierto:
                 print("[INFO] Ventana 3D cerrada por el usuario. Finalizando pipeline...")
                 break
 
+            # 1. Control interactivo de Pausa desde el panel 3D
+            if visor is not None and visor.esta_pausado:
+                time.sleep(0.03)
+                continue
+
             try:
-                # 1. Ingesta simultánea de todos los canales
-                matriz_bloque = self.lector.obtener_siguiente_bloque(self.paso_bloque)
+                # 2. Lectura con paso de bloque dinamico ajustado desde la interfaz
+                paso_actual = visor.paso_bloque if visor is not None else self.paso_bloque
+                matriz_bloque = self.lector.obtener_siguiente_bloque(paso_actual)
                 if not matriz_bloque:
                     print("[INFO] Fin del archivo .fif alcanzado.")
                     break
@@ -142,7 +206,6 @@ class ControladorPrincipal:
                 indices_listos: list[int] = []
                 min_muestras = getattr(self.procesador, "longitud_minima_filtro", 30)
 
-                # 2. Actualizar ventana deslizante por cada canal
                 for idx in range(self.num_canales):
                     cola = self.colas_por_canal[idx]
                     for muestra in matriz_bloque[idx]:
@@ -157,10 +220,8 @@ class ControladorPrincipal:
                 if not ventanas_listas:
                     continue
 
-                # 3. Cálculo RMS multicanal
                 valores_rms = self.procesador.calcular_rms_multicanal(ventanas_listas)
 
-                # 4. Consulta O(1) en Tabla Hash y actualización angular en los nodos
                 articulaciones_actualizadas = 0
                 canal_dominante = "-"
                 rms_dominante = 0.0
@@ -177,27 +238,25 @@ class ControladorPrincipal:
                             rms_dominante = rms_canal
                             canal_dominante = id_canal
 
-                # 5. Propagación de matrices 4x4 en preorden Theta(V) y renderizado 3D
                 if articulaciones_actualizadas > 0:
                     self.arbol.actualizar_topologia()
+                    tiempo_transcurrido = self.lector.indice_actual / max(
+                        1.0, self.lector.frecuencia_muestreo
+                    )
+                    self.arbol.actualizar_hud_3d(tiempo_transcurrido, canal_dominante)
                     self.arbol.renderizar_3d(
                         ciclo=ciclo,
                         canal=canal_dominante,
                         rms=rms_dominante,
                     )
 
-                if ciclo % 50 == 0:
-                    nodo_prueba = self.arbol.buscar_nodo("INDICE_PROXIMAL")
-                    ang = nodo_prueba.angulo_actual if nodo_prueba else 0.0
-                    print(
-                        f"[MOVIMIENTO] Ciclo={ciclo} | Dominante={canal_dominante} "
-                        f"| RMS={rms_dominante:.2f} | Angulo Indice={ang:.1f} deg"
-                    )
-
-                time.sleep(self.paso_bloque / self.lector.frecuencia_muestreo)
+                # 3. Control interactivo de Velocidad de reproduccion (0.25x a 4.00x)
+                velocidad = visor.multiplicador_velocidad if visor is not None else 1.0
+                retardo = (paso_actual / max(1.0, self.lector.frecuencia_muestreo)) / velocidad
+                time.sleep(retardo)
 
             except KeyboardInterrupt:
-                print("\n[INFO] Simulación detenida por el usuario.")
+                print("\n[INFO] Simulacion detenida por el usuario.")
                 break
             except Exception as e:
                 print(f"[Error] Fallo en el ciclo principal: {e}")
@@ -205,24 +264,15 @@ class ControladorPrincipal:
 
 
 if __name__ == "__main__":
-    import argparse
-    import os
-    import sys
-
-    parser = argparse.ArgumentParser(description="Simulador 3D Protesis Transradial (team-05)")
+    parser = argparse.ArgumentParser(description="Simulador 3D Protesis Transradial (DS-262 / team-05)")
     parser.add_argument(
         "--archivo",
         type=str,
-        default=os.path.join("data", "Subject_01.fif"),
-        help="Ruta al archivo .fif (por defecto: data/Subject_01.fif)",
+        default="",
+        help="Ruta opcional a un archivo .fif (si se omite, abre el selector grafico).",
     )
-    parser.add_argument("--headless", action="store_true", help="Ejecutar sin ventana 3D")
+    parser.add_argument("--headless", action="store_true", help="Ejecutar sin ventana 3D.")
     args = parser.parse_args()
-
-    if not os.path.isfile(args.archivo):
-        print(f"[ERROR] No se encontró el archivo: {args.archivo}")
-        print("Coloca 'Subject_01.fif' dentro de la carpeta 'data/' o pásalo con --archivo <ruta>.")
-        sys.exit(1)
 
     simulador = ControladorPrincipal(ruta_archivo=args.archivo, activar_3d=not args.headless)
     simulador.iniciar()
