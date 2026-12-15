@@ -42,9 +42,9 @@ public final class Main {
     }
 
     private static void printResult(GridMap map, SearchResult result) {
-        System.out.printf(Locale.US, "\n%s | ruta: %s | pasos: %d | costo: %d | explorados: %d | tiempo: %.3f ms%n",
+        System.out.printf(Locale.US, "\n%s | ruta: %s | pasos: %d | costo: %d | explorados: %d | frontera máxima: %d | capacidad: %d | tiempo: %.3f ms%n",
                 result.algorithm(), result.found() ? "SI" : "NO", result.steps(),
-                result.totalCost(), result.explored(), result.elapsedMillis());
+                result.totalCost(), result.explored(), result.peakFrontier(), result.frontierCapacity(), result.elapsedMillis());
         if (!result.found()) return;
         char[][] picture = new char[map.rows()][map.columns()];
         String[] lines = map.toString().stripTrailing().split("\\R");

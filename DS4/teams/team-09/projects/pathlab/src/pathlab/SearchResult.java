@@ -8,7 +8,9 @@ public record SearchResult(
         List<Position> path,
         long totalCost,
         int explored,
-        long elapsedNanos) {
+        long elapsedNanos,
+        int peakFrontier,
+        int frontierCapacity) {
 
     public SearchResult {
         path = List.copyOf(path);

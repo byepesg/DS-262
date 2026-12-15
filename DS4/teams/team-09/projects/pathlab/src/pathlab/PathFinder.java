@@ -24,6 +24,7 @@ public final class PathFinder {
         queue.add(start);
         visited[start.row()][start.col()] = true;
         int explored = 0;
+        int peak = 1;
 
         while (!queue.isEmpty()) {
             Position current = queue.remove();
@@ -31,17 +32,18 @@ public final class PathFinder {
             if (current.equals(map.end())) {
                 List<Position> path = reconstruct(parent, map.start(), map.end());
                 return new SearchResult("BFS", path, path.size() - 1, explored,
-                        System.nanoTime() - started);
+                        System.nanoTime() - started, peak, queue.capacity());
             }
             for (Position next : neighbors(map, current)) {
                 if (!visited[next.row()][next.col()]) {
                     visited[next.row()][next.col()] = true;
                     parent[next.row()][next.col()] = current;
                     queue.add(next);
+                    peak = Math.max(peak, queue.size());
                 }
             }
         }
-        return new SearchResult("BFS", List.of(), -1, explored, System.nanoTime() - started);
+        return new SearchResult("BFS", List.of(), -1, explored, System.nanoTime() - started, peak, queue.capacity());
     }
 
     public static SearchResult dijkstra(GridMap map) { return prioritySearch(map, false); }
@@ -69,6 +71,7 @@ public final class PathFinder {
         long sequence = 0;
         frontier.add(new State(start, 0, heuristic(start, map.end(), useHeuristic), sequence++));
         int explored = 0;
+        int peak = 1;
 
         while (!frontier.isEmpty()) {
             State entry = frontier.removeMin();
@@ -79,7 +82,7 @@ public final class PathFinder {
             explored++;
             if (current.equals(map.end())) {
                 return new SearchResult(algorithm, reconstruct(parent, start, map.end()),
-                        entry.distance(), explored, System.nanoTime() - started);
+                        entry.distance(), explored, System.nanoTime() - started, peak, frontier.capacity());
             }
             for (Position next : neighbors(map, current)) {
                 if (closed[next.row()][next.col()]) continue;
@@ -89,10 +92,11 @@ public final class PathFinder {
                     parent[next.row()][next.col()] = current;
                     long priority = newCost + heuristic(next, map.end(), useHeuristic);
                     frontier.add(new State(next, newCost, priority, sequence++));
+                    peak = Math.max(peak, frontier.size());
                 }
             }
         }
-        return new SearchResult(algorithm, List.of(), -1, explored, System.nanoTime() - started);
+        return new SearchResult(algorithm, List.of(), -1, explored, System.nanoTime() - started, peak, frontier.capacity());
     }
 
     private static long heuristic(Position position, Position target, boolean enabled) {

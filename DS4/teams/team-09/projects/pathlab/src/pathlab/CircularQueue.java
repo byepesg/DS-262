@@ -13,6 +13,7 @@ public final class CircularQueue<T> {
 
     public boolean isEmpty() { return size == 0; }
     public int size() { return size; }
+    public int capacity() { return elements.length; }
 
     public void add(T element) {
         if (element == null) throw new IllegalArgumentException("No se permiten elementos nulos.");

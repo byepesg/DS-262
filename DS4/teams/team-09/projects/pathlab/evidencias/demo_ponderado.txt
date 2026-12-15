@@ -1,13 +1,13 @@
-﻿Mapa (2x4):
+Mapa (2x4):
 S9.E
 ....
 
 BFS omitido: BFS requiere costos unitarios (use Dijkstra o A*).
 
-Dijkstra | ruta: SI | pasos: 5 | costo: 5 | explorados: 7 | tiempo: 26.592 ms
+Dijkstra | ruta: SI | pasos: 5 | costo: 5 | explorados: 7 | frontera máxima: 3 | capacidad: 16 | tiempo: 21.830 ms
 S9*E
 ***.
 
-A* | ruta: SI | pasos: 5 | costo: 5 | explorados: 7 | tiempo: 0.596 ms
+A* | ruta: SI | pasos: 5 | costo: 5 | explorados: 7 | frontera máxima: 3 | capacidad: 16 | tiempo: 0.203 ms
 S9*E
 ***.
