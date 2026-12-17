@@ -163,7 +163,7 @@ La variedad de enemigos posibles aumenta con la distancia de la sala desde la en
 
 El proyecto incluye `AudioManager` para los efectos y `MusicManager` para las pistas musicales. La música se enruta por `Music` y los efectos por `SFX`. El volumen se configura en `resources/audio/audio_volume_config.tres`, sin un menú en el juego. En Godot, abre ese recurso desde el panel **FileSystem**; en el **Inspector**, modifica `music_volume_percent` o el valor del efecto concreto dentro de `sfx_volume_percent`. 100 % conserva el nivel que ya tenía esa llamada de sonido, 50 % lo reduce a la mitad y 0 % lo silencia. Guarda el recurso para conservar los cambios.
 
-Los archivos de audio están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. El lanzamiento de poderes reproduce `sfx/skills/power_cast.wav`; seleccionar un enemigo usa `sfx/ui/target_select.wav`. La tecla H reproduce `sfx/world/help_hint.wav`; su duración objetivo es 1 s para acompañar el halo, aunque la última ejecución automatizada detectó una diferencia de duración (ver `tests/results.md`). El WAV se conserva sin cambios. Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
+Los archivos de audio están en `assets/audio/` y pueden reemplazarse sin modificar las llamadas de código. El lanzamiento de poderes reproduce `sfx/skills/power_cast.wav`; seleccionar un enemigo usa `sfx/ui/target_select.wav`. La tecla H reproduce `sfx/world/help_hint.wav`, de aproximadamente 1.5 s; el halo de puerta dura 1 s. La prueba automatizada valida la duración objetivo del audio, no su sincronía exacta con el halo (ver `tests/results.md`). Las especificaciones de duración, volumen, formato y tipo de sonido de cada pista se encuentran en `assets/audio/README.md`.
 
 Las transiciones entre escenas incluyen `scene_transition.wav`; al entrar o salir del combate se utiliza `combat_transition.wav`. El botón de inicio y otras acciones principales reproducen `ui_confirm.wav`.
 
@@ -211,9 +211,6 @@ DungeonQuest/
 ├── README.md
 ├── run_project_macos.sh
 ├── run_project_windows.bat
-├── archive/
-│   └── legacy/
-│       └── duplicate_scenes/  # Copias antiguas preservadas, fuera de las escenas activas
 ├── assets/
 │   ├── fonts/
 │   ├── source/

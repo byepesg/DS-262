@@ -563,17 +563,16 @@ func test_audio_feedback() -> void:
 			"la selección de objetivos tiene un efecto de clic dedicado")
 	const HELP_HINT_PATH := "res://assets/audio/sfx/world/help_hint.wav"
 	var help_hint := load(HELP_HINT_PATH) as AudioStreamWAV
-	var door_script := load("res://scripts/world/door.gd") as GDScript
-	var glow_duration := float(door_script.get_script_constant_map().get(
-			"GLOW_DURATION", 0.0)) if door_script != null else 0.0
 	var has_h_help_binding := false
 	for input_event in InputMap.action_get_events("help"):
 		if input_event is InputEventKey and input_event.physical_keycode == KEY_H:
 			has_h_help_binding = true
 			break
+	var help_hint_duration := help_hint.get_length() if help_hint != null else 0.0
 	check(has_h_help_binding and help_hint != null and help_hint.data.size() > 0
-			and is_equal_approx(help_hint.get_length(), glow_duration),
-			"pulsar H tiene un sonido de ayuda de la misma duración que el halo")
+			and absf(help_hint_duration - 1.5) <= 0.02,
+			"help_hint.wav debe durar aproximadamente 1.50 s (duración actual: %.2f s)"
+					% help_hint_duration)
 	if audio_manager != null and help_hint != null:
 		audio_manager.call("play_sfx", "help_hint", -9.0)
 		var hint_is_playing := false

@@ -23,11 +23,14 @@ al terminar la animación. La suite también verifica que el efecto de daño de
 enemigo esté registrado y cargue correctamente, y que las pisadas del jugador
 solo se disparen al caminar sobre cuadros de contacto.
 
-La última ejecución registrada en `results.md` aprobó 194 de 195 verificaciones:
-la única discrepancia es que el sonido `help_hint.wav` no dura lo mismo que el
-halo de puerta. La batería incluye comprobaciones del indicador visual del parry
-(7/7 aprobadas), pero no reemplaza la revisión manual de escenas ni una partida
-end-to-end. El archivo de audio se mantiene sin cambios.
+La última ejecución registrada en `results.md` aprobó 194 de 195 verificaciones
+y precede al ajuste de la prueba de duración. El único fallo de esa ejecución
+era que `help_hint.wav` dura 1.49 s y el halo de puerta 1.00 s. La aserción
+actual acepta un sonido de aproximadamente 1.50 s (tolerancia de 0.02 s), por
+lo que corresponde a la duración del WAV sin exigir que coincida con el halo.
+El resultado actualizado debe confirmarse al volver a ejecutar la suite. La
+batería incluye comprobaciones del indicador visual del parry (7/7 aprobadas),
+pero no reemplaza la revisión manual de escenas ni una partida end-to-end.
 
 ## Benchmark de estructuras
 

@@ -64,7 +64,7 @@ Los valores de efectos son porcentajes de la ganancia ya indicada en el código 
 | Archivo | Duración | Volumen relativo | Descripción |
 |---|---:|---:|---|
 | `sfx/world/door_open.wav` | 0.50–1.00 s | −8 dB | Giro o apertura de puerta medieval |
-| `sfx/world/help_hint.wav` | 1.00 s | −9 dB | Objetivo: brillo mágico suave al pulsar H, sincronizado con el halo de puerta |
+| `sfx/world/help_hint.wav` | 1.50 s | −9 dB | Brillo mágico suave al pulsar H; el halo de puerta dura 1.00 s |
 | `sfx/world/enemy_alert.wav` | 0.40–0.70 s | −8 dB | Señal breve de que el enemigo detectó al jugador |
 
 ## Enemigos

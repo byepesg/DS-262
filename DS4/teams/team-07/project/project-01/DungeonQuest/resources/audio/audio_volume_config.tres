@@ -32,8 +32,8 @@ sfx_volume_percent = {
 "scene_transition": 80.0,
 "skill_locked": 100.0,
 "skill_unlock": 100.0,
+"target_select": 100.0,
 "ui_cancel": 100.0,
 "ui_confirm": 100.0,
-"ui_hover": 80.0,
-"target_select": 100.0
+"ui_hover": 80.0
 }

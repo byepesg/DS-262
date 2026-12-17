@@ -73,6 +73,11 @@ Generado con `tests/run_tests.gd` (Godot 4.7.2-stable (official)).
 | 2000 | 6104.8 | 5663 | 9.97 |
 
 
-## Fallos
+## Fallos en la ejecución registrada
 
-- [Audio] pulsar H tiene un sonido de ayuda de la misma duración que el halo
+- [Audio] `help_hint.wav` dura 1.49 s; el halo dura 1.00 s.
+
+La aserción de duración se actualizó después de esta ejecución: ahora espera
+aproximadamente 1.50 s (tolerancia de 0.02 s), acorde con la duración del WAV.
+El total 194/195 de arriba es el resultado histórico y debe confirmarse
+ejecutando de nuevo `tests/run_tests.gd`.
